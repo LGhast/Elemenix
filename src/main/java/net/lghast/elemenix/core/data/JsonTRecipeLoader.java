@@ -1,21 +1,15 @@
 package net.lghast.elemenix.core.data;
 
 import com.google.gson.*;
+import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.core.recipe.TechnicalRecipe;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.core.Elemenix;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforgespi.language.IModFileInfo;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.StringReader;
 import java.util.*;
 
 public class JsonTRecipeLoader {
@@ -26,18 +20,8 @@ public class JsonTRecipeLoader {
         Map<String, List<TechnicalRecipe>> recipesByMod = new LinkedHashMap<>();
         Map<String, Set<String>> dependencies = new HashMap<>();
 
-        for (IModFileInfo modFileInfo : ModList.get().getModFiles()) {
-            String currentModId = modFileInfo.getMods().getFirst().getModId();
-            Path recipeFolder = modFileInfo.getFile().findResource("data/elemenix/technical_recipes");
-            if (!Files.exists(recipeFolder)) continue;
-
-            try (DirectoryStream<Path> stream = Files.newDirectoryStream(recipeFolder, p -> p.toString().endsWith(".json"))) {
-                for (Path file : stream) {
-                    parseRecipeFile(file, currentModId, recipesByMod, dependencies);
-                }
-            } catch (IOException e) {
-                LOGGER.error("Failed to read technical recipes folder for mod {}", currentModId, e);
-            }
+        for (Map.Entry<String, String> entry : ElemenixDataSource.files(ElemenixDataSource.RECIPES).entrySet()) {
+            parseRecipeFile(entry.getKey(), entry.getValue(), recipesByMod, dependencies);
         }
 
         List<String> sortedMods = topologicalSort(recipesByMod.keySet(), dependencies);
@@ -52,12 +36,12 @@ public class JsonTRecipeLoader {
         return allRecipes;
     }
 
-    private static void parseRecipeFile(Path file, String defaultModId, Map<String, List<TechnicalRecipe>> recipesByMod, Map<String, Set<String>> dependencies) {
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            JsonObject root = GSON.fromJson(reader, JsonObject.class);
+    private static void parseRecipeFile(String name, String text, Map<String, List<TechnicalRecipe>> recipesByMod, Map<String, Set<String>> dependencies) {
+        try {
+            JsonObject root = GSON.fromJson(new StringReader(text), JsonObject.class);
             if (root == null) return;
 
-            String fileModId = root.has("mod_id") ? root.get("mod_id").getAsString() : defaultModId;
+            String fileModId = root.has("mod_id") ? root.get("mod_id").getAsString() : Elemenics.MOD_ID;
             if (!ModUtils.hasServerMod(fileModId)) {
                 return;
             }
@@ -72,7 +56,7 @@ public class JsonTRecipeLoader {
 
             JsonArray recipesArray = root.getAsJsonArray("recipes");
             if (recipesArray == null) {
-                LOGGER.warn("Technical recipe file {} has no 'recipes' array", file);
+                LOGGER.warn("Technical recipe file {} has no 'recipes' array", name);
                 return;
             }
 
@@ -95,10 +79,10 @@ public class JsonTRecipeLoader {
             if (!modRecipes.isEmpty()) {
                 recipesByMod.computeIfAbsent(fileModId, k -> new ArrayList<>()).addAll(modRecipes);
             }
-            LOGGER.debug("Parse technical recipe file successfully: {}", file);
+            LOGGER.debug("Parse technical recipe file successfully: {}", name);
 
         } catch (Exception e) {
-            LOGGER.error("Failed to parse technical recipe file: {}", file, e);
+            LOGGER.error("Failed to parse technical recipe file: {}", name, e);
         }
     }
 

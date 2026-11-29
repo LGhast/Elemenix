@@ -5,7 +5,10 @@ import net.lghast.elemenix.client.misc.ClientElemenixPrecompute;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
 import net.lghast.elemenix.common.system.advancement.StyleTrigger;
+import net.lghast.elemenix.core.data.ElemenixDataReloadListener;
 import net.lghast.elemenix.core.resolver.BaseResolver;
+import net.lghast.elemenix.network.data.SyncElemenixConfigPayload;
+import net.lghast.elemenix.network.data.SyncElemenixDataHashPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -14,6 +17,9 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
@@ -33,6 +39,24 @@ public class CommonEvents {
         } else {
             BaseResolver.initialize();
         }
+    }
+
+    @SubscribeEvent
+    public static void onAddReloadListener(AddReloadListenerEvent event) {
+        event.addListener(new ElemenixDataReloadListener());
+    }
+
+    @SubscribeEvent
+    public static void onDatapackSync(OnDatapackSyncEvent event) {
+        event.getRelevantPlayers().forEach(player -> {
+            SyncElemenixDataHashPayload.send(player);
+            SyncElemenixConfigPayload.send(player);
+        });
+    }
+
+    @SubscribeEvent
+    public static void onTagsUpdated(TagsUpdatedEvent event) {
+        BaseResolver.bumpGeneration();
     }
 
     @SubscribeEvent

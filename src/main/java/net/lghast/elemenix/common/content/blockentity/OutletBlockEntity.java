@@ -161,8 +161,10 @@ public class OutletBlockEntity extends BlockEntity {
             long available = source.getStored(type);
             if (available <= 0) continue;
             long amount = Math.min(available, cap);
-            source.extract(type, amount);
-            target.receive(type, amount);
+            long accepted = target.receive(type, amount);
+            if (accepted > 0) {
+                source.extract(type, accepted);
+            }
         }
     }
 
@@ -284,7 +286,7 @@ public class OutletBlockEntity extends BlockEntity {
             if (isTypeTransferable(source, target, type)
                     && source.canExtract(type)
                     && target.canReceive(type)
-                    && target.getStored(type) < Integer.MAX_VALUE) {
+                    && target.hasRoom(type)) {
                 allowed[type.getIndex()] = true;
             }
         }

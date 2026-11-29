@@ -83,6 +83,12 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
         if (level.isClientSide) return;
         if (!Elemenics.started) return;
 
+        if (isMasterMissing()) {
+            masterPos = null;
+            groupMembers = null;
+            setChanged();
+        }
+
         boolean bound = masterPos != null;
         if (!bound) {
             bound = tryBind();
@@ -119,6 +125,17 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
         List<BlockPos> members = new ArrayList<>();
         for (ShuntBlockEntity be : group) {
             members.add(be.worldPosition);
+        }
+
+        long[] total = new long[6];
+        for (ShuntBlockEntity be : group) {
+            for (int i = 0; i < 6; i++) {
+                total[i] = Math.min(Integer.MAX_VALUE, total[i] + be.elemenixStorage[i]);
+                be.elemenixStorage[i] = 0;
+            }
+        }
+        for (int i = 0; i < 6; i++) {
+            master.elemenixStorage[i] = (int) total[i];
         }
 
         for (ShuntBlockEntity be : group) {
@@ -201,6 +218,19 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
         return this;
     }
 
+    private boolean hasValidMaster() {
+        if (masterPos == null) return false;
+        if (masterPos.equals(worldPosition)) return true;
+        if (level == null || !level.isLoaded(masterPos)) return false;
+        return level.getBlockEntity(masterPos) instanceof ShuntBlockEntity;
+    }
+
+    private boolean isMasterMissing() {
+        if (masterPos == null || masterPos.equals(worldPosition)) return false;
+        if (level == null || !level.isLoaded(masterPos)) return false;
+        return !(level.getBlockEntity(masterPos) instanceof ShuntBlockEntity);
+    }
+
     public void unbindGroup() {
         if (level == null) return;
         List<ShuntBlockEntity> members = new ArrayList<>();
@@ -278,12 +308,17 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
 
     @Override
     public boolean canExtract(Elemenix type) {
-        return masterPos != null;
+        return hasValidMaster();
     }
 
     @Override
     public boolean canReceive(Elemenix type) {
-        return masterPos != null;
+        return hasValidMaster();
+    }
+
+    @Override
+    public boolean hasRoom(Elemenix type) {
+        return getMaster().elemenixStorage[type.getIndex()] < Integer.MAX_VALUE;
     }
 
     @Override
@@ -296,12 +331,15 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
     }
 
     @Override
-    public void receive(Elemenix type, long amount) {
-        if (amount <= 0) return;
+    public long receive(Elemenix type, long amount) {
+        if (amount <= 0) return 0L;
         ShuntBlockEntity master = getMaster();
         int index = type.getIndex();
-        master.elemenixStorage[index] = (int) Math.min((long) master.elemenixStorage[index] + amount, Integer.MAX_VALUE);
+        long accepted = Math.min(amount, Integer.MAX_VALUE - (long) master.elemenixStorage[index]);
+        if (accepted <= 0) return 0L;
+        master.elemenixStorage[index] = (int) (master.elemenixStorage[index] + accepted);
         master.setChanged();
+        return accepted;
     }
 
     @Override

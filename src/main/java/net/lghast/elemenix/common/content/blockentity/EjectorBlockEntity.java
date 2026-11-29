@@ -132,6 +132,11 @@ public class EjectorBlockEntity extends BlockEntity implements ElemenixHolder {
     }
 
     @Override
+    public boolean hasRoom(Elemenix type) {
+        return elemenixStorage[type.getIndex()] < Integer.MAX_VALUE;
+    }
+
+    @Override
     public void extract(Elemenix type, long amount) {
         if (amount <= 0) return;
         int index = type.getIndex();
@@ -140,11 +145,14 @@ public class EjectorBlockEntity extends BlockEntity implements ElemenixHolder {
     }
 
     @Override
-    public void receive(Elemenix type, long amount) {
-        if (amount <= 0) return;
+    public long receive(Elemenix type, long amount) {
+        if (amount <= 0) return 0L;
         int index = type.getIndex();
-        elemenixStorage[index] = (int) Math.min((long) elemenixStorage[index] + amount, Integer.MAX_VALUE);
+        long accepted = Math.min(amount, Integer.MAX_VALUE - (long) elemenixStorage[index]);
+        if (accepted <= 0) return 0L;
+        elemenixStorage[index] = (int) (elemenixStorage[index] + accepted);
         setChanged();
+        return accepted;
     }
 
     @Override

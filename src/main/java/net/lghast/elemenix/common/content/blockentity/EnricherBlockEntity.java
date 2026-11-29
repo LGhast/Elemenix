@@ -179,8 +179,6 @@ public class EnricherBlockEntity extends BaseContainerBlockEntity implements Wor
         if (wasWorking != isWorking || wasDisabled != disabled) {
             level.setBlock(pos, state.setValue(EnricherBlock.WORKING, isWorking).setValue(EnricherBlock.DISABLED, disabled), Block.UPDATE_ALL);
         }
-
-        setChanged(level, pos, state);
     }
 
     private boolean canEnrich(int index) {
@@ -217,13 +215,15 @@ public class EnricherBlockEntity extends BaseContainerBlockEntity implements Wor
         setChanged();
     }
 
-    public void addElemenix(Elemenix elemenix, int amount) {
-        if (amount <= 0) return;
+    public long addElemenix(Elemenix elemenix, long amount) {
+        if (amount <= 0) return 0L;
         int index = elemenix.getIndex();
-        if (index >= 0 && index < 6) {
-            elemenixStorage[index] = (int) Math.min((long) elemenixStorage[index] + amount, Integer.MAX_VALUE);
-            setChanged();
-        }
+        if (index < 0 || index >= 6) return 0L;
+        long accepted = Math.min(amount, Integer.MAX_VALUE - (long) elemenixStorage[index]);
+        if (accepted <= 0) return 0L;
+        elemenixStorage[index] = (int) (elemenixStorage[index] + accepted);
+        setChanged();
+        return accepted;
     }
 
     public void consumeElemenix(Elemenix elemenix, int amount) {
@@ -300,11 +300,16 @@ public class EnricherBlockEntity extends BaseContainerBlockEntity implements Wor
     }
 
     @Override
+    public boolean hasRoom(Elemenix type) {
+        return elemenixStorage[type.getIndex()] < Integer.MAX_VALUE;
+    }
+
+    @Override
     public void extract(Elemenix type, long amount) {}
 
     @Override
-    public void receive(Elemenix type, long amount) {
-        addElemenix(type, (int) amount);
+    public long receive(Elemenix type, long amount) {
+        return addElemenix(type, amount);
     }
 
     public IItemHandler getItemHandler(@org.jetbrains.annotations.Nullable Direction side) {

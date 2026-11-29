@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.chat.Component;
@@ -22,6 +23,7 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -30,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.Arrays;
 
 @ParametersAreNonnullByDefault
 public class DeconstructorBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, ElemenixHolder {
@@ -44,6 +47,11 @@ public class DeconstructorBlockEntity extends BaseContainerBlockEntity implement
 
     private int deconstructionTimer = 0;
     private int workGrace = 0;
+
+    private final Item[] cachedItems = new Item[SLOT_COUNT];
+    private final DataComponentPatch[] cachedPatches = new DataComponentPatch[SLOT_COUNT];
+    private final boolean[] cachedDeconstructable = new boolean[SLOT_COUNT];
+    private long cacheGeneration = Long.MIN_VALUE;
 
     public DeconstructorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DECONSTRUCTOR.get(), pos, state);
@@ -155,8 +163,6 @@ public class DeconstructorBlockEntity extends BaseContainerBlockEntity implement
                     .setValue(DeconstructorBlock.WORKING, isWorking)
                     .setValue(DeconstructorBlock.DISABLED, isDisabled), Block.UPDATE_ALL);
         }
-
-        setChanged(level, pos, state);
     }
 
     private boolean hasAnyItem() {
@@ -176,10 +182,31 @@ public class DeconstructorBlockEntity extends BaseContainerBlockEntity implement
     private boolean isDeconstructable(int slot) {
         ItemStack stack = getItem(slot);
         if (stack.isEmpty()) return false;
-        if (BaseResolver.isUndeconstructable(stack)) return false;
 
-        Constituents constituents = BaseResolver.getDiscountAppliedConstituents(stack);
-        return !constituents.isUnanalysable();
+        if (!BaseResolver.isReady()) {
+            return !BaseResolver.isUndeconstructable(stack)
+                    && !BaseResolver.getDiscountAppliedConstituents(stack).isUnanalysable();
+        }
+
+        long generation = BaseResolver.getGeneration();
+        if (generation != cacheGeneration) {
+            cacheGeneration = generation;
+            Arrays.fill(cachedItems, null);
+        }
+
+        DataComponentPatch patch = stack.getComponentsPatch();
+        if (cachedItems[slot] == stack.getItem() && cachedPatches[slot] != null
+                && cachedPatches[slot].equals(patch)) {
+            return cachedDeconstructable[slot];
+        }
+
+        boolean deconstructable = !BaseResolver.isUndeconstructable(stack)
+                && !BaseResolver.getDiscountAppliedConstituents(stack).isUnanalysable();
+
+        cachedItems[slot] = stack.getItem();
+        cachedPatches[slot] = patch;
+        cachedDeconstructable[slot] = deconstructable;
+        return deconstructable;
     }
 
     private void deconstructAll() {
@@ -218,7 +245,9 @@ public class DeconstructorBlockEntity extends BaseContainerBlockEntity implement
         int index = elemenix.getIndex();
         if (index >= 0 && index < 6) {
             long current = storage.getLong(index);
-            storage.setLong(index, Math.min(current + amount, Long.MAX_VALUE));
+            long accepted = Math.min(amount, Long.MAX_VALUE - current);
+            if (accepted <= 0) return;
+            storage.setLong(index, current + accepted);
             setChanged();
         }
     }
@@ -254,7 +283,9 @@ public class DeconstructorBlockEntity extends BaseContainerBlockEntity implement
     }
 
     @Override
-    public void receive(Elemenix type, long amount) {}
+    public long receive(Elemenix type, long amount) {
+        return 0L;
+    }
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {

@@ -167,5 +167,6 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         Elemenics.started = false;
+        Constituents.loadFromConfig();
     }
 }

@@ -18,6 +18,7 @@ import net.lghast.elemenix.network.terminal.TerminalMemorizerSelectPayload;
 import net.lghast.elemenix.network.terminal.TerminalFlagsPayload;
 import net.lghast.elemenix.network.terminal.TerminalPotionReconstructPayload;
 import net.lghast.elemenix.network.terminal.TerminalReconstructPayload;
+import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.common.system.menu.LongContainerData;
 import net.lghast.elemenix.common.util.ModUtils;
@@ -121,6 +122,10 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     private final List<ResourceLocation> visiblePotions = new ArrayList<>();
     private Object pinyinSearcher = null;
     private List<ItemStack> pinyinIndexedStacks = null;
+    private boolean visibleCacheValid = false;
+    private int cachedSelectedMemorizer = Integer.MIN_VALUE;
+    private String cachedQuery = null;
+    private Object[] cachedDiskComponents = new Object[0];
     private int scrollOffset = 0;
     private boolean scrollbarDragging = false;
 
@@ -224,14 +229,19 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     }
 
     private void updateVisibleItems() {
+        String rawQuery = searchBox.getValue().trim();
+        String query = rawQuery.toLowerCase(Locale.ROOT);
+
+        if (visibleCacheValid && selectedMemorizer == cachedSelectedMemorizer
+                && query.equals(cachedQuery) && sameDiskComponents()) {
+            return;
+        }
+
         List<ResourceLocation> fullItemIds = new ArrayList<>();
         List<ResourceLocation> fullPotionIds = new ArrayList<>();
         List<ItemStack> fullStacks = new ArrayList<>();
 
         collectVisible(fullItemIds, fullPotionIds, fullStacks);
-
-        String rawQuery = searchBox.getValue().trim();
-        String query = rawQuery.toLowerCase(Locale.ROOT);
 
         visibleItems.clear();
         visiblePotions.clear();
@@ -240,6 +250,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
             visiblePotions.addAll(fullPotionIds);
             pinyinSearcher = null;
             pinyinIndexedStacks = null;
+            cacheVisibleState(query);
             clampScroll();
             return;
         }
@@ -254,6 +265,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
                         visiblePotions.add(fullPotionIds.get(i));
                     }
                 }
+                cacheVisibleState(query);
                 clampScroll();
                 return;
             }
@@ -267,7 +279,32 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
                 visiblePotions.add(fullPotionIds.get(i));
             }
         }
+        cacheVisibleState(query);
         clampScroll();
+    }
+
+    private void cacheVisibleState(String query) {
+        cachedSelectedMemorizer = selectedMemorizer;
+        cachedQuery = query;
+        cachedDiskComponents = new Object[memorizers.size()];
+        for (int i = 0; i < memorizers.size(); i++) {
+            cachedDiskComponents[i] = diskComponent(memorizers.get(i));
+        }
+        visibleCacheValid = true;
+    }
+
+    private boolean sameDiskComponents() {
+        if (cachedDiskComponents.length != memorizers.size()) return false;
+        for (int i = 0; i < memorizers.size(); i++) {
+            if (cachedDiskComponents[i] != diskComponent(memorizers.get(i))) return false;
+        }
+        return true;
+    }
+
+    private static Object diskComponent(ItemStack disk) {
+        return disk.getItem() instanceof WitchcraftMemorizerItem
+                ? disk.get(ModDataComponents.POTION_MEMORIES.get())
+                : disk.get(ModDataComponents.ITEM_MEMORIES.get());
     }
 
     private void collectVisible(List<ResourceLocation> itemIds, List<ResourceLocation> potionIds, List<ItemStack> stacks) {

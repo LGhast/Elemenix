@@ -1,10 +1,10 @@
 package net.lghast.elemenix.common.content.blockentity;
 
-import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.content.ModItems;
+import net.lghast.elemenix.register.system.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -55,17 +55,18 @@ public class WitchcraftPrinterBlockEntity extends AbstractPrinterBlockEntity {
 
     @Override
     @Nullable
-    public List<String> getMemoryKeys() {
+    protected Object getMemorySource() {
         ItemStack memorizer = getItem(MEMORIZER_SLOT);
-        if (memorizer.is(ModItems.WITCHCRAFT_MEMORIZER)) {
-            List<PotionMemories.Entry> entries = WitchcraftMemorizerItem.getOrCreateMemories(memorizer).entries();
-            List<String> keys = new ArrayList<>();
-            for (PotionMemories.Entry entry : entries) {
-                keys.add(entry.itemId() + String.valueOf(KEY_SEPARATOR) + entry.potionId());
-            }
-            return keys;
+        return memorizer.is(ModItems.WITCHCRAFT_MEMORIZER) ? memorizer.get(ModDataComponents.POTION_MEMORIES) : null;
+    }
+
+    @Override
+    protected List<String> buildMemoryKeys(Object source) {
+        List<String> keys = new ArrayList<>();
+        for (PotionMemories.Entry entry : ((PotionMemories) source).entries()) {
+            keys.add(entry.itemId() + String.valueOf(KEY_SEPARATOR) + entry.potionId());
         }
-        return null;
+        return keys;
     }
 
     @Override

@@ -403,29 +403,20 @@ public class AnalyzerMenu extends AbstractContainerMenu {
 
     private void transferFromRemoteStorage(ElemenicStorage remoteStorage) {
         long[] remoteElemenix = remoteStorage.elemenix();
-        long[] analyzerElemenix = new long[6];
-
-        for (int i = 0; i < 6; i++) {
-            analyzerElemenix[i] = data.getLong(i);
-        }
-
         boolean anyTransferred = false;
 
         for (int i = 0; i < 6; i++) {
             long remoteAmount = remoteElemenix[i];
             if (remoteAmount <= 0) continue;
 
-            long analyzerAmount = analyzerElemenix[i];
+            long analyzerAmount = data.getLong(i);
             long maxTransfer = Long.MAX_VALUE - analyzerAmount;
+            if (maxTransfer <= 0) continue;
 
-            if (maxTransfer <= 0) {
-                continue;
-            }
+            long deducted = consumeRemoteStorage(i, Math.min(remoteAmount, maxTransfer));
+            if (deducted <= 0) continue;
 
-            long transferAmount = Math.min(remoteAmount, maxTransfer);
-            data.setLong(i, analyzerAmount + transferAmount);
-            updateRemoteStorage(i, transferAmount);
-
+            data.setLong(i, analyzerAmount + deducted);
             anyTransferred = true;
         }
 
@@ -436,33 +427,35 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         }
     }
 
-    private void updateRemoteStorage(int index, long amount) {
+    private long consumeRemoteStorage(int index, long amount) {
+        if (amount <= 0) return 0L;
         ItemStack remoteStack = getInputItem();
         RemoteStorageBinding binding = remoteStack.get(ModDataComponents.REMOTE_STORAGE_BINDING.get());
 
-        if (binding == null || !binding.isBound() || !(player.level() instanceof ServerLevel serverLevel)) return;
+        if (binding == null || !binding.isBound() || !(player.level() instanceof ServerLevel serverLevel)) return 0L;
 
         Optional<GlobalPos> globalPosOptional = binding.boundPos();
-        if (globalPosOptional.isEmpty()) return;
+        if (globalPosOptional.isEmpty()) return 0L;
 
         GlobalPos globalPos = globalPosOptional.get();
 
-        if (serverLevel.dimension() != globalPos.dimension()) return;
+        if (serverLevel.dimension() != globalPos.dimension()) return 0L;
 
         BlockEntity blockEntity = serverLevel.getBlockEntity(globalPos.pos());
-        if (!(blockEntity instanceof InfuserBlockEntity infuser)) return;
+        if (!(blockEntity instanceof InfuserBlockEntity infuser)) return 0L;
 
         ItemStack storageStack = infuser.getItem(0);
-        if (!(storageStack.getItem() instanceof StorageItem)) return;
+        if (!(storageStack.getItem() instanceof StorageItem)) return 0L;
 
         ElemenicStorage currentStorage = StorageItem.getOrCreateData(storageStack);
         long[] newElemenix = currentStorage.elemenix().clone();
+        long deducted = Math.min(amount, newElemenix[index]);
+        if (deducted <= 0) return 0L;
 
-        if (newElemenix[index] >= amount) {
-            newElemenix[index] -= amount;
-            storageStack.set(ModDataComponents.ELEMENIC_STORAGE.get(), new ElemenicStorage(newElemenix));
-            infuser.setChanged();
-        }
+        newElemenix[index] -= deducted;
+        storageStack.set(ModDataComponents.ELEMENIC_STORAGE.get(), new ElemenicStorage(newElemenix));
+        infuser.setChanged();
+        return deducted;
     }
 
     private void recordToMemorizer(ItemStack inputStack) {

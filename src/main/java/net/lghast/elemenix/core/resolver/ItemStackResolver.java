@@ -13,6 +13,7 @@ import net.lghast.elemenix.core.data.JsonPotionlikeLoader;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.register.system.ModTags;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BundleItem;
@@ -36,7 +37,10 @@ import net.neoforged.fml.ModList;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Resolves one item stack to its elemenic constituents: the item kind's base value plus stack-specific modifiers.
@@ -47,11 +51,29 @@ public class ItemStackResolver {
     private static final int MAX_CONTENT_DEPTH = 8;
     private static final ThreadLocal<Integer> CONTENT_DEPTH = ThreadLocal.withInitial(() -> 0);
 
+    private static final int MAX_CACHE_ENTRIES = 1024;
+    private static final AtomicLong CACHE_GENERATION = new AtomicLong();
+    private static final ThreadLocal<LocalCache> CACHES = ThreadLocal.withInitial(LocalCache::new);
+
+    private record CacheKey(Item item, DataComponentPatch patch) {}
+
+    private static final class LocalCache {
+        private final Map<CacheKey, StackResult> entries = new LinkedHashMap<>(256, 0.75F, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<CacheKey, StackResult> eldest) {
+                return size() > MAX_CACHE_ENTRIES;
+            }
+        };
+        private long generation = Long.MIN_VALUE;
+    }
+
     /**
      * Resets the thread-local container depth; called when the shared caches are cleared.
      */
     public static void clear() {
         CONTENT_DEPTH.remove();
+        CACHE_GENERATION.incrementAndGet();
+        CACHES.remove();
     }
 
     /**
@@ -66,6 +88,32 @@ public class ItemStackResolver {
      * then the stored items of a container.
      */
     public static StackResult getResult(ItemStack stack, @Nullable Level level) {
+        int depth = CONTENT_DEPTH.get();
+        if (depth != 0 || !BaseResolver.isReady()) {
+            return computeResult(stack, level);
+        }
+
+        LocalCache cache = CACHES.get();
+        long generation = CACHE_GENERATION.get();
+        if (cache.generation != generation) {
+            cache.entries.clear();
+            cache.generation = generation;
+        }
+
+        CacheKey key = new CacheKey(stack.getItem(), stack.getComponentsPatch());
+        StackResult cached = cache.entries.get(key);
+        if (cached != null && cached.constituents() != null) {
+            return new StackResult(cached.constituents().copy(), cached.state());
+        }
+
+        StackResult result = computeResult(stack, level);
+        if (result.state() == StackState.OK && result.constituents() != null) {
+            cache.entries.put(key, new StackResult(result.constituents().copy(), result.state()));
+        }
+        return result;
+    }
+
+    private static StackResult computeResult(ItemStack stack, @Nullable Level level) {
         Constituents result = resolveBase(stack, level);
         if (result.isUnanalysable()) {
             return new StackResult(result, StackState.UNANALYSABLE);

@@ -193,6 +193,9 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private boolean developerMode = false;
     private int lastCacheVersion = -1;
     private boolean lastReady;
+    private long hiddenGeneration = Long.MIN_VALUE;
+    private boolean hiddenReady = false;
+    private final Map<Item, Boolean> hiddenCache = new HashMap<>();
     private int countsVersion = -1;
     private boolean countsReady;
     private int totalItemCount;
@@ -366,7 +369,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
         int cacheVersion = ClientRegistrarCache.getVersion();
         boolean ready = BaseResolver.isReady();
-        if (lastCacheVersion != cacheVersion || lastReady != ready || BaseResolver.isCalculating()) {
+        if (lastCacheVersion != cacheVersion || lastReady != ready) {
             lastCacheVersion = cacheVersion;
             lastReady = ready;
             rebuildEntries();
@@ -537,7 +540,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
         for (ResourceLocation id : collectedItems) {
             Item item = BuiltInRegistries.ITEM.get(id);
-            if (shouldHide(item)) continue;
+            if (isItemHidden(item)) continue;
             entries.add(itemEntry(new ItemStack(item), true));
         }
 
@@ -551,7 +554,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
         if (showUncollected) {
             for (Item item : BuiltInRegistries.ITEM) {
-                if (shouldHide(item)) continue;
+                if (isItemHidden(item)) continue;
                 if (isPotionLike(item)) continue;
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
                 if (collectedItems.contains(id)) continue;
@@ -791,6 +794,23 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         return new ItemStack(item).is(ModTags.POTIONLIKE);
     }
 
+    private boolean isItemHidden(Item item) {
+        long generation = BaseResolver.getGeneration();
+        boolean ready = BaseResolver.isReady();
+        if (generation != hiddenGeneration || ready != hiddenReady) {
+            hiddenGeneration = generation;
+            hiddenReady = ready;
+            hiddenCache.clear();
+        }
+        Boolean cached = hiddenCache.get(item);
+        if (cached != null) {
+            return cached;
+        }
+        boolean hidden = shouldHide(item);
+        hiddenCache.put(item, hidden);
+        return hidden;
+    }
+
     private static boolean shouldHide(Item item) {
         if (item == Items.AIR) return true;
         if (MemoryRegistrarBlockEntity.isBuiltInMemoryItem(item)) return false;
@@ -829,18 +849,18 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
         int total = 0;
         for (Item item : BuiltInRegistries.ITEM) {
-            if (shouldHide(item)) continue;
+            if (isItemHidden(item)) continue;
             total++;
         }
         totalItemCount = total;
 
         Set<ResourceLocation> baseIds = new HashSet<>();
         for (ResourceLocation id : ClientRegistrarCache.getItems()) {
-            if (shouldHide(BuiltInRegistries.ITEM.get(id))) continue;
+            if (isItemHidden(BuiltInRegistries.ITEM.get(id))) continue;
             baseIds.add(id);
         }
         for (PotionMemories.Entry potion : ClientRegistrarCache.getPotions()) {
-            if (shouldHide(BuiltInRegistries.ITEM.get(potion.itemId()))) continue;
+            if (isItemHidden(BuiltInRegistries.ITEM.get(potion.itemId()))) continue;
             baseIds.add(potion.itemId());
         }
         collectedItemCount = baseIds.size();

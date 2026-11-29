@@ -6,6 +6,10 @@ import net.lghast.elemenix.network.analyzer.PotionReconstructionPayload;
 import net.lghast.elemenix.network.analyzer.ReconstructionPayload;
 import net.lghast.elemenix.network.burner.*;
 import net.lghast.elemenix.network.comparator.ComparatorUpdatePayload;
+import net.lghast.elemenix.network.data.RequestElemenixDataPayload;
+import net.lghast.elemenix.network.data.SyncElemenixConfigPayload;
+import net.lghast.elemenix.network.data.SyncElemenixDataHashPayload;
+import net.lghast.elemenix.network.data.SyncElemenixDataPayload;
 import net.lghast.elemenix.network.ejector.EjectorFilterPayload;
 import net.lghast.elemenix.network.infuser.InfuserDataUpdatePayload;
 import net.lghast.elemenix.network.infuser.RequestInfuserUpdatePayload;
@@ -259,6 +263,30 @@ public class NetworkPayloadHandler {
                 RegistrationStageToastPayload.TYPE,
                 RegistrationStageToastPayload.STREAM_CODEC,
                 RegistrationStageToastPayload::handle
+        );
+
+        registrar.playToClient(
+                SyncElemenixDataPayload.TYPE,
+                SyncElemenixDataPayload.STREAM_CODEC,
+                SyncElemenixDataPayload::handle
+        );
+
+        registrar.playToClient(
+                SyncElemenixDataHashPayload.TYPE,
+                SyncElemenixDataHashPayload.STREAM_CODEC,
+                SyncElemenixDataHashPayload::handle
+        );
+
+        registrar.playToServer(
+                RequestElemenixDataPayload.TYPE,
+                RequestElemenixDataPayload.STREAM_CODEC,
+                (payload, context) -> RequestElemenixDataPayload.handle(context)
+        );
+
+        registrar.playToClient(
+                SyncElemenixConfigPayload.TYPE,
+                SyncElemenixConfigPayload.STREAM_CODEC,
+                SyncElemenixConfigPayload::handle
         );
     }
 }

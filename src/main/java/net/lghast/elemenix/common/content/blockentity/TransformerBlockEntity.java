@@ -187,7 +187,7 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         if (inputA >= block.getConsumptionA() && inputB >= block.getConsumptionB()) {
             inputA -= block.getConsumptionA();
             inputB -= block.getConsumptionB();
-            outputC += block.getProduction();
+            outputC = ModUtils.safeAdd(outputC, block.getProduction());
             setChanged();
         }
     }
@@ -499,16 +499,24 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     }
 
     @Override
-    public void receive(Elemenix type, long amount) {
+    public long receive(Elemenix type, long amount) {
         AbstractTransformerBlock block = getTransformerBlock();
-        if (block == null) return;
+        if (block == null || amount <= 0) return 0L;
         if (type == block.getInputElemenixA()) {
-            inputA = ModUtils.safeAdd(inputA, amount);
+            long accepted = ModUtils.safeAdd(inputA, amount) - inputA;
+            if (accepted <= 0) return 0L;
+            inputA += accepted;
             setChanged();
-        } else if (type == block.getInputElemenixB()) {
-            inputB = ModUtils.safeAdd(inputB, amount);
-            setChanged();
+            return accepted;
         }
+        if (type == block.getInputElemenixB()) {
+            long accepted = ModUtils.safeAdd(inputB, amount) - inputB;
+            if (accepted <= 0) return 0L;
+            inputB += accepted;
+            setChanged();
+            return accepted;
+        }
+        return 0L;
     }
 
     public IItemHandler getItemHandler(@org.jetbrains.annotations.Nullable Direction side) {

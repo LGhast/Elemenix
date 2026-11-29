@@ -66,7 +66,10 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(memoryBurnerContainer, PRIMARY_SLOT, PRIMARY_SLOT_X, SLOT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(ModTags.MEMORIZER_SLOT_PLACEABLE);
+                if (!stack.is(ModTags.MEMORIZER_SLOT_PLACEABLE)) return false;
+                if (stack.getItem() instanceof MemorizerItem) return !MemorizerItem.isReadonly(stack);
+                if (stack.getItem() instanceof WitchcraftMemorizerItem) return !WitchcraftMemorizerItem.isReadonly(stack);
+                return true;
             }
 
             @Override

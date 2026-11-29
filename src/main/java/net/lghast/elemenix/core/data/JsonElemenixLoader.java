@@ -1,27 +1,19 @@
 package net.lghast.elemenix.core.data;
 
 import com.google.gson.Gson;
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.core.Elemenix;
 import net.lghast.elemenix.core.resolver.FluidResolver;
 import net.lghast.elemenix.core.resolver.PotionResolver;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforgespi.language.IModFileInfo;
-import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import javax.annotation.Nullable;
-import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.StringReader;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -34,68 +26,55 @@ public class JsonElemenixLoader {
         Map<String, Constituents> result = new LinkedHashMap<>();
 
         FluidResolver.clearAll();
+        PotionResolver.clear();
 
-        IModFileInfo modFileInfo = ModList.get().getModFileById(Elemenics.MOD_ID);
-        if (modFileInfo == null) return result;
-
-        Path root = modFileInfo.getFile().findResource("data/elemenix/mod_constituents");
-        if (root == null || !Files.exists(root)) {
-            LOGGER.warn("Compat mappings folder not found.");
-            return result;
-        }
-
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(root,
-                entry -> entry.getFileName().toString().endsWith(".json"))) {
-            for (Path entry : stream) {
-                try {
-                    Map<String, Constituents> map = parseFile(entry);
-                    if (!map.isEmpty()) {
-                        result.putAll(map);
-                        LOGGER.debug("Parse compat mapping file successfully: {}", entry);
-                    }
-                } catch (Exception e) {
-                    LOGGER.error("Failed to parse compat mapping file: {}", entry, e);
+        for (Map.Entry<String, String> entry : ElemenixDataSource.files(ElemenixDataSource.CONSTITUENTS).entrySet()) {
+            try {
+                Map<String, Constituents> map = parseFile(entry.getValue());
+                if (!map.isEmpty()) {
+                    result.putAll(map);
+                    LOGGER.debug("Parse compat mapping file successfully: {}", entry.getKey());
                 }
+            } catch (Exception exception) {
+                LOGGER.error("Failed to parse compat mapping file: {}", entry.getKey(), exception);
             }
-        } catch (IOException e) {
-            LOGGER.error("Error reading compat mappings directory", e);
         }
+
         return result;
     }
 
-    private static Map<String, Constituents> parseFile(Path file) throws IOException {
+    private static Map<String, Constituents> parseFile(String text) {
         Map<String, Constituents> map = new HashMap<>();
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            JsonObject root = GSON.fromJson(reader, JsonObject.class);
+        JsonObject root = GSON.fromJson(new StringReader(text), JsonObject.class);
+        if (root == null) return map;
 
-            if (root.has("mod_id")) {
-                String modId = root.get("mod_id").getAsString();
-                if (!ModList.get().isLoaded(modId)) {
-                    return map;
-                }
+        if (root.has("mod_id")) {
+            String modId = root.get("mod_id").getAsString();
+            if (!ModList.get().isLoaded(modId)) {
+                return map;
             }
-            JsonArray entries = root.getAsJsonArray("entries");
-            if (entries == null) return map;
+        }
+        JsonArray entries = root.getAsJsonArray("entries");
+        if (entries == null) return map;
 
-            for (JsonElement elem : entries) {
-                JsonObject obj = elem.getAsJsonObject();
-                String id = obj.get("id").getAsString();
+        for (JsonElement elem : entries) {
+            JsonObject obj = elem.getAsJsonObject();
+            String id = obj.get("id").getAsString();
 
-                Constituents constituents = parseEntryValue(obj, id);
-                if (constituents == null) continue;
+            Constituents constituents = parseEntryValue(obj, id);
+            if (constituents == null) continue;
 
-                if (id.startsWith("&")) {
-                    String fluidId = id.substring(1);
-                    if (fluidId.startsWith("#")) {
-                        FluidResolver.putDirectTag(fluidId.substring(1), constituents);
-                    } else {
-                        FluidResolver.putDirect(fluidId, constituents);
-                    }
-                } else if (id.startsWith("@")) {
-                    PotionResolver.putDirect(id.substring(1), constituents);
+            if (id.startsWith("&")) {
+                String fluidId = id.substring(1);
+                if (fluidId.startsWith("#")) {
+                    FluidResolver.putDirectTag(fluidId.substring(1), constituents);
                 } else {
-                    map.put(id, constituents);
+                    FluidResolver.putDirect(fluidId, constituents);
                 }
+            } else if (id.startsWith("@")) {
+                PotionResolver.putDirect(id.substring(1), constituents);
+            } else {
+                map.put(id, constituents);
             }
         }
         return map;

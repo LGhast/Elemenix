@@ -8,6 +8,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Mth;
 
 public record ComparatorCriterion(int target, int rule, int threshold, int unit) {
     public static final int TARGET_SUM = 6;
@@ -15,6 +16,12 @@ public record ComparatorCriterion(int target, int rule, int threshold, int unit)
 
     private static final String[] RULE_SYMBOLS = {">", "<", "=", "≥", "≤"};
     private static final long[] UNIT_MULTIPLIERS = {1L, 10_000L, 100_000_000L, 1_000_000_000_000L};
+
+    public ComparatorCriterion {
+        target = Mth.clamp(target, 0, TARGET_ANY);
+        rule = Mth.clamp(rule, 0, RULE_SYMBOLS.length - 1);
+        unit = Mth.clamp(unit, 0, UNIT_MULTIPLIERS.length - 1);
+    }
 
     public static final Codec<ComparatorCriterion> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(

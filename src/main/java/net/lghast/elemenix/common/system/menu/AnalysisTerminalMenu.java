@@ -77,6 +77,8 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
     private boolean allowDeconstruct = true;
     private boolean allowMemory = false;
     private boolean allowTransfer = false;
+    private int validationCooldown = 0;
+    private boolean lastValidation = true;
 
     public AnalysisTerminalMenu(int containerId, Inventory playerInventory, ItemStack analyzerStack, ItemStack boxStack) {
         this(containerId, playerInventory, analyzerStack, boxStack, -1);
@@ -322,11 +324,11 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (uuid == null) {
             return ItemStack.EMPTY;
         }
-        Inventory inv = target.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
-            if (isSameBox(stack, uuid)) {
-                return stack;
+        Optional<ICuriosItemHandler> optional = CuriosApi.getCuriosInventory(target);
+        if (optional.isPresent()) {
+            Optional<SlotResult> result = optional.get().findFirstCurio(stack -> isSameBox(stack, uuid));
+            if (result.isPresent()) {
+                return result.get().stack();
             }
         }
         if (isSameBox(target.getMainHandItem(), uuid)) {
@@ -335,11 +337,11 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (isSameBox(target.getOffhandItem(), uuid)) {
             return target.getOffhandItem();
         }
-        Optional<ICuriosItemHandler> optional = CuriosApi.getCuriosInventory(target);
-        if (optional.isPresent()) {
-            Optional<SlotResult> result = optional.get().findFirstCurio(stack -> isSameBox(stack, uuid));
-            if (result.isPresent()) {
-                return result.get().stack();
+        Inventory inv = target.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (isSameBox(stack, uuid)) {
+                return stack;
             }
         }
         return ItemStack.EMPTY;
@@ -571,7 +573,10 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
             for (int i = 0; i < 6; i++) {
                 long delta = before[i] - elemenix[i];
                 if (delta > 0) {
-                    updateRemoteStorage(remoteStack, i, delta);
+                    long deducted = updateRemoteStorage(remoteStack, i, delta);
+                    if (deducted < delta) {
+                        data.setLong(i, Math.max(0L, data.getLong(i) - (delta - deducted)));
+                    }
                 }
             }
             player.awardStat(ModStats.REMOTE_STORAGE_TRANSFERS.get());
@@ -580,34 +585,37 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         }
     }
 
-    private void updateRemoteStorage(ItemStack remoteStack, int index, long amount) {
+    private long updateRemoteStorage(ItemStack remoteStack, int index, long amount) {
         RemoteStorageBinding binding = remoteStack.get(ModDataComponents.REMOTE_STORAGE_BINDING.get());
         if (binding == null || !binding.isBound() || !(player.level() instanceof ServerLevel serverLevel)) {
-            return;
+            return 0L;
         }
         Optional<GlobalPos> globalPosOptional = binding.boundPos();
         if (globalPosOptional.isEmpty()) {
-            return;
+            return 0L;
         }
         GlobalPos globalPos = globalPosOptional.get();
         if (serverLevel.dimension() != globalPos.dimension()) {
-            return;
+            return 0L;
         }
         BlockEntity blockEntity = serverLevel.getBlockEntity(globalPos.pos());
         if (!(blockEntity instanceof InfuserBlockEntity infuser)) {
-            return;
+            return 0L;
         }
         ItemStack storageStack = infuser.getItem(0);
         if (!(storageStack.getItem() instanceof StorageItem)) {
-            return;
+            return 0L;
         }
         ElemenicStorage currentStorage = StorageItem.getOrCreateData(storageStack);
         long[] newElemenix = currentStorage.elemenix().clone();
-        if (newElemenix[index] >= amount) {
-            newElemenix[index] -= amount;
-            storageStack.set(ModDataComponents.ELEMENIC_STORAGE.get(), new ElemenicStorage(newElemenix));
-            infuser.setChanged();
+        long deducted = Math.min(amount, newElemenix[index]);
+        if (deducted <= 0) {
+            return 0L;
         }
+        newElemenix[index] -= deducted;
+        storageStack.set(ModDataComponents.ELEMENIC_STORAGE.get(), new ElemenicStorage(newElemenix));
+        infuser.setChanged();
+        return deducted;
     }
 
     private void tryRecordItem(ItemStack inputStack) {
@@ -821,8 +829,14 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (analyzerUuid == null || boxUuid == null) {
             return true;
         }
-        return !AnalyzerItem.findAnalyzerByUuid(player, analyzerUuid).isEmpty()
+        if (validationCooldown > 0) {
+            validationCooldown--;
+            return lastValidation;
+        }
+        validationCooldown = 10;
+        lastValidation = !AnalyzerItem.findAnalyzerByUuid(player, analyzerUuid).isEmpty()
                 && !findBoxByUuid(player, boxUuid).isEmpty();
+        return lastValidation;
     }
 
     @Override

@@ -75,6 +75,14 @@ public class ReplicatorBlockEntity extends BaseContainerBlockEntity implements W
     private int replicateTimer = 0;
     private ItemStack replicatingStack = ItemStack.EMPTY;
 
+    @Nullable
+    private Object keySource = null;
+    @Nullable
+    private List<String> keyCache = null;
+    @Nullable
+    private Object countSource = null;
+    private int countCache = 0;
+
     public ReplicatorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MEMORIZER_REPLICATOR.get(), pos, state);
     }
@@ -115,23 +123,35 @@ public class ReplicatorBlockEntity extends BaseContainerBlockEntity implements W
     @Nullable
     public List<String> getMemoryKeys() {
         ItemStack master = getItem(MASTER_SLOT);
-        if (master.is(ModItems.ELEMENIC_MEMORIZER)) {
-            ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(master);
-            List<String> keys = new ArrayList<>();
-            for (ResourceLocation id : itemMemories.memories()) {
+        Object source = master.is(ModItems.ELEMENIC_MEMORIZER)
+                ? master.get(ModDataComponents.ITEM_MEMORIES)
+                : master.is(ModItems.WITCHCRAFT_MEMORIZER)
+                ? master.get(ModDataComponents.POTION_MEMORIES)
+                : null;
+        if (source == null) {
+            keySource = null;
+            keyCache = null;
+            return null;
+        }
+        if (source != keySource || keyCache == null) {
+            keySource = source;
+            keyCache = List.copyOf(buildMemoryKeys(source));
+        }
+        return keyCache;
+    }
+
+    private static List<String> buildMemoryKeys(Object source) {
+        List<String> keys = new ArrayList<>();
+        if (source instanceof ItemMemories memories) {
+            for (ResourceLocation id : memories.memories()) {
                 keys.add(id.toString());
             }
-            return keys;
-        }
-        if (master.is(ModItems.WITCHCRAFT_MEMORIZER)) {
-            List<PotionMemories.Entry> entries = WitchcraftMemorizerItem.getOrCreateMemories(master).entries();
-            List<String> keys = new ArrayList<>();
-            for (PotionMemories.Entry entry : entries) {
+        } else if (source instanceof PotionMemories memories) {
+            for (PotionMemories.Entry entry : memories.entries()) {
                 keys.add(entry.itemId() + "|" + entry.potionId());
             }
-            return keys;
         }
-        return null;
+        return keys;
     }
 
     public ItemStack createEntryStack(String key) {
@@ -163,21 +183,27 @@ public class ReplicatorBlockEntity extends BaseContainerBlockEntity implements W
     }
 
     private int getMemoryCount(ItemStack master) {
-        if (master.is(ModItems.ELEMENIC_MEMORIZER)) {
-            return MemorizerItem.getOrCreateMemories(master).memories().size();
+        boolean elemenic = master.is(ModItems.ELEMENIC_MEMORIZER);
+        if (!elemenic && !master.is(ModItems.WITCHCRAFT_MEMORIZER)) {
+            return 0;
         }
-        return WitchcraftMemorizerItem.getOrCreateMemories(master).entries().size();
+        Object source = elemenic
+                ? master.get(ModDataComponents.ITEM_MEMORIES)
+                : master.get(ModDataComponents.POTION_MEMORIES);
+        if (source == null) {
+            return 0;
+        }
+        if (source != countSource) {
+            countSource = source;
+            countCache = source instanceof ItemMemories memories
+                    ? memories.memories().size()
+                    : ((PotionMemories) source).entries().size();
+        }
+        return countCache;
     }
 
     public int getMasterMemoryCount() {
-        ItemStack master = getItem(MASTER_SLOT);
-        if (master.is(ModItems.ELEMENIC_MEMORIZER)) {
-            return MemorizerItem.getOrCreateMemories(master).memories().size();
-        }
-        if (master.is(ModItems.WITCHCRAFT_MEMORIZER)) {
-            return WitchcraftMemorizerItem.getOrCreateMemories(master).entries().size();
-        }
-        return 0;
+        return getMemoryCount(getItem(MASTER_SLOT));
     }
 
     private boolean canReplicate() {
@@ -380,15 +406,23 @@ public class ReplicatorBlockEntity extends BaseContainerBlockEntity implements W
     }
 
     @Override
+    public boolean hasRoom(Elemenix type) {
+        return type == Elemenix.ENERGIX && storage.getLong(Elemenix.ENERGIX.getIndex()) < MAX_ENERGIX;
+    }
+
+    @Override
     public void extract(Elemenix type, long amount) {}
 
     @Override
-    public void receive(Elemenix type, long amount) {
-        if (type != Elemenix.ENERGIX || amount <= 0) return;
+    public long receive(Elemenix type, long amount) {
+        if (type != Elemenix.ENERGIX || amount <= 0) return 0L;
         int index = Elemenix.ENERGIX.getIndex();
         long current = storage.getLong(index);
-        storage.setLong(index, Math.min(current + amount, MAX_ENERGIX));
+        long accepted = Math.min(amount, MAX_ENERGIX - current);
+        if (accepted <= 0) return 0L;
+        storage.setLong(index, current + accepted);
         setChanged();
+        return accepted;
     }
 
     public void tick(Level level, BlockPos pos, BlockState state) {

@@ -3,6 +3,7 @@ package net.lghast.elemenix.core.resolver;
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.core.Constituents;
+import net.lghast.elemenix.core.data.ElemenixDataSource;
 import net.lghast.elemenix.core.data.JsonElemenixLoader;
 import net.lghast.elemenix.core.data.JsonPotionlikeLoader;
 import net.lghast.elemenix.register.system.ModTags;
@@ -40,6 +41,7 @@ public class BaseResolver {
     private static final Map<TagKey<Item>, Constituents> TAG_MAPPINGS = new HashMap<>();
     private static final Map<Item, Constituents> ITEM_CACHE = new ConcurrentHashMap<>();
     private static final Map<String, Integer> RECURSION_PREVENTED = new ConcurrentHashMap<>();
+    private static final java.util.concurrent.atomic.AtomicLong GENERATION = new java.util.concurrent.atomic.AtomicLong();
 
     private static final Set<Item> UNANALYSABLE_CACHE = ConcurrentHashMap.newKeySet();
     private static final Set<Item> STRICTLY_UNANALYSABLE_ITEMS = ConcurrentHashMap.newKeySet();
@@ -53,6 +55,7 @@ public class BaseResolver {
     private static volatile boolean initialized = false;
     private static volatile boolean initializing = false;
     private static volatile Thread initializingThread = null;
+    private static volatile boolean dataSourceMissingWarned = false;
 
     /**
      * Loads config/JSON mappings and T-recipes once; no-op while another thread initializes.
@@ -67,6 +70,14 @@ public class BaseResolver {
             initializing = true;
 
             try {
+                if (!ElemenixDataSource.hasSource()) {
+                    if (!dataSourceMissingWarned) {
+                        dataSourceMissingWarned = true;
+                        LOGGER.warn("Elemenix data sources are not available yet; initialization deferred.");
+                    }
+                    return;
+                }
+                dataSourceMissingWarned = false;
                 if (CONFIG_MAPPINGS.isEmpty()) {
                     loadFromConfig();
                 }
@@ -125,6 +136,7 @@ public class BaseResolver {
             JsonPotionlikeLoader.clear();
             PotionResolver.clear();
             commandIgnoredResolved = null;
+            GENERATION.incrementAndGet();
             LOGGER.info("BaseResolver Cache has been cleared.");
         }
     }
@@ -134,6 +146,14 @@ public class BaseResolver {
      */
     public static boolean isReady() {
         return initialized && !RecipeHelper.isPrecomputing() && TRecipeHelper.isHandled();
+    }
+
+    public static long getGeneration() {
+        return GENERATION.get();
+    }
+
+    public static void bumpGeneration() {
+        GENERATION.incrementAndGet();
     }
 
     /**

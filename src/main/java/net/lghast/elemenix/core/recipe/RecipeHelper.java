@@ -1415,8 +1415,8 @@ public class RecipeHelper {
         }
     }
 
-    private static final Map<Class<?>, Map<String, Method>> METHOD_CACHE = new ConcurrentHashMap<>();
-    private static final Map<Class<?>, Map<String, Field>> FIELD_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Map<String, Optional<Method>>> METHOD_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Map<String, Optional<Field>>> FIELD_CACHE = new ConcurrentHashMap<>();
 
     @Nullable
     private static Method getMethod(Class<?> clazz, String methodName) {
@@ -1427,32 +1427,25 @@ public class RecipeHelper {
                     try {
                         Method method = clazz.getMethod(name);
                         method.setAccessible(true);
-                        return method;
+                        return Optional.of(method);
                     } catch (NoSuchMethodException e) {
-                        return null;
+                        return Optional.empty();
                     }
-                });
+                })
+                .orElse(null);
     }
 
     @Nullable
     private static Field getField(Class<?> clazz, String fieldName) {
         if (clazz == null || fieldName == null) return null;
 
-        Map<String, Field> classCache = FIELD_CACHE.computeIfAbsent(clazz, k -> new ConcurrentHashMap<>());
-        Field field = classCache.get(fieldName);
-        if (field != null) {
-            return field;
-        }
-
-        field = findFieldRecursiveAndCache(clazz, fieldName);
-        if (field != null) {
-            classCache.put(fieldName, field);
-        }
-        return field;
+        return FIELD_CACHE.computeIfAbsent(clazz, k -> new ConcurrentHashMap<>())
+                .computeIfAbsent(fieldName, name -> Optional.ofNullable(findFieldRecursive(clazz, name)))
+                .orElse(null);
     }
 
     @Nullable
-    private static Field findFieldRecursiveAndCache(Class<?> clazz, String fieldName) {
+    private static Field findFieldRecursive(Class<?> clazz, String fieldName) {
         if (clazz == null || fieldName == null) return null;
         try {
             Field field = clazz.getDeclaredField(fieldName);
@@ -1461,7 +1454,7 @@ public class RecipeHelper {
         } catch (NoSuchFieldException e) {
             Class<?> superclass = clazz.getSuperclass();
             if (superclass != null && superclass != Object.class) {
-                return findFieldRecursiveAndCache(superclass, fieldName);
+                return findFieldRecursive(superclass, fieldName);
             }
             return null;
         }

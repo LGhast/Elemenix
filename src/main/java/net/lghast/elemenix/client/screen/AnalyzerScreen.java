@@ -289,7 +289,9 @@ public class AnalyzerScreen extends AbstractContainerScreen<AnalyzerMenu> {
             }
         }
 
-        PacketDistributor.sendToServer(new RequestInfuserUpdatePayload(globalPos));
+        if (ClientInfuserCache.shouldRequest(globalPos)) {
+            PacketDistributor.sendToServer(new RequestInfuserUpdatePayload(globalPos));
+        }
     }
 
     private void renderMemorizerSlotHighlight(GuiGraphics graphics, int x, int y) {

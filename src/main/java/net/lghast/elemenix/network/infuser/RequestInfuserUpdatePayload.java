@@ -2,7 +2,6 @@ package net.lghast.elemenix.network.infuser;
 
 import net.lghast.elemenix.common.content.blockentity.InfuserBlockEntity;
 import net.lghast.elemenix.common.content.item.StorageItem;
-import net.lghast.elemenix.common.system.datacomponent.ElemenicStorage;
 import net.lghast.elemenix.register.content.ModItems;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -34,16 +33,15 @@ public record RequestInfuserUpdatePayload(GlobalPos pos) implements CustomPacket
     public static void handle(RequestInfuserUpdatePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                var level = player.level();
-                var blockEntity = level.getBlockEntity(payload.pos().pos());
-
-                if (blockEntity instanceof InfuserBlockEntity infuser) {
+                long[] storage = new long[6];
+                if (player.level().dimension().equals(payload.pos().dimension())
+                        && player.level().getBlockEntity(payload.pos().pos()) instanceof InfuserBlockEntity infuser) {
                     ItemStack storageStack = infuser.getItem(0);
                     if (storageStack.is(ModItems.ELEMENIC_STORAGE)) {
-                        ElemenicStorage storage = StorageItem.getOrCreateData(storageStack);
-                        context.reply(new InfuserDataUpdatePayload(payload.pos(), storage.elemenix()));
+                        storage = StorageItem.getOrCreateData(storageStack).elemenix();
                     }
                 }
+                context.reply(new InfuserDataUpdatePayload(payload.pos(), storage));
             }
         });
     }

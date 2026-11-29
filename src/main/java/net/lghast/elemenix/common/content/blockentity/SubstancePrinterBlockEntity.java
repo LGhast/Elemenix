@@ -1,10 +1,10 @@
 package net.lghast.elemenix.common.content.blockentity;
 
-import net.lghast.elemenix.common.content.item.MemorizerItem;
 import net.lghast.elemenix.common.system.datacomponent.ItemMemories;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.content.ModItems;
+import net.lghast.elemenix.register.system.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -47,17 +47,18 @@ public class SubstancePrinterBlockEntity extends AbstractPrinterBlockEntity {
 
     @Override
     @Nullable
-    public List<String> getMemoryKeys() {
+    protected Object getMemorySource() {
         ItemStack memorizer = getItem(MEMORIZER_SLOT);
-        if (memorizer.is(ModItems.ELEMENIC_MEMORIZER)) {
-            ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(memorizer);
-            List<String> keys = new ArrayList<>();
-            for (ResourceLocation id : itemMemories.memories()) {
-                keys.add(id.toString());
-            }
-            return keys;
+        return memorizer.is(ModItems.ELEMENIC_MEMORIZER) ? memorizer.get(ModDataComponents.ITEM_MEMORIES) : null;
+    }
+
+    @Override
+    protected List<String> buildMemoryKeys(Object source) {
+        List<String> keys = new ArrayList<>();
+        for (ResourceLocation id : ((ItemMemories) source).memories()) {
+            keys.add(id.toString());
         }
-        return null;
+        return keys;
     }
 
     @Override

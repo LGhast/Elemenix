@@ -38,8 +38,10 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @ParametersAreNonnullByDefault
@@ -76,6 +78,15 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
 
     private final Set<String> disabledKeys = new HashSet<>();
 
+    private final Map<String, PrinterEntry> entryCache = new HashMap<>();
+    @Nullable
+    private Object keySource = null;
+    @Nullable
+    private List<String> keyCache = null;
+    private long entryGeneration = Long.MIN_VALUE;
+
+    private record PrinterEntry(ItemStack stack, boolean unreconstructable, Constituents required) {}
+
     protected AbstractPrinterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
     }
@@ -88,7 +99,27 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
 
     /** Returns the list of reconstructable entry keys, or null when no memorizer is present. */
     @Nullable
-    public abstract List<String> getMemoryKeys();
+    public final List<String> getMemoryKeys() {
+        Object source = getMemorySource();
+        if (source == null) {
+            keySource = null;
+            keyCache = null;
+            entryCache.clear();
+            return null;
+        }
+        if (source != keySource || keyCache == null) {
+            keySource = source;
+            keyCache = List.copyOf(buildMemoryKeys(source));
+            entryCache.clear();
+        }
+        return keyCache;
+    }
+
+    /** Identity token of the memorizer's memory component, or null when no memorizer is present. */
+    @Nullable
+    protected abstract Object getMemorySource();
+
+    protected abstract List<String> buildMemoryKeys(Object source);
 
     /** Creates the result stack for a memory key. */
     public abstract ItemStack createEntryStack(String key);
@@ -115,16 +146,22 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
 
     @Override
     public void setItem(int slot, @NotNull ItemStack stack) {
-        super.setItem(slot, stack);
         if (slot == MEMORIZER_SLOT) {
-            clearDisabledKeys();
+            boolean changed = !ItemStack.matches(getItem(slot), stack);
+            super.setItem(slot, stack);
+            if (changed) {
+                clearDisabledKeys();
+            }
+            return;
         }
+        super.setItem(slot, stack);
     }
 
     @Override
     public @NotNull ItemStack removeItem(int slot, int amount) {
+        boolean hadItem = slot == MEMORIZER_SLOT && !getItem(slot).isEmpty();
         ItemStack result = super.removeItem(slot, amount);
-        if (slot == MEMORIZER_SLOT) {
+        if (hadItem && result.getCount() > 0) {
             clearDisabledKeys();
         }
         return result;
@@ -132,8 +169,9 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
 
     @Override
     public @NotNull ItemStack removeItemNoUpdate(int slot) {
+        boolean hadItem = slot == MEMORIZER_SLOT && !getItem(slot).isEmpty();
         ItemStack result = super.removeItemNoUpdate(slot);
-        if (slot == MEMORIZER_SLOT) {
+        if (hadItem && result.getCount() > 0) {
             clearDisabledKeys();
         }
         return result;
@@ -188,14 +226,16 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
         }
     }
 
-    public void addElemenix(Elemenix elemenix, long amount) {
-        if (amount <= 0) return;
+    public long addElemenix(Elemenix elemenix, long amount) {
+        if (amount <= 0) return 0L;
         int index = elemenix.getIndex();
-        if (index >= 0 && index < 6) {
-            long current = storage.getLong(index);
-            storage.setLong(index, Math.min(current + amount, Long.MAX_VALUE));
-            setChanged();
-        }
+        if (index < 0 || index >= 6) return 0L;
+        long current = storage.getLong(index);
+        long accepted = Math.min(amount, Long.MAX_VALUE - current);
+        if (accepted <= 0) return 0L;
+        storage.setLong(index, current + accepted);
+        setChanged();
+        return accepted;
     }
 
     public void tick(Level level, BlockPos pos, BlockState state) {
@@ -322,17 +362,46 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
         return required;
     }
 
+    private PrinterEntry entryFor(String key) {
+        long generation = BaseResolver.getGeneration();
+        if (generation != entryGeneration) {
+            entryGeneration = generation;
+            entryCache.clear();
+        }
+
+        PrinterEntry entry = entryCache.get(key);
+        if (entry != null) {
+            return entry;
+        }
+        if (!BaseResolver.isReady()) {
+            return buildEntry(key);
+        }
+        entry = buildEntry(key);
+        entryCache.put(key, entry);
+        return entry;
+    }
+
+    private PrinterEntry buildEntry(String key) {
+        ItemStack stack = createEntryStack(key);
+        if (stack.isEmpty()) {
+            return new PrinterEntry(ItemStack.EMPTY, true, new Constituents(true));
+        }
+        if (BaseResolver.isUnreconstructable(stack)) {
+            return new PrinterEntry(stack, true, new Constituents(true));
+        }
+        return new PrinterEntry(stack, false, getPrinterRequired(stack));
+    }
+
     private boolean isReconstructable(String key) {
         if (disabledKeys.contains(key)) return false;
-        ItemStack stack = createEntryStack(key);
-        if (stack.isEmpty()) return false;
-        if (BaseResolver.isUnreconstructable(stack)) return false;
+        PrinterEntry entry = entryFor(key);
+        if (entry.stack().isEmpty() || entry.unreconstructable()) return false;
 
-        Constituents required = getPrinterRequired(stack);
+        Constituents required = entry.required();
         if (required.isUnanalysable()) return false;
         if (ReconstructionHelper.isUnaffordable(required, storage)) return false;
 
-        return findOutputSlot(stack) >= 0;
+        return findOutputSlot(entry.stack()) >= 0;
     }
 
     private int findOutputSlot(ItemStack resultStack) {
@@ -352,14 +421,14 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
     }
 
     private void reconstruct(String key) {
-        ItemStack resultStack = createEntryStack(key);
-        if (resultStack.isEmpty()) return;
-        if (BaseResolver.isUnreconstructable(resultStack)) return;
+        PrinterEntry entry = entryFor(key);
+        if (entry.stack().isEmpty() || entry.unreconstructable()) return;
 
-        Constituents required = getPrinterRequired(resultStack);
+        Constituents required = entry.required();
         if (required.isUnanalysable()) return;
         if (ReconstructionHelper.isUnaffordable(required, storage)) return;
 
+        ItemStack resultStack = entry.stack();
         int slot = findOutputSlot(resultStack);
         if (slot < 0) return;
 
@@ -390,11 +459,16 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
+    public boolean hasRoom(Elemenix type) {
+        return storage.getLong(type.getIndex()) < Long.MAX_VALUE;
+    }
+
+    @Override
     public void extract(Elemenix type, long amount) {}
 
     @Override
-    public void receive(Elemenix type, long amount) {
-        addElemenix(type, amount);
+    public long receive(Elemenix type, long amount) {
+        return addElemenix(type, amount);
     }
 
     @Override

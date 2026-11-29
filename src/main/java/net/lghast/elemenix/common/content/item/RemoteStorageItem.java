@@ -130,21 +130,25 @@ public class RemoteStorageItem extends Item {
             Level level = context.level();
             if (level != null && level.dimension() == globalPos.dimension()) {
                 Optional<long[]> cachedData = ClientInfuserCache.getCachedData(globalPos);
-                if (level.isClientSide) {
-                    PacketDistributor.sendToServer(new RequestInfuserUpdatePayload(globalPos));
-                }
-                if (cachedData.isPresent()) {
+                if (cachedData.isEmpty()) {
+                    if (level.isClientSide && ClientInfuserCache.shouldRequest(globalPos)) {
+                        PacketDistributor.sendToServer(new RequestInfuserUpdatePayload(globalPos));
+                    }
+                    tooltip.add(Component.translatable("tooltip.elemenix.remote_storage.loading")
+                            .withColor(Palette.GRAY_LIGHT));
+                } else {
                     ElemenicStorage storage = new ElemenicStorage(cachedData.get());
-                    if (!storage.isEmpty()) {
+                    if (storage.isEmpty()) {
+                        tooltip.add(Component.translatable("tooltip.elemenix.remote_storage.invalid")
+                                .withColor(Palette.WARN));
+                    } else {
                         tooltip.add(Component.translatable("tooltip.elemenix.remote_storage.bound_valid").withColor(Palette.GREEN_LIME));
                         tooltip.add(Component.empty());
                         tooltip.add(Component.translatable("tooltip.elemenix.analyzer_storage").withColor(Palette.GRAY_LIGHT));
                         tooltip.add(storage.toComponentFormer());
                         tooltip.add(storage.toComponentLatter());
-                        return;
                     }
                 }
-                tooltip.add(Component.translatable("tooltip.elemenix.remote_storage.invalid").withColor(Palette.WARN));
             } else {
                 tooltip.add(Component.translatable("tooltip.elemenix.remote_storage.dimension_mismatch")
                         .withColor(Palette.WARN));

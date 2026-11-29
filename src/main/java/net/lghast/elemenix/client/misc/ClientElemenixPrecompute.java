@@ -2,8 +2,10 @@ package net.lghast.elemenix.client.misc;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.util.ModUtils;
+import net.lghast.elemenix.core.data.ElemenixDataSource;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.core.recipe.RecipeHelper;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -26,6 +28,7 @@ public class ClientElemenixPrecompute {
     });
 
     private static final AtomicBoolean WARM_UP_SCHEDULED = new AtomicBoolean(false);
+    private static final AtomicBoolean RESCHEDULE = new AtomicBoolean(false);
 
     public static void start() {
         Level level = ModUtils.getClientLevel();
@@ -36,7 +39,14 @@ public class ClientElemenixPrecompute {
         if (!RecipeHelper.areRecipesLoaded(level)) {
             return;
         }
+
+        if (!ElemenixDataSource.hasNetworkData()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            ElemenixDataSource.setFallbackResourceManager(minecraft.getResourceManager());
+        }
+
         if (!WARM_UP_SCHEDULED.compareAndSet(false, true)) {
+            RESCHEDULE.set(true);
             return;
         }
         EXECUTOR.execute(() -> {
@@ -44,6 +54,10 @@ public class ClientElemenixPrecompute {
                 warmUp();
             } finally {
                 WARM_UP_SCHEDULED.set(false);
+                if (RESCHEDULE.compareAndSet(true, false)) {
+                    Minecraft minecraft = Minecraft.getInstance();
+                    minecraft.execute(ClientElemenixPrecompute::start);
+                }
             }
         });
     }

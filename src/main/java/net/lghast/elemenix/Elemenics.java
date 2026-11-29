@@ -4,6 +4,7 @@ import net.lghast.elemenix.client.misc.ModItemProperties;
 import net.lghast.elemenix.compat.ftbquests.task.ModTaskTypes;
 import net.lghast.elemenix.config.ClientConfig;
 import net.lghast.elemenix.config.CommonConfig;
+import net.lghast.elemenix.core.data.ElemenixDataSource;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.datagen.ModDataGenerators;
 import net.lghast.elemenix.common.system.misc.RegistrationStageNotifier;
@@ -101,6 +102,7 @@ public class Elemenics {
         currentServerLevel = event.getServer().overworld();
         started = true;
         commandIgnoredNotified = false;
+        ElemenixDataSource.setResourceManager(event.getServer().getResourceManager());
         BaseResolver.clearCaches();
         if (RecipeHelper.areRecipesLoaded(currentServerLevel)) {
             BaseResolver.initialize();

@@ -7,6 +7,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Constituents;
@@ -37,6 +39,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforgespi.language.IModInfo;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @EventBusSubscriber()
@@ -51,26 +54,25 @@ public class ElemenixCommand {
         return SharedSuggestionProvider.suggest(modIds, builder);
     };
 
-    private static final SuggestionProvider<CommandSourceStack> ITEM_ID_SUGGESTIONS = (context, builder) -> {
-        List<String> ids = BuiltInRegistries.ITEM.keySet().stream()
-                .map(ResourceLocation::toString)
-                .collect(Collectors.toList());
-        return SharedSuggestionProvider.suggest(ids, builder);
-    };
+    private static final SuggestionProvider<CommandSourceStack> ITEM_ID_SUGGESTIONS =
+            (context, builder) -> suggestIds(BuiltInRegistries.ITEM.keySet(), builder);
 
-    private static final SuggestionProvider<CommandSourceStack> FLUID_ID_SUGGESTIONS = (context, builder) -> {
-        List<String> ids = BuiltInRegistries.FLUID.keySet().stream()
-                .map(ResourceLocation::toString)
-                .collect(Collectors.toList());
-        return SharedSuggestionProvider.suggest(ids, builder);
-    };
+    private static final SuggestionProvider<CommandSourceStack> FLUID_ID_SUGGESTIONS =
+            (context, builder) -> suggestIds(BuiltInRegistries.FLUID.keySet(), builder);
 
-    private static final SuggestionProvider<CommandSourceStack> POTION_ID_SUGGESTIONS = (context, builder) -> {
-        List<String> ids = BuiltInRegistries.POTION.keySet().stream()
-                .map(ResourceLocation::toString)
-                .collect(Collectors.toList());
-        return SharedSuggestionProvider.suggest(ids, builder);
-    };
+    private static final SuggestionProvider<CommandSourceStack> POTION_ID_SUGGESTIONS =
+            (context, builder) -> suggestIds(BuiltInRegistries.POTION.keySet(), builder);
+
+    private static CompletableFuture<Suggestions> suggestIds(Collection<ResourceLocation> ids, SuggestionsBuilder builder) {
+        String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
+        for (ResourceLocation id : ids) {
+            String full = id.toString();
+            if (full.toLowerCase(Locale.ROOT).contains(remaining)) {
+                builder.suggest(full);
+            }
+        }
+        return builder.buildFuture();
+    }
 
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {

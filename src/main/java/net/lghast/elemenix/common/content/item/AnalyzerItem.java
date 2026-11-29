@@ -44,6 +44,15 @@ public class AnalyzerItem extends StorageItem {
     }
 
     public static ItemStack findAnalyzerByUuid(Player player, UUID uuid) {
+        Optional<ICuriosItemHandler> optional = CuriosApi.getCuriosInventory(player);
+        if (optional.isPresent()) {
+            ICuriosItemHandler handler = optional.get();
+            Optional<SlotResult> result = handler.findFirstCurio(stack -> isSameAnalyzer(stack, uuid));
+            if (result.isPresent()) {
+                return result.get().stack();
+            }
+        }
+
         ItemStack mainHand = player.getMainHandItem();
         if (isSameAnalyzer(mainHand, uuid)) {
             return mainHand;
@@ -59,15 +68,6 @@ public class AnalyzerItem extends StorageItem {
             ItemStack stack = inventory.getItem(i);
             if (isSameAnalyzer(stack, uuid)) {
                 return stack;
-            }
-        }
-
-        Optional<ICuriosItemHandler> optional = CuriosApi.getCuriosInventory(player);
-        if (optional.isPresent()) {
-            ICuriosItemHandler handler = optional.get();
-            Optional<SlotResult> result = handler.findFirstCurio(stack -> isSameAnalyzer(stack, uuid));
-            if (result.isPresent()) {
-                return result.get().stack();
             }
         }
 

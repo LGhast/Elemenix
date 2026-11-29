@@ -40,14 +40,19 @@ public class TankBlockEntity extends BlockEntity implements ElemenixHolder {
     }
 
     @Override
+    public boolean hasRoom(Elemenix type) {
+        return storage.getLong(type.getIndex()) < Long.MAX_VALUE;
+    }
+
+    @Override
     public void extract(Elemenix type, long amount) {
         deductElemenix(type, amount);
     }
 
     @Override
-    public void receive(Elemenix type, long amount) {
-        if (level != null && level.hasNeighborSignal(worldPosition)) return;
-        addElemenix(type, amount);
+    public long receive(Elemenix type, long amount) {
+        if (level != null && level.hasNeighborSignal(worldPosition)) return 0L;
+        return addElemenix(type, amount);
     }
 
     public LongContainerData getDataAccess() {
@@ -77,14 +82,16 @@ public class TankBlockEntity extends BlockEntity implements ElemenixHolder {
         return skipDrop;
     }
 
-    public void addElemenix(Elemenix elemenix, long amount) {
-        if (amount <= 0) return;
+    public long addElemenix(Elemenix elemenix, long amount) {
+        if (amount <= 0) return 0L;
         int index = elemenix.getIndex();
-        if (index >= 0 && index < 6) {
-            long current = storage.getLong(index);
-            storage.setLong(index, Math.min(current + amount, Long.MAX_VALUE));
-            setChanged();
-        }
+        if (index < 0 || index >= 6) return 0L;
+        long current = storage.getLong(index);
+        long accepted = Math.min(amount, Long.MAX_VALUE - current);
+        if (accepted <= 0) return 0L;
+        storage.setLong(index, current + accepted);
+        setChanged();
+        return accepted;
     }
 
     public void deductElemenix(Elemenix elemenix, long amount) {

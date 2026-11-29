@@ -86,6 +86,10 @@ public class TransformerMenu extends AbstractContainerMenu {
     private final ResourceLocation guiTexture;
     private final int playerInvStart;
 
+    private int cachedPreviewMode = Integer.MIN_VALUE;
+    private ItemStack cachedPreviewA = ItemStack.EMPTY;
+    private ItemStack cachedPreviewB = ItemStack.EMPTY;
+
     public TransformerMenu(int containerId, Inventory playerInventory, TransformerBlockEntity blockEntity) {
         this(containerId, playerInventory, blockEntity,
                 blockEntity.getTransformerBlock() != null ?
@@ -216,6 +220,7 @@ public class TransformerMenu extends AbstractContainerMenu {
     }
 
     private void refreshResultSlot() {
+        previewChanged();
         ItemStack preview = ItemStack.EMPTY;
         if (getMode() == TransformerBlockEntity.MODE_SPECIAL) {
             if (isMineralizingPage()) {
@@ -230,6 +235,34 @@ public class TransformerMenu extends AbstractContainerMenu {
         previewContainer.setItem(0, preview);
     }
 
+    private ItemStack previewInputA() {
+        if (isMineralizingPage()) return blockEntity.getItem(MINERAL_SLOT);
+        if (isImitforgingPage()) return blockEntity.getItem(IMITFORGING_TARGET_SLOT);
+        return ItemStack.EMPTY;
+    }
+
+    private ItemStack previewInputB() {
+        if (isMineralizingPage()) return blockEntity.getItem(MEDIUM_SLOT);
+        if (isImitforgingPage()) return blockEntity.getItem(IMITFORGING_APPEARANCE_SLOT);
+        return ItemStack.EMPTY;
+    }
+
+    private boolean previewChanged() {
+        int mode = getMode();
+        ItemStack a = previewInputA();
+        ItemStack b = previewInputB();
+        boolean changed = mode != cachedPreviewMode
+                || !ItemStack.matches(a, cachedPreviewA) || a.getCount() != cachedPreviewA.getCount()
+                || !ItemStack.matches(b, cachedPreviewB) || b.getCount() != cachedPreviewB.getCount();
+        if (!changed) {
+            return false;
+        }
+        cachedPreviewMode = mode;
+        cachedPreviewA = a.copy();
+        cachedPreviewB = b.copy();
+        return true;
+    }
+
     @Override
     public void slotsChanged(Container container) {
         super.slotsChanged(container);
@@ -240,7 +273,7 @@ public class TransformerMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastChanges() {
-        if (player != null && !player.level().isClientSide) {
+        if (player != null && !player.level().isClientSide && previewChanged()) {
             refreshResultSlot();
         }
         super.broadcastChanges();

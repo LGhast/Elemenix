@@ -16,5 +16,9 @@ public interface ElemenixHolder {
 
     void extract(Elemenix type, long amount);
 
-    void receive(Elemenix type, long amount);
+    long receive(Elemenix type, long amount);
+
+    default boolean hasRoom(Elemenix type) {
+        return true;
+    }
 }

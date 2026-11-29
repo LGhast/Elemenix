@@ -83,7 +83,9 @@ public class ElemenicComparatorBlockEntity extends BlockEntity {
     }
 
     public boolean isPassing() {
-        return isPassing(0);
+        ElemenixHolder holder = findStorageHolder();
+        if (holder == null) return false;
+        return isPassing(holder, 0);
     }
 
     public boolean isOwnCriterionPassing() {
@@ -110,22 +112,18 @@ public class ElemenicComparatorBlockEntity extends BlockEntity {
         return level.getBlockEntity(storage) instanceof ElemenixHolder holder ? holder : null;
     }
 
-    private boolean isPassing(int depth) {
+    private boolean isPassing(ElemenixHolder holder, int depth) {
         if (depth > 16) return true;
+        if (!checkCriterion(getBlockState(), holder)) return false;
+
         Level level = this.level;
         if (level == null) return false;
-        BlockState state = getBlockState();
-        Direction facing = state.getValue(ElemenicComparatorBlock.FACING);
-
-        ElemenixHolder holder = findStorageHolder();
-        if (holder == null) return false;
-        if (!checkCriterion(state, holder)) return false;
-
+        Direction facing = getBlockState().getValue(ElemenicComparatorBlock.FACING);
         BlockPos behind = worldPosition.relative(facing.getOpposite());
         BlockEntity behindBe = level.getBlockEntity(behind);
         if (behindBe instanceof ElemenicComparatorBlockEntity other
                 && other.getBlockState().getValue(ElemenicComparatorBlock.FACING) == facing) {
-            return other.isPassing(depth + 1);
+            return other.isPassing(holder, depth + 1);
         }
         return true;
     }
@@ -298,8 +296,8 @@ public class ElemenicComparatorBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
-        threshold = tag.getInt("Threshold");
-        unit = tag.getInt("Unit");
+        threshold = Mth.clamp(tag.getInt("Threshold"), 0, MAX_THRESHOLD);
+        unit = Mth.clamp(tag.getInt("Unit"), 0, UNIT_MULTIPLIERS.length - 1);
         ownerUuid = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
     }
 }
