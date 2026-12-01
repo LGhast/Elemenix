@@ -34,6 +34,8 @@ public class ClientRegistrarCache {
     private static boolean putUnregisteredLast = true;
     private static boolean sortedByMod = true;
     private static boolean showPotionlike = true;
+    private static boolean keepSearch = false;
+    private static String rememberedSearch = "";
 
     public static boolean isShowUnregistered() {
         return showUnregistered;
@@ -65,6 +67,22 @@ public class ClientRegistrarCache {
 
     public static void setPotionlikeShown(boolean value) {
         showPotionlike = value;
+    }
+
+    public static boolean isKeepSearch() {
+        return keepSearch;
+    }
+
+    public static void setKeepSearch(boolean value) {
+        keepSearch = value;
+    }
+
+    public static String getRememberedSearch() {
+        return rememberedSearch;
+    }
+
+    public static void setRememberedSearch(String value) {
+        rememberedSearch = value == null ? "" : value;
     }
 
     private static boolean developerMode = false;

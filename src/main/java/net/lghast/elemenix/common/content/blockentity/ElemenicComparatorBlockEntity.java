@@ -2,6 +2,7 @@ package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.common.content.block.ElemenicComparatorBlock;
 import net.lghast.elemenix.common.system.advancement.ComparatorChainTrigger;
+import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.core.Elemenix;
 import net.lghast.elemenix.common.system.transfer.ElemenixHolder;
@@ -270,6 +271,12 @@ public class ElemenicComparatorBlockEntity extends BlockEntity {
         }
 
         return chain;
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        BlockEntitySync.syncToClient(this);
     }
 
     @Override

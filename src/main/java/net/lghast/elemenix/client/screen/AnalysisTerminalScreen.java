@@ -5,6 +5,7 @@ import net.lghast.elemenix.client.misc.ModKeyBindings;
 import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.client.render.ScaledText;
+import net.lghast.elemenix.client.search.SearchQuery;
 import net.lghast.elemenix.client.screen.widget.SmallCheckbox;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
@@ -127,6 +128,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     private int cachedSelectedMemorizer = Integer.MIN_VALUE;
     private String cachedQuery = null;
     private Object[] cachedDiskComponents = new Object[0];
+    private long cachedGeneration = Long.MIN_VALUE;
     private int scrollOffset = 0;
     private boolean scrollbarDragging = false;
 
@@ -234,7 +236,8 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         String query = rawQuery.toLowerCase(Locale.ROOT);
 
         if (visibleCacheValid && selectedMemorizer == cachedSelectedMemorizer
-                && query.equals(cachedQuery) && sameDiskComponents()) {
+                && query.equals(cachedQuery) && sameDiskComponents()
+                && BaseResolver.getGeneration() == cachedGeneration) {
             return;
         }
 
@@ -246,7 +249,8 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
 
         visibleItems.clear();
         visiblePotions.clear();
-        if (query.isEmpty()) {
+        SearchQuery search = SearchQuery.parse(rawQuery);
+        if (search.isEmpty()) {
             visibleItems.addAll(fullItemIds);
             visiblePotions.addAll(fullPotionIds);
             pinyinSearcher = null;
@@ -256,12 +260,12 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
             return;
         }
 
-        if (JechCompat.isAvailable()) {
+        if (search.hasName() && JechCompat.isAvailable()) {
             ensurePinyinIndex(fullStacks);
-            Set<Object> matched = JechCompat.searchValues(pinyinSearcher, rawQuery);
+            Set<Object> matched = JechCompat.searchValues(pinyinSearcher, search.name());
             if (matched != null && !matched.isEmpty()) {
                 for (int i = 0; i < fullStacks.size(); i++) {
-                    if (matched.contains(i)) {
+                    if (matched.contains(i) && search.matchesFilters(fullStacks.get(i))) {
                         visibleItems.add(fullItemIds.get(i));
                         visiblePotions.add(fullPotionIds.get(i));
                     }
@@ -272,13 +276,13 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
             }
         }
 
+        boolean nameSearch = search.hasName();
         for (int i = 0; i < fullStacks.size(); i++) {
             ItemStack stack = fullStacks.get(i);
-            if (!stack.isEmpty()
-                    && stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)) {
-                visibleItems.add(fullItemIds.get(i));
-                visiblePotions.add(fullPotionIds.get(i));
-            }
+            if (!search.matchesFilters(stack)) continue;
+            if (nameSearch && search.mismatchesName(stack)) continue;
+            visibleItems.add(fullItemIds.get(i));
+            visiblePotions.add(fullPotionIds.get(i));
         }
         cacheVisibleState(query);
         clampScroll();
@@ -300,6 +304,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         cachedSelectedMemorizer = selectedMemorizer;
         cachedQuery = query;
         cachedDiskComponents = new Object[memorizers.size()];
+        cachedGeneration = BaseResolver.getGeneration();
         for (int i = 0; i < memorizers.size(); i++) {
             cachedDiskComponents[i] = diskComponent(memorizers.get(i));
         }

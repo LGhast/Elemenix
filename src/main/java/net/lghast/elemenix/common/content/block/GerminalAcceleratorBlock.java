@@ -133,6 +133,7 @@ public class GerminalAcceleratorBlock extends AbstractTransformerBlock {
         }
 
         int[] cost = blockEntity.getGerminatingCost();
+        if (cost == null) return;
         if (blockEntity.getInputA() < cost[0] || blockEntity.getInputB() < cost[1]
                 || !blockEntity.canGenerateProducts(recipe)) {
             if (blockEntity.getGerminatingProgress() != 0) {

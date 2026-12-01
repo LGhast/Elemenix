@@ -4,6 +4,7 @@ import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.DeconstructorBlock;
 import net.lghast.elemenix.common.system.menu.DeconstructorMenu;
 import net.lghast.elemenix.core.resolver.BaseResolver;
+import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Constituents;
@@ -107,9 +108,7 @@ public class DeconstructorBlockEntity extends BaseContainerBlockEntity implement
     @Override
     public void setChanged() {
         super.setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        BlockEntitySync.syncToClient(this);
     }
 
     @Override

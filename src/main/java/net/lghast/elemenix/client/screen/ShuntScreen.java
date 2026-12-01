@@ -3,7 +3,7 @@ package net.lghast.elemenix.client.screen;
 import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.common.content.blockentity.ShuntBlockEntity;
 import net.lghast.elemenix.common.system.menu.ShuntMenu;
-import net.lghast.elemenix.network.shunt.ShuntFilterPayload;
+import net.lghast.elemenix.network.misc.ShuntFilterPayload;
 import net.lghast.elemenix.core.Elemenix;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.minecraft.client.gui.GuiGraphics;

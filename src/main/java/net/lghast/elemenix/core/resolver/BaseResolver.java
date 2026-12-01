@@ -2,6 +2,7 @@ package net.lghast.elemenix.core.resolver;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.config.CommonConfig;
+import net.lghast.elemenix.config.SyncedServerConfig;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.core.data.ElemenixDataSource;
 import net.lghast.elemenix.core.data.JsonElemenixLoader;
@@ -17,6 +18,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -70,6 +74,13 @@ public class BaseResolver {
             initializing = true;
 
             try {
+                ITEM_CACHE.clear();
+                UNANALYSABLE_CACHE.clear();
+                STRICTLY_UNANALYSABLE_ITEMS.clear();
+                synchronized (TAG_MAPPINGS) {
+                    TAG_MAPPINGS.clear();
+                }
+
                 if (!ElemenixDataSource.hasSource()) {
                     if (!dataSourceMissingWarned) {
                         dataSourceMissingWarned = true;
@@ -78,9 +89,7 @@ public class BaseResolver {
                     return;
                 }
                 dataSourceMissingWarned = false;
-                if (CONFIG_MAPPINGS.isEmpty()) {
-                    loadFromConfig();
-                }
+                loadFromConfig();
 
                 loadJsonMappings();
                 applyMappings(CONFIG_MAPPINGS);
@@ -124,6 +133,9 @@ public class BaseResolver {
         synchronized (INIT_LOCK) {
             initialized = false;
             ITEM_CACHE.clear();
+            synchronized (TAG_MAPPINGS) {
+                TAG_MAPPINGS.clear();
+            }
             CALCULATING_ITEMS.remove();
             UNANALYSABLE_CACHE.clear();
             STRICTLY_UNANALYSABLE_ITEMS.clear();
@@ -132,7 +144,7 @@ public class BaseResolver {
             QUERY_DEPTH.remove();
             ItemStackResolver.clear();
             RecipeHelper.clearCache();
-            TRecipeHelper.clear();
+            TRecipeHelper.clearAll();
             JsonPotionlikeLoader.clear();
             PotionResolver.clear();
             commandIgnoredResolved = null;
@@ -157,6 +169,21 @@ public class BaseResolver {
     }
 
     /**
+     * True while the current thread owns the in-progress initialization.
+     */
+    private static boolean isInitializingThread() {
+        return initializing && Thread.currentThread() == initializingThread;
+    }
+
+    /**
+     * True when the current thread may write to the shared caches:
+     * the initialization owner, or a query that started in the current generation.
+     */
+    private static boolean canCache(long generation) {
+        return isInitializingThread() || (initialized && GENERATION.get() == generation);
+    }
+
+    /**
      * True while the game runs but constituents are still being computed.
      */
     public static boolean isCalculating() {
@@ -171,7 +198,8 @@ public class BaseResolver {
     }
 
     /**
-     * Registers mapping entries: ids starting with '#' are item tags, all others are item ids.
+     * Registers mapping entries: ids starting with '#' are item tags, '%' are namespaces,
+     * all others are item ids.
      */
     private static void applyMappings(Map<String, Constituents> mappings) {
         if (mappings.isEmpty()) {
@@ -184,8 +212,22 @@ public class BaseResolver {
 
             if (id.startsWith("#")) {
                 registerTagMapping(id.substring(1), constituents);
+            } else if (id.startsWith("%")) {
+                if (constituents.isUnanalysable()) {
+                    registerNamespaceUnanalysable(id.substring(1));
+                }
             } else {
                 registerItemMapping(id, constituents);
+            }
+        }
+    }
+
+    private static void registerNamespaceUnanalysable(String namespace) {
+        for (Item item : BuiltInRegistries.ITEM) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (id.getNamespace().equals(namespace)) {
+                STRICTLY_UNANALYSABLE_ITEMS.add(item);
+                ITEM_CACHE.remove(item);
             }
         }
     }
@@ -194,7 +236,9 @@ public class BaseResolver {
         try {
             ResourceLocation tagLocation = ResourceLocation.parse(tagId);
             TagKey<Item> tagKey = TagKey.create(BuiltInRegistries.ITEM.key(), tagLocation);
-            TAG_MAPPINGS.put(tagKey, constituents);
+            synchronized (TAG_MAPPINGS) {
+                TAG_MAPPINGS.put(tagKey, constituents);
+            }
         } catch (Exception e) {
             LOGGER.info("Unknown tag ID: #{}", tagId);
         }
@@ -245,6 +289,12 @@ public class BaseResolver {
             initialize();
         }
 
+        if (!initialized && !isInitializingThread()) {
+            return new Constituents(true);
+        }
+
+        long generation = GENERATION.get();
+
         if(UNANALYSABLE_CACHE.contains(item) || STRICTLY_UNANALYSABLE_ITEMS.contains(item)){
             return new Constituents(true);
         }
@@ -260,15 +310,19 @@ public class BaseResolver {
         }
 
         List<Map.Entry<TagKey<Item>, Constituents>> matchingTags = new ArrayList<>();
-        for (Map.Entry<TagKey<Item>, Constituents> entry : TAG_MAPPINGS.entrySet()) {
-            if (item.getDefaultInstance().is(entry.getKey())) {
-                matchingTags.add(entry);
+        synchronized (TAG_MAPPINGS) {
+            for (Map.Entry<TagKey<Item>, Constituents> entry : TAG_MAPPINGS.entrySet()) {
+                if (item.getDefaultInstance().is(entry.getKey())) {
+                    matchingTags.add(entry);
+                }
             }
         }
 
         if (!matchingTags.isEmpty()) {
             Constituents tagConstituents = getBestTagConstituents(matchingTags);
-            ITEM_CACHE.put(item, tagConstituents);
+            if (canCache(generation)) {
+                ITEM_CACHE.put(item, tagConstituents);
+            }
             return tagConstituents.copy();
         }
 
@@ -300,8 +354,10 @@ public class BaseResolver {
             Constituents recipeConstituents = RecipeHelper.getRecipeConstituents(item, level);
             if (recipeConstituents != null) {
                 if (TRecipeHelper.isHandled()) {
-                    ITEM_CACHE.put(item, recipeConstituents);
-                } else if (TRecipeHelper.isHandling() && !recipeConstituents.isUnanalysable()) {
+                    if (canCache(generation)) {
+                        ITEM_CACHE.put(item, recipeConstituents);
+                    }
+                } else if (canCache(generation) && TRecipeHelper.isHandling() && !recipeConstituents.isUnanalysable()) {
                     TRecipeHelper.putPassConstituents(item, recipeConstituents);
                 }
                 return recipeConstituents.copy();
@@ -315,7 +371,7 @@ public class BaseResolver {
             QUERY_DEPTH.set(queryDepth);
         }
 
-        if(Elemenics.started && TRecipeHelper.isHandled() && !RecipeHelper.isTransientFailure()) {
+        if(Elemenics.started && TRecipeHelper.isHandled() && !RecipeHelper.isTransientFailure() && canCache(generation)) {
             UNANALYSABLE_CACHE.add(item);
         }
         return new Constituents(true);
@@ -426,13 +482,40 @@ public class BaseResolver {
     }
 
     /**
+     * True when the client must use the mappings synced by the server
+     * because it is connected to a remote server rather than hosting the world.
+     */
+    private static boolean shouldUseSyncedMappings() {
+        return FMLEnvironment.dist == Dist.CLIENT
+                && ServerLifecycleHooks.getCurrentServer() == null;
+    }
+
+    /**
      * Parses the config mapping/unanalysable lists and rebuilds CONFIG_MAPPINGS;
      * invalid entries are logged and skipped.
      */
     public static void loadFromConfig() {
+        synchronized (INIT_LOCK) {
+            loadFromConfigLocked();
+        }
+    }
+
+    /**
+     * Rebuilds CONFIG_MAPPINGS; the caller must hold {@link #INIT_LOCK}.
+     */
+    private static void loadFromConfigLocked() {
         Map<String, Constituents> newElemenixMap = new HashMap<>();
-        List<? extends String> configElemenixList = CommonConfig.ELEMENIX_MAPPINGS.get();
-        List<? extends String> configUnanalysableList = CommonConfig.UNANALYSABLE_LIST.get();
+        SyncedServerConfig.MappingSnapshot synced = shouldUseSyncedMappings()
+                ? SyncedServerConfig.snapshot() : null;
+        List<? extends String> configElemenixList;
+        List<? extends String> configUnanalysableList;
+        if (synced != null) {
+            configElemenixList = synced.mappings();
+            configUnanalysableList = synced.unanalysable();
+        } else {
+            configElemenixList = CommonConfig.ELEMENIX_MAPPINGS.get();
+            configUnanalysableList = CommonConfig.UNANALYSABLE_LIST.get();
+        }
 
         for (String entry : configElemenixList) {
             if (entry == null) {
@@ -490,8 +573,13 @@ public class BaseResolver {
             try {
                 String cleanEntry = trimmedEntry.replaceAll("\\s+", "");
 
-                if (!cleanEntry.matches("#?[a-z0-9_\\-.:/]+")) {
+                if (!cleanEntry.matches("[#%]?[a-z0-9_\\-.:/]+")) {
                     LOGGER.warn("Invalid ID format: {}", trimmedEntry);
+                    continue;
+                }
+                if (cleanEntry.startsWith("%")
+                        && !cleanEntry.substring(1).matches("[a-z0-9_.-]+")) {
+                    LOGGER.warn("Invalid namespace format: {}", trimmedEntry);
                     continue;
                 }
 
@@ -521,6 +609,10 @@ public class BaseResolver {
      */
     public static void addCache(Item item, Constituents constituents) {
         if (item == null || constituents == null) {
+            return;
+        }
+
+        if (!canCache(GENERATION.get())) {
             return;
         }
 

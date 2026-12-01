@@ -84,6 +84,15 @@ public final class ElemenixDataSource {
         cachedPotionlike = null;
     }
 
+    public static void clearNetworkData() {
+        networkConstituents = null;
+        networkRecipes = null;
+        networkPotionlike = null;
+        cachedConstituents = null;
+        cachedRecipes = null;
+        cachedPotionlike = null;
+    }
+
     public static Map<String, String> files(String folder) {
         if (networkConstituents != null) {
             return switch (folder) {

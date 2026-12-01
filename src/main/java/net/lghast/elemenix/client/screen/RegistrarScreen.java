@@ -4,11 +4,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.datafixers.util.Pair;
 import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.client.cache.ClientRegistrarCache;
 import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.client.render.ScaledText;
+import net.lghast.elemenix.client.search.SearchQuery;
 import net.lghast.elemenix.client.screen.widget.SmallCheckbox;
 import net.lghast.elemenix.common.content.blockentity.MemoryRegistrarBlockEntity;
 import net.lghast.elemenix.config.ClientConfig;
@@ -185,14 +185,17 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private SmallCheckbox putUncollectedLastCheckbox;
     private SmallCheckbox sortByModCheckbox;
     private SmallCheckbox showPotionlikeCheckbox;
+    private SmallCheckbox keepSearchCheckbox;
     private SmallCheckbox normalUnanalysableCheckbox;
     private SmallCheckbox strictlyUnanalysableCheckbox;
     private SmallCheckbox commandIgnoredCheckbox;
     private SmallCheckbox spawnEggsCheckbox;
     private int developerFilter = -1;
     private boolean developerMode = false;
+    private String pendingEntityTagQuery = null;
     private int lastCacheVersion = -1;
     private boolean lastReady;
+    private long lastSearchGeneration = Long.MIN_VALUE;
     private long hiddenGeneration = Long.MIN_VALUE;
     private boolean hiddenReady = false;
     private final Map<Item, Boolean> hiddenCache = new HashMap<>();
@@ -283,9 +286,21 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         this.searchBox = new EditBox(this.font, leftPos + SEARCH_X, topPos + SEARCH_Y,
                 SEARCH_W, SEARCH_H, Component.translatable("gui.elemenix.registrar.search"));
         this.searchBox.setMaxLength(100);
-        this.searchBox.setResponder(s -> applySearchToBase());
+        this.searchBox.setResponder(s -> {
+            if (this.keepSearchCheckbox != null && this.keepSearchCheckbox.selected()) {
+                ClientRegistrarCache.setRememberedSearch(s);
+            }
+            applySearchToBase();
+        });
         this.addRenderableWidget(this.searchBox);
 
+        this.keepSearchCheckbox = new SmallCheckbox(
+                leftPos + CHECK_X1 - CHECK_GAP, topPos + CHECK_Y,
+                Component.empty(), this.font, ClientRegistrarCache.isKeepSearch(),
+                (checkbox, selected) -> {
+                    ClientRegistrarCache.setKeepSearch(selected);
+                    ClientRegistrarCache.setRememberedSearch(selected ? searchBox.getValue() : "");
+                });
         this.showUncollectedCheckbox = new SmallCheckbox(
                 leftPos + CHECK_X1, topPos + CHECK_Y,
                 Component.empty(), this.font, ClientRegistrarCache.isShowUnregistered(),
@@ -332,6 +347,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                 Component.empty(), this.font, false,
                 (checkbox, selected) -> onDeveloperCheckboxClicked(3, selected));
 
+        this.addRenderableWidget(this.keepSearchCheckbox);
         this.addRenderableWidget(this.showUncollectedCheckbox);
         this.addRenderableWidget(this.putUncollectedLastCheckbox);
         this.addRenderableWidget(this.sortByModCheckbox);
@@ -340,6 +356,13 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         this.addRenderableWidget(this.strictlyUnanalysableCheckbox);
         this.addRenderableWidget(this.commandIgnoredCheckbox);
         this.addRenderableWidget(this.spawnEggsCheckbox);
+
+        if (ClientRegistrarCache.isKeepSearch()) {
+            String remembered = ClientRegistrarCache.getRememberedSearch();
+            if (!remembered.isEmpty()) {
+                this.searchBox.setValue(remembered);
+            }
+        }
 
         this.prevButton = new PageButton(leftPos + PREV_BTN_X, topPos + BTN_Y, true, b -> changePage(-1));
         this.nextButton = new PageButton(leftPos + NEXT_BTN_X, topPos + BTN_Y, false, b -> changePage(1));
@@ -371,10 +394,20 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             detailIcons = List.of();
             tagScroll = 0;
             descriptionScroll = 0.0f;
-            if (searchBox != null) searchBox.setValue("");
+            if (searchBox != null && !ClientRegistrarCache.isKeepSearch()) searchBox.setValue("");
             rebuildEntries();
             lastCacheVersion = ClientRegistrarCache.getVersion();
             lastReady = BaseResolver.isReady();
+            if (!cacheMode) {
+                pendingEntityTagQuery = null;
+            } else if (pendingEntityTagQuery != null) {
+                String query = pendingEntityTagQuery;
+                pendingEntityTagQuery = null;
+                developerFilter = 3;
+                syncDeveloperCheckboxes();
+                if (searchBox != null) searchBox.setValue(query);
+                rebuildEntries();
+            }
             return;
         }
 
@@ -384,6 +417,14 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             lastCacheVersion = cacheVersion;
             lastReady = ready;
             rebuildEntries();
+        }
+
+        long generation = BaseResolver.getGeneration();
+        if (generation != lastSearchGeneration) {
+            lastSearchGeneration = generation;
+            if (searchBox != null && !searchBox.getValue().isBlank()) {
+                applySearchToBase();
+            }
         }
     }
 
@@ -411,7 +452,9 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     }
 
     private void toggleDeveloperMode() {
-        this.searchBox.setValue("");
+        if (!ClientRegistrarCache.isKeepSearch() || "*lg".equals(this.searchBox.getValue().trim())) {
+            this.searchBox.setValue("");
+        }
         PacketDistributor.sendToServer(new ToggleRegistrarDeveloperModePayload());
     }
 
@@ -441,17 +484,29 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             TagInfo tag = getHoveredTag(mx, my);
             if (tag != null) {
                 if (tag.entity()) {
-                    if (developerMode && developerFilter == 3) {
-                        jumpToFilter("#" + tag.tag());
-                        return true;
-                    }
+                    searchEntityTag(tag.tag());
                 } else {
-                    jumpToFilter("#" + tag.tag());
-                    return true;
+                    jumpToFilter("##" + tag.tag());
                 }
+                return true;
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void searchEntityTag(ResourceLocation tag) {
+        if (Minecraft.getInstance().player == null || !ModUtils.isDeveloper(Minecraft.getInstance().player)) {
+            return;
+        }
+        String query = "##" + tag;
+        if (!developerMode) {
+            pendingEntityTagQuery = query;
+            PacketDistributor.sendToServer(new ToggleRegistrarDeveloperModePayload());
+            return;
+        }
+        developerFilter = 3;
+        syncDeveloperCheckboxes();
+        jumpToFilter(query);
     }
 
     private void jumpToFilter(String query) {
@@ -660,46 +715,27 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
     private void applySearchFilter() {
         if (searchBox == null) return;
+        lastSearchGeneration = BaseResolver.getGeneration();
+        entries.clear();
+        entries.addAll(baseEntries);
         String query = searchBox.getValue().trim();
         if (query.isEmpty()) return;
 
-        if (query.startsWith("#")) {
-            String tagQuery = query.substring(1).trim();
-            if (developerMode && developerFilter == 3) {
-                applyEntityTagFilter(tagQuery);
-            } else {
-                applyTagFilter(tagQuery);
-            }
-            return;
-        }
-        if (query.startsWith("@")) {
-            applyNamespaceFilter(query.substring(1).trim());
-            return;
-        }
+        SearchQuery search = SearchQuery.parse(query);
+        if (search.isEmpty()) return;
 
-        if (entries.isEmpty()) return;
+        boolean nameSearch = search.hasName();
 
-        String lowerQuery = query.toLowerCase(Locale.ROOT);
-
-        if (JechCompat.isAvailable()) {
-            if (pinyinBaseVersion != baseVersion) {
-                pinyinSearcher = JechCompat.createSearcher();
-                if (pinyinSearcher != null) {
-                    for (int i = 0; i < entries.size(); i++) {
-                        ItemStack stack = entries.get(i).stack();
-                        if (!stack.isEmpty()) {
-                            JechCompat.putEntry(pinyinSearcher, stack.getHoverName().getString(), i);
-                        }
-                    }
-                    pinyinBaseVersion = baseVersion;
-                }
-            }
-            Set<Object> matched = pinyinSearcher == null ? null : JechCompat.searchValues(pinyinSearcher, query);
+        if (nameSearch && JechCompat.isAvailable()) {
+            ensureRegistrarPinyinIndex();
+            Set<Object> matched = pinyinSearcher == null ? null : JechCompat.searchValues(pinyinSearcher, search.name());
             if (matched != null && !matched.isEmpty()) {
                 List<Entry> filtered = new ArrayList<>();
                 for (int i = 0; i < entries.size(); i++) {
-                    if (matched.contains(i) && entries.get(i).collected()) {
-                        filtered.add(entries.get(i));
+                    Entry entry = entries.get(i);
+                    if (matched.contains(i) && entry.collected()
+                            && matchesSearch(search, entry)) {
+                        filtered.add(entry);
                     }
                 }
                 entries.clear();
@@ -708,82 +744,44 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             }
         }
 
-        entries.removeIf(e -> !e.collected());
-        if (entries.isEmpty()) return;
-        entries.removeIf(e -> !e.stack().getHoverName().getString().toLowerCase(Locale.ROOT).contains(lowerQuery));
+        List<Entry> filtered = new ArrayList<>();
+        for (Entry entry : entries) {
+            if (nameSearch && !entry.collected()) continue;
+            if (!matchesSearch(search, entry)) continue;
+            if (nameSearch && search.mismatchesName(entry.stack())) continue;
+            filtered.add(entry);
+        }
+        entries.clear();
+        entries.addAll(filtered);
     }
 
-    private void applyTagFilter(String tagQuery) {
-        if (tagQuery.isEmpty()) {
-            entries.clear();
-            return;
-        }
-        List<TagKey<Item>> tags = new ArrayList<>();
-        if (tagQuery.contains(":")) {
-            ResourceLocation id = ResourceLocation.tryParse(tagQuery);
-            if (id != null) {
-                tags.add(ItemTags.create(id));
+    private void ensureRegistrarPinyinIndex() {
+        if (pinyinBaseVersion == baseVersion) return;
+        pinyinSearcher = JechCompat.createSearcher();
+        if (pinyinSearcher == null) return;
+        for (int i = 0; i < entries.size(); i++) {
+            ItemStack stack = entries.get(i).stack();
+            if (!stack.isEmpty()) {
+                JechCompat.putEntry(pinyinSearcher, stack.getHoverName().getString(), i);
             }
-        } else {
-            BuiltInRegistries.ITEM.getTags()
-                    .map(Pair::getFirst)
-                    .filter(tag -> tag.location().getPath().equals(tagQuery))
-                    .forEach(tags::add);
         }
-        if (tags.isEmpty()) {
-            entries.clear();
-            return;
-        }
-        entries.removeIf(entry -> {
-            for (TagKey<Item> tag : tags) {
-                if (entry.stack().is(tag)) return false;
-            }
-            return true;
-        });
+        pinyinBaseVersion = baseVersion;
     }
 
-    private void applyEntityTagFilter(String tagQuery) {
-        if (tagQuery.isEmpty()) {
-            entries.clear();
-            return;
+    private boolean matchesSearch(SearchQuery search, Entry entry) {
+        if (!search.matchesNonTagFilters(entry.stack())) return false;
+        if (search.noTags()) return true;
+        List<String> ids = new ArrayList<>();
+        entry.stack().getTags()
+                .map(tag -> tag.location().toString().toLowerCase(Locale.ROOT))
+                .forEach(ids::add);
+        if (developerMode && entry.stack().getItem() instanceof SpawnEggItem spawnEggItem) {
+            EntityType<?> entityType = spawnEggItem.getType(entry.stack());
+            entityType.getTags()
+                    .map(tag -> tag.location().toString().toLowerCase(Locale.ROOT))
+                    .forEach(ids::add);
         }
-        List<TagKey<EntityType<?>>> tags = new ArrayList<>();
-        if (tagQuery.contains(":")) {
-            ResourceLocation id = ResourceLocation.tryParse(tagQuery);
-            if (id != null) {
-                tags.add(TagKey.create(Registries.ENTITY_TYPE, id));
-            }
-        } else {
-            BuiltInRegistries.ENTITY_TYPE.getTags()
-                    .map(Pair::getFirst)
-                    .filter(tag -> tag.location().getPath().equals(tagQuery))
-                    .forEach(tags::add);
-        }
-        if (tags.isEmpty()) {
-            entries.clear();
-            return;
-        }
-        entries.removeIf(entry -> {
-            if (entry.stack().getItem() instanceof SpawnEggItem spawnEggItem) {
-                EntityType<?> entityType = spawnEggItem.getType(entry.stack());
-                for (TagKey<EntityType<?>> tag : tags) {
-                    if (entityType.is(tag)) return false;
-                }
-            }
-            return true;
-        });
-    }
-
-    private void applyNamespaceFilter(String namespaceQuery) {
-        if (namespaceQuery.isEmpty()) {
-            entries.clear();
-            return;
-        }
-        String lower = namespaceQuery.toLowerCase(Locale.ROOT);
-        entries.removeIf(entry -> {
-            String namespace = BuiltInRegistries.ITEM.getKey(entry.stack().getItem()).getNamespace();
-            return !namespace.toLowerCase(Locale.ROOT).contains(lower);
-        });
+        return search.matchesTagIds(ids);
     }
 
     private static String modSortKey(String namespace) {
@@ -1014,6 +1012,46 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                 graphics.blit(QUESTION_MARK_TEXTURE, itemX, itemY, 0, 0.0f, 0.0f, 16, 16, 16, 16);
             }
         }
+
+        if (entries.isEmpty()) {
+            renderNoResults(graphics);
+        }
+    }
+
+    private void renderNoResults(GuiGraphics graphics) {
+        String text = Component.translatable("gui.elemenix.registrar.no_results").getString();
+        int maxWidth = COLS * SLOT_W;
+        List<String> lines = wrapNoResults(text, maxWidth);
+        int centerX = leftPos + GRID_X + GRID_PAD + maxWidth / 2;
+        int centerY = topPos + GRID_Y + GRID_PAD + ROWS * SLOT_H / 2;
+        int lineGap = 2;
+        int totalHeight = lines.size() * this.font.lineHeight + Math.max(0, lines.size() - 1) * lineGap;
+        int y = centerY - totalHeight / 2;
+        for (String line : lines) {
+            ScaledText.renderCentered(graphics, this.font, line, 1.0f, centerX, y, Palette.WHITE, false);
+            y += this.font.lineHeight + lineGap;
+        }
+    }
+
+    private List<String> wrapNoResults(String text, int maxWidth) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            String candidate = line.toString() + c;
+            if (!line.isEmpty() && this.font.width(candidate) > maxWidth) {
+                lines.add(line.toString());
+                line.setLength(0);
+            }
+            line.append(c);
+        }
+        if (!line.isEmpty()) {
+            lines.add(line.toString());
+        }
+        if (lines.isEmpty()) {
+            lines.add("");
+        }
+        return lines;
     }
 
     private void renderGridTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -1032,6 +1070,10 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     }
 
     private void renderCheckboxTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (keepSearchCheckbox.isHovered()) {
+            graphics.renderTooltip(this.font, Component.translatable("gui.elemenix.registrar.keep_search"), mouseX, mouseY);
+            return;
+        }
         if (developerMode) {
             if (normalUnanalysableCheckbox.isHovered()) {
                 graphics.renderTooltip(this.font, Component.translatable("gui.elemenix.registrar.dev_normal_unanalysable"), mouseX, mouseY);
@@ -1081,6 +1123,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private void updateWidgetsVisibility() {
         boolean list = detailStack.isEmpty();
         searchBox.visible = list;
+        keepSearchCheckbox.visible = list;
         showUncollectedCheckbox.visible = list && !developerMode;
         putUncollectedLastCheckbox.visible = list && !developerMode;
         sortByModCheckbox.visible = list && !developerMode;

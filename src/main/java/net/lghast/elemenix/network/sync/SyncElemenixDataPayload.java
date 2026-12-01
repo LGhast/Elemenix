@@ -1,4 +1,4 @@
-package net.lghast.elemenix.network.data;
+package net.lghast.elemenix.network.sync;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;

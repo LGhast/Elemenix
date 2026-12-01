@@ -6,6 +6,7 @@ import net.lghast.elemenix.common.content.block.AbstractTransformerBlock;
 import net.lghast.elemenix.common.system.menu.TransformerMenu;
 import net.lghast.elemenix.common.system.recipe.GerminatingRecipe;
 import net.lghast.elemenix.core.resolver.BaseResolver;
+import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Constituents;
@@ -383,9 +384,7 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     @Override
     public void setChanged() {
         super.setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-        }
+        BlockEntitySync.syncToClient(this);
     }
 
     public void setChangedWithoutSync() {

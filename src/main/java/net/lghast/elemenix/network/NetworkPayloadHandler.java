@@ -5,12 +5,10 @@ import net.lghast.elemenix.network.analyzer.DeconstructionPayload;
 import net.lghast.elemenix.network.analyzer.PotionReconstructionPayload;
 import net.lghast.elemenix.network.analyzer.ReconstructionPayload;
 import net.lghast.elemenix.network.burner.*;
-import net.lghast.elemenix.network.comparator.ComparatorUpdatePayload;
-import net.lghast.elemenix.network.data.RequestElemenixDataPayload;
-import net.lghast.elemenix.network.data.SyncElemenixConfigPayload;
-import net.lghast.elemenix.network.data.SyncElemenixDataHashPayload;
-import net.lghast.elemenix.network.data.SyncElemenixDataPayload;
-import net.lghast.elemenix.network.ejector.EjectorFilterPayload;
+import net.lghast.elemenix.network.misc.ComparatorUpdatePayload;
+import net.lghast.elemenix.network.misc.RequestElemenixDataPayload;
+import net.lghast.elemenix.network.sync.*;
+import net.lghast.elemenix.network.misc.EjectorFilterPayload;
 import net.lghast.elemenix.network.infuser.InfuserDataUpdatePayload;
 import net.lghast.elemenix.network.infuser.RequestInfuserUpdatePayload;
 import net.lghast.elemenix.network.memorizerbox.CollectMemorizersPayload;
@@ -20,7 +18,7 @@ import net.lghast.elemenix.network.open.OpenAnalysisTerminalPayload;
 import net.lghast.elemenix.network.open.OpenAnalyzerPayload;
 import net.lghast.elemenix.network.open.OpenMemorizerBoxPayload;
 import net.lghast.elemenix.network.open.OpenMemoryBurnerPayload;
-import net.lghast.elemenix.network.outlet.OutletPercentPayload;
+import net.lghast.elemenix.network.misc.OutletPercentPayload;
 import net.lghast.elemenix.network.printer.PrinterDisableItemPayload;
 import net.lghast.elemenix.network.printer.PrinterModePayload;
 import net.lghast.elemenix.network.registrar.RegistrationStageToastPayload;
@@ -28,7 +26,7 @@ import net.lghast.elemenix.network.registrar.ResponseRegistrarSyncPayload;
 import net.lghast.elemenix.network.registrar.ToggleRegistrarDeveloperModePayload;
 import net.lghast.elemenix.network.scan.RequestContainerScanPayload;
 import net.lghast.elemenix.network.scan.ResponseContainerScanPayload;
-import net.lghast.elemenix.network.shunt.ShuntFilterPayload;
+import net.lghast.elemenix.network.misc.ShuntFilterPayload;
 import net.lghast.elemenix.network.terminal.TerminalCarriedDeconstructPayload;
 import net.lghast.elemenix.network.terminal.TerminalMemorizerSelectPayload;
 import net.lghast.elemenix.network.terminal.TerminalFlagsPayload;
@@ -47,7 +45,7 @@ public class NetworkPayloadHandler {
 
     @SubscribeEvent
     public static void registerPayloadHandlers(final RegisterPayloadHandlersEvent event) {
-        final PayloadRegistrar registrar = event.registrar("1.0");
+        final PayloadRegistrar registrar = event.registrar("1.1");
 
         registrar.playToServer(
                 DeconstructionPayload.TYPE,
@@ -287,6 +285,12 @@ public class NetworkPayloadHandler {
                 SyncElemenixConfigPayload.TYPE,
                 SyncElemenixConfigPayload.STREAM_CODEC,
                 SyncElemenixConfigPayload::handle
+        );
+
+        registrar.playToClient(
+                SyncElemenixMappingsPayload.TYPE,
+                SyncElemenixMappingsPayload.STREAM_CODEC,
+                SyncElemenixMappingsPayload::handle
         );
     }
 }

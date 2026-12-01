@@ -3,8 +3,8 @@ package net.lghast.elemenix.client.screen;
 import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.client.screen.widget.OutletSlider;
 import net.lghast.elemenix.common.system.menu.OutletMenu;
-import net.lghast.elemenix.config.CommonConfig;
-import net.lghast.elemenix.network.outlet.OutletPercentPayload;
+import net.lghast.elemenix.config.SyncedServerConfig;
+import net.lghast.elemenix.network.misc.OutletPercentPayload;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -92,7 +92,7 @@ public class OutletScreen extends AbstractContainerScreen<OutletMenu> {
         int percent = menu.getOutputPercent();
         var blockEntity = menu.getBlockEntity();
         int multiplier = blockEntity != null ? blockEntity.getOutputMultiplier() : 1;
-        long maxOutput = (long) CommonConfig.OUTLET_MAX_OUTPUT_PER_TYPE.get() * multiplier * percent / 100;
+        long maxOutput = (long) SyncedServerConfig.outletMaxOutput() * multiplier * percent / 100;
 
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0.0);

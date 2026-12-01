@@ -37,6 +37,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Developer-only convenience commands.
+ */
 @EventBusSubscriber
 @SuppressWarnings("unused")
 public class ElemenicsExportCommand {

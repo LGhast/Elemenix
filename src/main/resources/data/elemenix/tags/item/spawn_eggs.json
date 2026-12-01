@@ -661,6 +661,14 @@
       "required": false
     },
     {
+      "id": "eternal_starlight:coniceras_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:ectostone_spawn_egg",
+      "required": false
+    },
+    {
       "id": "eternalnether:corpor_spawn_egg",
       "required": false
     },

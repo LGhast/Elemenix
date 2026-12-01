@@ -8,6 +8,7 @@ import net.lghast.elemenix.common.system.datacomponent.ElemenicStorage;
 import net.lghast.elemenix.common.system.datacomponent.RemoteStorageBinding;
 import net.lghast.elemenix.common.system.menu.InfuserMenu;
 import net.lghast.elemenix.network.infuser.InfuserDataUpdatePayload;
+import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.common.system.transfer.ElemenixHolder;
@@ -37,6 +38,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Objects;
 
 @ParametersAreNonnullByDefault
@@ -98,6 +100,7 @@ public class InfuserBlockEntity extends BaseContainerBlockEntity implements Worl
     @Override
     public void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
+        Collections.fill(items, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, items, provider);
 
         if (tag.contains(TAG_STORAGE, CompoundTag.TAG_INT_ARRAY)) {
@@ -112,6 +115,7 @@ public class InfuserBlockEntity extends BaseContainerBlockEntity implements Worl
     public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putIntArray(TAG_STORAGE, elemenixStorage);
+        ContainerHelper.saveAllItems(tag, items, registries);
         return tag;
     }
 
@@ -123,9 +127,7 @@ public class InfuserBlockEntity extends BaseContainerBlockEntity implements Worl
     @Override
     public void setChanged() {
         super.setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        BlockEntitySync.syncToClient(this);
     }
 
     @Override
@@ -302,6 +304,10 @@ public class InfuserBlockEntity extends BaseContainerBlockEntity implements Worl
 
     public ContainerData getDataAccess() {
         return dataAccess;
+    }
+
+    public ItemStack getInfusionTarget() {
+        return getItem(STORAGE_SLOT);
     }
 
     public int[] getElemenixStorage() {

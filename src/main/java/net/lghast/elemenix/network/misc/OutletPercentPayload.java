@@ -1,4 +1,4 @@
-package net.lghast.elemenix.network.outlet;
+package net.lghast.elemenix.network.misc;
 
 import net.lghast.elemenix.common.system.advancement.ValveTrigger;
 import net.lghast.elemenix.common.system.menu.OutletMenu;

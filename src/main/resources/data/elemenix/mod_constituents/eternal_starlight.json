@@ -33,6 +33,7 @@
     { "id": "eternal_starlight:aurora_deer_steak", "preset": "rawMeat", "hunger": 8 },
     { "id": "eternal_starlight:ratlin_meat", "preset": "rawMeat", "hunger": 6 },
     { "id": "eternal_starlight:rookfish", "preset": "rawMeat", "hunger": 7 },
+    { "id": "eternal_starlight:coniceras_tentacles", "preset": "rawMeat", "hunger": 3, "flumix_addition": 2 },
     { "id": "eternal_starlight:shadow_snail_meat", "preset": "rawMeat", "hunger": 5, "flumix_addition": 4 },
     { "id": "eternal_starlight:luminofish", "preset": "rawFish", "hunger": 6 },
     { "id": "eternal_starlight:luminaris", "preset": "rawFish", "hunger": 6 },
@@ -58,6 +59,7 @@
     { "id": "eternal_starlight:thioquartz_shard", "elemenix": "terrix", "value": 24 },
     { "id": "eternal_starlight:thioquartz_cluster", "elemenix": "terrix", "value": 96 },
     { "id": "eternal_starlight:budding_thioquartz", "elemenix": "terrix", "value": 144 },
+    { "id": "eternal_starlight:coniceras_shell", "elemenix": "terrix", "value": 54 },
     { "id": "eternal_starlight:eternal_ice", "elemenix": "flumix", "value": 60 },
     { "id": "eternal_starlight:thin_eternal_ice", "elemenix": "flumix", "value": 30 },
     { "id": "eternal_starlight:icicle", "elemenix": "flumix", "value": 24 },
@@ -229,6 +231,8 @@
     { "id": "eternal_starlight:glistering_morning_star", "constituents": [0, 0, 0, 3456, 400, 335] },
     { "id": "eternal_starlight:coldsnap", "constituents": [0, 0, 1200, 600, 0, 80] },
     { "id": "eternal_starlight:blossom_of_stars", "constituents": [25, 0, 0, 0, 500, 600] },
+    { "id": "eternal_starlight:book", "constituents": [0, 80, 0, 0, 25, 20] },
+    { "id": "eternal_starlight:magic_stone", "constituents": [0, 32, 0, 0, 5, 0] },
     { "id": "&eternal_starlight:ether", "constituents": [0, 0, 5, 0, 5, 0] }
   ]
 }

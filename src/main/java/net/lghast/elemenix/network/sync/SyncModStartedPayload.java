@@ -1,4 +1,4 @@
-package net.lghast.elemenix.network;
+package net.lghast.elemenix.network.sync;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.client.misc.ClientElemenixPrecompute;

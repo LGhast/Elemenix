@@ -1,5 +1,6 @@
 package net.lghast.elemenix.common.content.blockentity;
 
+import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.common.system.transfer.ElemenixHolder;
 import net.lghast.elemenix.common.system.menu.LongContainerData;
@@ -130,9 +131,7 @@ public class TankBlockEntity extends BlockEntity implements ElemenixHolder {
     @Override
     public void setChanged() {
         super.setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-        }
+        BlockEntitySync.syncToClient(this);
     }
 
     @Override

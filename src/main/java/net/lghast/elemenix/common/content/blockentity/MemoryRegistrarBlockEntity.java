@@ -10,6 +10,7 @@ import net.lghast.elemenix.common.system.misc.RegistrationStageNotifier;
 import net.lghast.elemenix.common.system.attachment.RegistrarCollection;
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.config.CommonConfig;
+import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModAttachments;
@@ -75,6 +76,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
     );
 
     private ItemStack memorizer = ItemStack.EMPTY;
+    private List<ItemStack> boxStacks = List.of();
     @Nullable
     private UUID owner = null;
     private int registerTimer = 0;
@@ -93,7 +95,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
     }
 
     public ItemStack getMemorizer() {
-        return memorizer;
+        return memorizer.copy();
     }
 
     public ItemStack getCurrentMemorizer() {
@@ -102,7 +104,10 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
 
     public void setMemorizer(ItemStack memorizer) {
         this.memorizer = memorizer;
-        this.currentMemorizer = displayMemorizer(memorizer);
+        refreshBoxStacks();
+        this.currentMemorizer = memorizer.getItem() instanceof MemorizerBoxItem
+                ? (boxStacks.isEmpty() ? ItemStack.EMPTY : boxStacks.getFirst())
+                : memorizer;
         this.memorizerIndex = 0;
         this.registeredCount = 0;
         this.registerTimer = 0;
@@ -110,12 +115,12 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         this.currentRegisteringStack = ItemStack.EMPTY;
     }
 
-    private static ItemStack displayMemorizer(ItemStack placed) {
-        if (placed.getItem() instanceof MemorizerBoxItem) {
-            List<ItemStack> stacks = MemorizerBoxItem.getStoredStacks(placed);
-            return stacks.isEmpty() ? ItemStack.EMPTY : stacks.getFirst();
+    private void refreshBoxStacks() {
+        if (memorizer.getItem() instanceof MemorizerBoxItem) {
+            boxStacks = List.copyOf(MemorizerBoxItem.getStoredStacks(memorizer));
+        } else {
+            boxStacks = List.of();
         }
-        return placed;
     }
 
     @Nullable
@@ -252,7 +257,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
     }
 
     private boolean processBoxRegistration(ServerPlayer ownerPlayer, ServerLevel serverLevel) {
-        List<ItemStack> stacks = MemorizerBoxItem.getStoredStacks(memorizer);
+        List<ItemStack> stacks = boxStacks;
         if (memorizerIndex >= stacks.size()) {
             finishRegistration(ownerPlayer, serverLevel);
             return false;
@@ -472,6 +477,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         if (tag.contains(TAG_MEMORIZER)) {
             this.memorizer = ItemStack.parseOptional(provider, tag.getCompound(TAG_MEMORIZER));
         }
+        refreshBoxStacks();
         if (tag.contains(TAG_OWNER)) {
             try {
                 this.owner = UUID.fromString(tag.getString(TAG_OWNER));
@@ -532,8 +538,6 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
     @Override
     public void setChanged() {
         super.setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        BlockEntitySync.syncToClient(this);
     }
 }

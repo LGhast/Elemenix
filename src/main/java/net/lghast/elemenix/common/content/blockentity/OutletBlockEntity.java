@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.ArrayList;
+import java.util.List;
 
 @ParametersAreNonnullByDefault
 public class OutletBlockEntity extends BlockEntity {
@@ -33,6 +35,8 @@ public class OutletBlockEntity extends BlockEntity {
     private int outputPercent = DEFAULT_OUTPUT_PERCENT;
     private int outputTimer = 0;
     private int workGrace = 0;
+    @Nullable
+    private PathCache cachedPath = null;
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -80,9 +84,11 @@ public class OutletBlockEntity extends BlockEntity {
 
         if (disabled) {
             outputTimer = 0;
+            cachedPath = null;
         } else {
-            ElemenixHolder source = findSource(level);
-            ElemenixHolder target = findTarget(level);
+            PathCache path = resolvePath(level);
+            ElemenixHolder source = path == null ? null : path.sourceHolder();
+            ElemenixHolder target = path == null ? null : path.targetHolder();
             if (source != null && target != null && source != target && canTransfer(source, target)) {
                 outputTimer++;
                 if (outputTimer >= OUTPUT_INTERVAL) {
@@ -107,16 +113,34 @@ public class OutletBlockEntity extends BlockEntity {
         }
     }
 
-    private ElemenixHolder findSource(Level level) {
-        Direction facing = getBlockState().getValue(OutletBlock.FACING);
-        BlockPos sourcePos = worldPosition.relative(facing.getOpposite());
-        BlockEntity be = level.getBlockEntity(sourcePos);
-        return be instanceof ElemenixHolder holder ? holder : null;
+    @Nullable
+    private PathCache resolvePath(Level level) {
+        PathCache cached = this.cachedPath;
+        if (cached != null && cached.isValid(level, this)) {
+            return cached;
+        }
+        PathCache rebuilt = buildPath(level);
+        this.cachedPath = rebuilt;
+        return rebuilt;
     }
 
-    private ElemenixHolder findTarget(Level level) {
-        Direction current = getBlockState().getValue(OutletBlock.FACING);
+    @Nullable
+    private PathCache buildPath(Level level) {
+        BlockState outletState = getBlockState();
+        if (!(outletState.getBlock() instanceof OutletBlock)) {
+            return null;
+        }
+        Direction facing = outletState.getValue(OutletBlock.FACING);
+        BlockPos sourcePos = worldPosition.relative(facing.getOpposite());
+        BlockEntity source = level.getBlockEntity(sourcePos);
+        if (!(source instanceof ElemenixHolder)) {
+            return null;
+        }
+
+        Direction current = facing;
         BlockPos cursor = worldPosition;
+        List<BlockPos> positions = new ArrayList<>();
+        List<BlockState> states = new ArrayList<>();
 
         for (int i = 0; i < MAX_PATH_LENGTH; i++) {
             cursor = cursor.relative(current);
@@ -126,13 +150,74 @@ public class OutletBlockEntity extends BlockEntity {
                 if (state.getValue(ChannelBlock.INPUT) != current.getOpposite()) {
                     return null;
                 }
+                positions.add(cursor.immutable());
+                states.add(state);
                 current = state.getValue(ChannelBlock.FACING);
             } else {
-                BlockEntity be = level.getBlockEntity(cursor);
-                return be instanceof ElemenixHolder holder ? holder : null;
+                BlockEntity target = level.getBlockEntity(cursor);
+                if (!(target instanceof ElemenixHolder)) {
+                    return null;
+                }
+                return new PathCache(facing, sourcePos, source,
+                        positions.toArray(BlockPos[]::new), states.toArray(BlockState[]::new),
+                        cursor.immutable(), state.getBlock(), target);
             }
         }
         return null;
+    }
+
+    private static final class PathCache {
+        private final Direction facing;
+        private final BlockPos sourcePos;
+        private final BlockEntity source;
+        private final BlockPos[] positions;
+        private final BlockState[] states;
+        private final BlockPos targetPos;
+        private final Block targetBlock;
+        private final BlockEntity target;
+
+        private PathCache(Direction facing, BlockPos sourcePos, BlockEntity source,
+                          BlockPos[] positions, BlockState[] states,
+                          BlockPos targetPos, Block targetBlock, BlockEntity target) {
+            this.facing = facing;
+            this.sourcePos = sourcePos;
+            this.source = source;
+            this.positions = positions;
+            this.states = states;
+            this.targetPos = targetPos;
+            this.targetBlock = targetBlock;
+            this.target = target;
+        }
+
+        private boolean isValid(Level level, OutletBlockEntity outlet) {
+            BlockState outletState = outlet.getBlockState();
+            if (!(outletState.getBlock() instanceof OutletBlock)) {
+                return false;
+            }
+            if (outletState.getValue(OutletBlock.FACING) != facing) {
+                return false;
+            }
+            if (level.getBlockEntity(sourcePos) != source) {
+                return false;
+            }
+            for (int i = 0; i < positions.length; i++) {
+                if (level.getBlockState(positions[i]) != states[i]) {
+                    return false;
+                }
+            }
+            if (level.getBlockState(targetPos).getBlock() != targetBlock) {
+                return false;
+            }
+            return level.getBlockEntity(targetPos) == target;
+        }
+
+        private ElemenixHolder sourceHolder() {
+            return (ElemenixHolder) source;
+        }
+
+        private ElemenixHolder targetHolder() {
+            return (ElemenixHolder) target;
+        }
     }
 
     private boolean canTransfer(ElemenixHolder source, ElemenixHolder target) {
@@ -277,11 +362,16 @@ public class OutletBlockEntity extends BlockEntity {
     }
 
     public boolean[] getAllowedOutputs() {
+        if (level == null) return new boolean[6];
+        return getAllowedOutputs(resolvePath(level));
+    }
+
+    private boolean[] getAllowedOutputs(@Nullable PathCache path) {
         boolean[] allowed = new boolean[6];
-        if (level == null) return allowed;
-        ElemenixHolder source = findSource(level);
-        ElemenixHolder target = findTarget(level);
-        if (source == null || target == null || source == target) return allowed;
+        if (path == null) return allowed;
+        ElemenixHolder source = path.sourceHolder();
+        ElemenixHolder target = path.targetHolder();
+        if (source == target) return allowed;
         for (Elemenix type : Elemenix.values()) {
             if (isTypeTransferable(source, target, type)
                     && source.canExtract(type)
@@ -295,10 +385,11 @@ public class OutletBlockEntity extends BlockEntity {
 
     public boolean[] getCurrentOutputs() {
         boolean[] current = new boolean[6];
-        boolean[] allowed = getAllowedOutputs();
         if (level == null) return current;
-        ElemenixHolder source = findSource(level);
-        if (source == null) return current;
+        PathCache path = resolvePath(level);
+        if (path == null) return current;
+        boolean[] allowed = getAllowedOutputs(path);
+        ElemenixHolder source = path.sourceHolder();
         for (Elemenix type : Elemenix.values()) {
             current[type.getIndex()] = allowed[type.getIndex()] && source.getStored(type) > 0;
         }
@@ -309,12 +400,12 @@ public class OutletBlockEntity extends BlockEntity {
         if (level == null) {
             return new OutletPath(null, null, false);
         }
-        ElemenixHolder source = findSource(level);
-        ElemenixHolder target = findTarget(level);
-        if (source instanceof BlockEntity sourceBe && target instanceof BlockEntity targetBe && sourceBe != targetBe) {
-            return new OutletPath(sourceBe.getBlockState().getBlock(), targetBe.getBlockState().getBlock(), isPathValid(source, target));
+        PathCache path = resolvePath(level);
+        if (path == null || path.source == path.target) {
+            return new OutletPath(null, null, false);
         }
-        return new OutletPath(null, null, false);
+        return new OutletPath(path.source.getBlockState().getBlock(), path.target.getBlockState().getBlock(),
+                isPathValid(path.sourceHolder(), path.targetHolder()));
     }
 
     public record OutletPath(@Nullable Block source, @Nullable Block target, boolean valid) {

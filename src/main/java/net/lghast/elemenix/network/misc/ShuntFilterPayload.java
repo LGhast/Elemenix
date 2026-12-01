@@ -1,4 +1,4 @@
-package net.lghast.elemenix.network.shunt;
+package net.lghast.elemenix.network.misc;
 
 import net.lghast.elemenix.common.system.menu.ShuntMenu;
 import net.minecraft.network.FriendlyByteBuf;

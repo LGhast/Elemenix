@@ -1,16 +1,20 @@
 package net.lghast.elemenix.client.event;
 
 import net.lghast.elemenix.Elemenics;
+import net.lghast.elemenix.client.misc.ClientElemenixPrecompute;
 import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.client.misc.ModKeyBindings;
 import net.lghast.elemenix.client.screen.*;
 import net.lghast.elemenix.config.ClientConfig;
+import net.lghast.elemenix.config.CommonConfig;
+import net.lghast.elemenix.config.SyncedServerConfig;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.register.system.ModMenus;
 import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Constituents;
+import net.lghast.elemenix.core.data.ElemenixDataSource;
 import net.lghast.elemenix.core.resolver.ItemStackResolver;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,8 +26,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -35,6 +41,13 @@ import java.util.List;
 @SuppressWarnings("unused")
 @EventBusSubscriber(modid = Elemenics.MOD_ID, value = Dist.CLIENT)
 public class ClientEvents {
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onCommonConfigReloaded(ModConfigEvent.Reloading event) {
+        if (event.getConfig().getSpec() == CommonConfig.SPEC) {
+            ClientElemenixPrecompute.start();
+        }
+    }
+
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -182,6 +195,9 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         Elemenics.started = false;
+        SyncedServerConfig.clear();
+        ElemenixDataSource.clearNetworkData();
+        BaseResolver.loadFromConfig();
         Constituents.loadFromConfig();
     }
 }

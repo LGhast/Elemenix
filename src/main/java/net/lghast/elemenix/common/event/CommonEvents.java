@@ -7,8 +7,8 @@ import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
 import net.lghast.elemenix.common.system.advancement.StyleTrigger;
 import net.lghast.elemenix.core.data.ElemenixDataReloadListener;
 import net.lghast.elemenix.core.resolver.BaseResolver;
-import net.lghast.elemenix.network.data.SyncElemenixConfigPayload;
-import net.lghast.elemenix.network.data.SyncElemenixDataHashPayload;
+import net.lghast.elemenix.network.sync.SyncElemenixConfigPayload;
+import net.lghast.elemenix.network.sync.SyncElemenixDataHashPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -50,7 +50,7 @@ public class CommonEvents {
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         event.getRelevantPlayers().forEach(player -> {
             SyncElemenixDataHashPayload.send(player);
-            SyncElemenixConfigPayload.send(player);
+            SyncElemenixConfigPayload.sendAll(player);
         });
     }
 

@@ -8,7 +8,7 @@ import net.lghast.elemenix.core.data.ElemenixDataSource;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.datagen.ModDataGenerators;
 import net.lghast.elemenix.common.system.misc.RegistrationStageNotifier;
-import net.lghast.elemenix.network.SyncModStartedPayload;
+import net.lghast.elemenix.network.sync.SyncModStartedPayload;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.content.ModBlocks;
 import net.lghast.elemenix.register.content.ModItems;

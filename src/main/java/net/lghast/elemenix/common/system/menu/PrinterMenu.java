@@ -105,14 +105,18 @@ public class PrinterMenu extends AbstractContainerMenu {
                 if (!this.moveItemStackTo(slotStack, blockSlots, totalSlots, true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (slotStack.is(blockEntity.getMemorizerItem())) {
-                if (!this.moveItemStackTo(slotStack, AbstractPrinterBlockEntity.MEMORIZER_SLOT,
-                        AbstractPrinterBlockEntity.MEMORIZER_SLOT + 1, false)
-                        && !this.moveWithinPlayerInventory(slotStack, index, playerMainEnd, totalSlots)) {
+            } else {
+                boolean moved = slotStack.is(blockEntity.getMemorizerItem())
+                        && this.moveItemStackTo(slotStack, AbstractPrinterBlockEntity.MEMORIZER_SLOT,
+                                AbstractPrinterBlockEntity.MEMORIZER_SLOT + 1, false);
+                if (!moved) {
+                    moved = index < playerMainEnd
+                            ? this.moveItemStackTo(slotStack, playerMainEnd, totalSlots, false)
+                            : this.moveItemStackTo(slotStack, AbstractPrinterBlockEntity.SLOT_COUNT, playerMainEnd, false);
+                }
+                if (!moved) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveWithinPlayerInventory(slotStack, index, playerMainEnd, totalSlots)) {
-                return ItemStack.EMPTY;
             }
 
             if (slotStack.isEmpty()) {
@@ -129,13 +133,6 @@ public class PrinterMenu extends AbstractContainerMenu {
         }
 
         return result;
-    }
-
-    private boolean moveWithinPlayerInventory(ItemStack stack, int index, int playerMainEnd, int totalSlots) {
-        if (index < playerMainEnd) {
-            return this.moveItemStackTo(stack, playerMainEnd, totalSlots, false);
-        }
-        return this.moveItemStackTo(stack, AbstractPrinterBlockEntity.SLOT_COUNT, playerMainEnd, false);
     }
 
     @Override

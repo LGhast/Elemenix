@@ -4,12 +4,14 @@ import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.common.system.misc.ScanHelper;
-import net.lghast.elemenix.network.data.SyncElemenixConfigPayload;
+import net.lghast.elemenix.network.sync.SyncElemenixConfigPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 @SuppressWarnings("unused")
@@ -19,7 +21,9 @@ public class CommonConfigEvents {
     public static void onConfigLoaded(ModConfigEvent.Loading event) {
         if (event.getConfig().getSpec() == CommonConfig.SPEC) {
             BaseResolver.loadFromConfig();
-            Constituents.loadFromConfig();
+            if (shouldLoadConstituents()) {
+                Constituents.loadFromConfig();
+            }
             ScanHelper.loadFromConfig();
             BaseResolver.bumpGeneration();
         }
@@ -29,16 +33,26 @@ public class CommonConfigEvents {
     public static void onConfigReloaded(ModConfigEvent.Reloading event) {
         if (event.getConfig().getSpec() == CommonConfig.SPEC) {
             BaseResolver.loadFromConfig();
-            Constituents.loadFromConfig();
+            if (shouldLoadConstituents()) {
+                Constituents.loadFromConfig();
+            }
             ScanHelper.loadFromConfig();
             BaseResolver.bumpGeneration();
 
             MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
             if (server != null) {
+                server.execute(BaseResolver::initialize);
+
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    SyncElemenixConfigPayload.send(player);
+                    SyncElemenixConfigPayload.sendAll(player);
                 }
             }
         }
+    }
+
+    private static boolean shouldLoadConstituents() {
+        return FMLEnvironment.dist != Dist.CLIENT
+                || !Elemenics.started
+                || ServerLifecycleHooks.getCurrentServer() != null;
     }
 }

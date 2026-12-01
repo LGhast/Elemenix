@@ -172,19 +172,15 @@ public class Constituents {
     public static Constituents sumConstituents(List<ItemStack> stacks){
         if(stacks == null || stacks.isEmpty()) return new Constituents();
 
-        for(ItemStack stack : stacks){
-            Constituents c = BaseResolver.getConstituents(stack);
-            if(c != null && c.unanalysable){
-                return new Constituents(true);
-            }
-        }
-
         Constituents result = new Constituents();
         for(ItemStack stack : stacks){
-            if(stack == null || stack.isEmpty()) continue;
+            if(stack == null) continue;
 
             Constituents constituents = BaseResolver.getConstituents(stack);
-            if(constituents == null) continue;
+            if(constituents != null && constituents.isUnanalysable()){
+                return new Constituents(true);
+            }
+            if(stack.isEmpty() || constituents == null) continue;
 
             constituents.multiply(stack.getCount());
             result.add(constituents);

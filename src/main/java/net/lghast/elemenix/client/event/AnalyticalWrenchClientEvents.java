@@ -14,6 +14,7 @@ import net.lghast.elemenix.common.content.block.AbstractTransformerBlock;
 import net.lghast.elemenix.common.content.blockentity.AbstractPrinterBlockEntity;
 import net.lghast.elemenix.common.content.blockentity.EjectorBlockEntity;
 import net.lghast.elemenix.common.content.blockentity.ElemenicComparatorBlockEntity;
+import net.lghast.elemenix.common.content.blockentity.InfuserBlockEntity;
 import net.lghast.elemenix.common.content.blockentity.MemoryRegistrarBlockEntity;
 import net.lghast.elemenix.common.content.blockentity.ReplicatorBlockEntity;
 import net.lghast.elemenix.common.content.blockentity.OutletBlockEntity;
@@ -163,26 +164,45 @@ public class AnalyticalWrenchClientEvents {
                 ? state.getValue(ChannelBlock.FACING)
                 : state.getValue(OutletBlock.FACING);
 
+        BlockPos target = null;
         BlockPos next = pos.relative(downFacing);
         for (int i = 0; i < 64; i++) {
             BlockState s = level.getBlockState(next);
-            if (!(s.getBlock() instanceof ChannelBlock)) break;
+            if (!(s.getBlock() instanceof ChannelBlock)) {
+                if (level.getBlockEntity(next) instanceof ElemenixHolder) {
+                    target = next;
+                }
+                break;
+            }
             if (s.getValue(ChannelBlock.INPUT) != downFacing.getOpposite()) break;
             chain.add(next);
             downFacing = s.getValue(ChannelBlock.FACING);
             next = next.relative(downFacing);
         }
+        if (target != null && !chain.contains(target)) {
+            chain.add(target);
+        }
 
         if (!isOutlet) {
             Direction upFacing = state.getValue(ChannelBlock.INPUT);
             BlockPos prev = pos.relative(upFacing);
+            BlockPos outletPos = null;
             for (int i = 0; i < 64; i++) {
                 BlockState s = level.getBlockState(prev);
-                if (!(s.getBlock() instanceof ChannelBlock)) break;
+                if (!(s.getBlock() instanceof ChannelBlock)) {
+                    if (s.getBlock() instanceof OutletBlock
+                            && s.getValue(OutletBlock.FACING) == upFacing.getOpposite()) {
+                        outletPos = prev;
+                    }
+                    break;
+                }
                 if (s.getValue(ChannelBlock.FACING) != upFacing.getOpposite()) break;
                 chain.add(prev);
                 upFacing = s.getValue(ChannelBlock.INPUT);
                 prev = prev.relative(upFacing);
+            }
+            if (outletPos != null && !chain.contains(outletPos)) {
+                chain.add(outletPos);
             }
         }
 
@@ -273,6 +293,14 @@ public class AnalyticalWrenchClientEvents {
             String workContent = getTransformerWorkContent(transformer);
             lines.add(Component.translatable("status.elemenix.work_content",
                     Component.literal(workContent).withColor(Palette.WHITE)).withColor(TITLE_COLOR));
+        }
+
+        if (be instanceof InfuserBlockEntity infuser) {
+            ItemStack target = infuser.getInfusionTarget();
+            Component targetName = target.isEmpty()
+                    ? Component.translatable("status.elemenix.infusion_target.missing").withColor(Palette.FAILURE)
+                    : Component.literal(target.getHoverName().getString()).withColor(Palette.WHITE);
+            lines.add(Component.translatable("status.elemenix.infusion_target", targetName).withColor(TITLE_COLOR));
         }
 
         if (be instanceof ElemenixHolder holder && !(be instanceof ReplicatorBlockEntity)) {

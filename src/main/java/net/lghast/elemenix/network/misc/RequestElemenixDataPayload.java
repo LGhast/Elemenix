@@ -1,5 +1,6 @@
-package net.lghast.elemenix.network.data;
+package net.lghast.elemenix.network.misc;
 
+import net.lghast.elemenix.network.sync.SyncElemenixDataPayload;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

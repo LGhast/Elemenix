@@ -52,6 +52,15 @@ public class TRecipeHelper {
         handled = false;
     }
 
+    /**
+     * Drops all loaded technical recipes and their per-pass cache.
+     */
+    public static void clearAll() {
+        handled = false;
+        recipes.clear();
+        PASS_ITEM_CACHE.clear();
+    }
+
     public static boolean isHandled() {
         return handled;
     }

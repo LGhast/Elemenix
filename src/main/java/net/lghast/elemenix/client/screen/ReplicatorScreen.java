@@ -5,7 +5,7 @@ import net.lghast.elemenix.client.render.ScaledText;
 import net.lghast.elemenix.client.screen.widget.ReplicatorMemoryListWidget;
 import net.lghast.elemenix.common.system.menu.HintSlot;
 import net.lghast.elemenix.common.system.menu.ReplicatorMenu;
-import net.lghast.elemenix.config.CommonConfig;
+import net.lghast.elemenix.config.SyncedServerConfig;
 import net.lghast.elemenix.core.Elemenix;
 import net.lghast.elemenix.common.system.menu.LongContainerData;
 import net.lghast.elemenix.common.util.ModUtils;
@@ -152,10 +152,10 @@ public class ReplicatorScreen extends AbstractContainerScreen<ReplicatorMenu> {
         long cost;
         MutableComponent tooltip;
         if (menu.getMasterStack().isEmpty()) {
-            cost = CommonConfig.REPLICATOR_REPLICATION_ENERGIX_COST.get();
+            cost = SyncedServerConfig.replicatorEnergixCost();
             tooltip = Component.translatable("gui.elemenix.replicator.energix_cost_per_memory", cost);
         } else {
-            cost = (long) menu.getBlockEntity().getMasterMemoryCount() * CommonConfig.REPLICATOR_REPLICATION_ENERGIX_COST.get();
+            cost = (long) menu.getBlockEntity().getMasterMemoryCount() * SyncedServerConfig.replicatorEnergixCost();
             tooltip = Component.translatable("gui.elemenix.replicator.energix_cost_per_memorizer", cost);
         }
         tooltip = tooltip.withStyle(style -> style.withColor(Elemenix.ENERGIX.getColor()));

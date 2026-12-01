@@ -9,6 +9,7 @@ import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.common.system.datacomponent.Style;
 import net.lghast.elemenix.common.system.menu.ReplicatorMenu;
 import net.lghast.elemenix.config.CommonConfig;
+import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModDataComponents;
@@ -489,8 +490,6 @@ public class ReplicatorBlockEntity extends BaseContainerBlockEntity implements W
     @Override
     public void setChanged() {
         super.setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        BlockEntitySync.syncToClient(this);
     }
 }

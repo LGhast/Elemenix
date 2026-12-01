@@ -4,6 +4,7 @@ import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.EnricherBlock;
 import net.lghast.elemenix.common.system.menu.EnricherMenu;
 import net.lghast.elemenix.core.resolver.BaseResolver;
+import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.common.system.transfer.ElemenixHolder;
@@ -116,9 +117,7 @@ public class EnricherBlockEntity extends BaseContainerBlockEntity implements Wor
     @Override
     public void setChanged() {
         super.setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        BlockEntitySync.syncToClient(this);
     }
 
     @Override

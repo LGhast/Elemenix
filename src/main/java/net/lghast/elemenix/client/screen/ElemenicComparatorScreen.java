@@ -3,7 +3,7 @@ package net.lghast.elemenix.client.screen;
 import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.common.content.blockentity.ElemenicComparatorBlockEntity;
 import net.lghast.elemenix.common.system.menu.ElemenicComparatorMenu;
-import net.lghast.elemenix.network.comparator.ComparatorUpdatePayload;
+import net.lghast.elemenix.network.misc.ComparatorUpdatePayload;
 import net.lghast.elemenix.core.Elemenix;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.minecraft.client.gui.GuiGraphics;

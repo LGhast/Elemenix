@@ -93,9 +93,9 @@ public class CommonConfig {
 
         UNANALYSABLE_LIST = BUILDER
                 .comment("不可解析物品附加表，用于直接设定某物品为不可解析，可覆盖原有内容。",
-                        "输入物品ID，若以#开头，表示标签。",
+                        "输入物品ID；#开头表示标签，%开头表示该命名空间下的全部物品。",
                         "Additional list for unanalysable items, used to directly set an item as unanalysable, overwriting original content.",
-                        "Enter item ID, if it starts with #, it indicates a tag.")
+                        "Enter an item ID; # for a tag, % for all items in that namespace.")
                 .translation(CONFIG_PREFIX + "unanalysable_list")
                 .defineList("unanalysable_list",
                         List::of,

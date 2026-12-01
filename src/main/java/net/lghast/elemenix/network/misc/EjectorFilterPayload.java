@@ -1,4 +1,4 @@
-package net.lghast.elemenix.network.ejector;
+package net.lghast.elemenix.network.misc;
 
 import net.lghast.elemenix.common.system.menu.EjectorMenu;
 import net.minecraft.network.FriendlyByteBuf;

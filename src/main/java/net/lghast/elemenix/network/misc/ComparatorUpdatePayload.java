@@ -1,4 +1,4 @@
-package net.lghast.elemenix.network.comparator;
+package net.lghast.elemenix.network.misc;
 
 import net.lghast.elemenix.common.system.menu.ElemenicComparatorMenu;
 import net.minecraft.network.FriendlyByteBuf;

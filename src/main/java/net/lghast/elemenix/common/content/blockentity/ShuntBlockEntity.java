@@ -3,6 +3,7 @@ package net.lghast.elemenix.common.content.blockentity;
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.ShuntBlock;
 import net.lghast.elemenix.common.system.advancement.ShuntBindTrigger;
+import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.core.Elemenix;
 import net.lghast.elemenix.common.system.transfer.ElemenixHolder;
@@ -400,9 +401,7 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
     @Override
     public void setChanged() {
         super.setChanged();
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
+        BlockEntitySync.syncToClient(this);
     }
 
     @Override
