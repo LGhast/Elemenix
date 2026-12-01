@@ -105,6 +105,9 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         this.currentMemorizer = displayMemorizer(memorizer);
         this.memorizerIndex = 0;
         this.registeredCount = 0;
+        this.registerTimer = 0;
+        this.cursor = 0;
+        this.currentRegisteringStack = ItemStack.EMPTY;
     }
 
     private static ItemStack displayMemorizer(ItemStack placed) {
@@ -402,9 +405,6 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         }
         setMemorizer(ItemStack.EMPTY);
         owner = null;
-        registerTimer = 0;
-        cursor = 0;
-        currentRegisteringStack = ItemStack.EMPTY;
         setChanged();
     }
 

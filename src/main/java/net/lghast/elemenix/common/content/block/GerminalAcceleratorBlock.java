@@ -122,22 +122,22 @@ public class GerminalAcceleratorBlock extends AbstractTransformerBlock {
     public void tickSecondPage(Level level, BlockPos pos, BlockState state, TransformerBlockEntity blockEntity) {
         if (BaseResolver.isCalculating()) return;
 
-        GerminatingRecipe recipe = GerminatingRecipe.findRecipe(level, blockEntity.getItem(TransformerBlockEntity.TEMPLATE_SLOT));
+        GerminatingRecipe recipe = blockEntity.getGerminatingRecipe();
 
         if (recipe == null) {
             if (blockEntity.getGerminatingProgress() != 0) {
                 blockEntity.setGerminatingProgress(0);
-                blockEntity.setChanged();
+                blockEntity.setChangedWithoutSync();
             }
             return;
         }
 
-        int[] cost = recipe.getCost();
+        int[] cost = blockEntity.getGerminatingCost();
         if (blockEntity.getInputA() < cost[0] || blockEntity.getInputB() < cost[1]
                 || !blockEntity.canGenerateProducts(recipe)) {
             if (blockEntity.getGerminatingProgress() != 0) {
                 blockEntity.setGerminatingProgress(0);
-                blockEntity.setChanged();
+                blockEntity.setChangedWithoutSync();
             }
             return;
         }
@@ -151,6 +151,6 @@ public class GerminalAcceleratorBlock extends AbstractTransformerBlock {
         } else {
             blockEntity.setGerminatingProgress(progress);
         }
-        blockEntity.setChanged();
+        blockEntity.setChangedWithoutSync();
     }
 }

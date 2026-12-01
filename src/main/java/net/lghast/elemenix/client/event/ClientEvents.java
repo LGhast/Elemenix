@@ -112,18 +112,33 @@ public class ClientEvents {
         return Component.translatable(key).withColor(Palette.GRAY_DARK);
     }
 
+    private static String cachedTooltipLanguage;
+    private static String constituentsHeader;
+    private static String durabilityLabel;
+
+    private static void ensureTooltipText() {
+        String language = Minecraft.getInstance().getLanguageManager().getSelected();
+        if (language.equals(cachedTooltipLanguage)) {
+            return;
+        }
+        cachedTooltipLanguage = language;
+        constituentsHeader = Component.translatable("tooltip.elemenix.constituents").getString();
+        durabilityLabel = Component.translatable("item.durability").getString();
+    }
+
     private static int findInsertIndex(List<Component> tooltip) {
+        ensureTooltipText();
         for (int i = 0; i < tooltip.size(); i++) {
             Component line = tooltip.get(i);
             if(line == null) continue;
 
             String content = line.getString();
 
-            if (content.trim().isEmpty() || content.contains(Component.translatable("tooltip.elemenix.constituents").getString())) {
+            if (content.trim().isEmpty() || content.contains(constituentsHeader)) {
                 continue;
             }
 
-            if (content.contains(Component.translatable("item.durability").getString())) {
+            if (content.contains(durabilityLabel)) {
                 return i;
             }
         }

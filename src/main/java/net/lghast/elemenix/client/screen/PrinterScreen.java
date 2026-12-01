@@ -186,9 +186,5 @@ public class PrinterScreen extends AbstractContainerScreen<PrinterMenu> {
 
         renderDisabledTooltip(graphics, mouseX, mouseY);
         this.renderTooltip(graphics, mouseX, mouseY);
-
-        if (memoryListWidget != null) {
-            memoryListWidget.forceUpdate();
-        }
     }
 }

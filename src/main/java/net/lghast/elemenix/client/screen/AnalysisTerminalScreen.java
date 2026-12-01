@@ -120,6 +120,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     private final List<ItemStack> memorizers = new ArrayList<>();
     private final List<ResourceLocation> visibleItems = new ArrayList<>();
     private final List<ResourceLocation> visiblePotions = new ArrayList<>();
+    private final List<ItemStack> visibleStacks = new ArrayList<>();
     private Object pinyinSearcher = null;
     private List<ItemStack> pinyinIndexedStacks = null;
     private boolean visibleCacheValid = false;
@@ -283,7 +284,19 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         clampScroll();
     }
 
+    private void rebuildVisibleStacks() {
+        visibleStacks.clear();
+        for (int i = 0; i < visibleItems.size(); i++) {
+            ResourceLocation potionId = visiblePotions.get(i);
+            ItemStack stack = potionId != null
+                    ? createPotionStack(visibleItems.get(i), potionId)
+                    : new ItemStack(BuiltInRegistries.ITEM.get(visibleItems.get(i)));
+            visibleStacks.add(stack);
+        }
+    }
+
     private void cacheVisibleState(String query) {
+        rebuildVisibleStacks();
         cachedSelectedMemorizer = selectedMemorizer;
         cachedQuery = query;
         cachedDiskComponents = new Object[memorizers.size()];
@@ -350,7 +363,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     }
 
     private void ensurePinyinIndex(List<ItemStack> fullStacks) {
-        if (pinyinSearcher != null && pinyinIndexedStacks != null && pinyinIndexedStacks.equals(fullStacks)) {
+        if (pinyinSearcher != null && pinyinIndexedStacks != null && sameStacks(pinyinIndexedStacks, fullStacks)) {
             return;
         }
 
@@ -366,6 +379,18 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         }
     }
 
+    private static boolean sameStacks(List<ItemStack> first, List<ItemStack> second) {
+        if (first.size() != second.size()) {
+            return false;
+        }
+        for (int i = 0; i < first.size(); i++) {
+            if (!ItemStack.matches(first.get(i), second.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static ItemStack createPotionStack(ResourceLocation itemId, ResourceLocation potionId) {
         Item item = BuiltInRegistries.ITEM.get(itemId);
         var holder = BuiltInRegistries.POTION.getHolder(ResourceKey.create(Registries.POTION, potionId));
@@ -373,14 +398,10 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     }
 
     private ItemStack getVisibleStack(int index) {
-        if (index < 0 || index >= visibleItems.size()) {
+        if (index < 0 || index >= visibleStacks.size()) {
             return ItemStack.EMPTY;
         }
-        ResourceLocation potionId = visiblePotions.get(index);
-        if (potionId != null) {
-            return createPotionStack(visibleItems.get(index), potionId);
-        }
-        return new ItemStack(BuiltInRegistries.ITEM.get(visibleItems.get(index)));
+        return visibleStacks.get(index);
     }
 
     private void updateButtonStates() {
@@ -433,7 +454,9 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        updateLists();
+        if (!visibleCacheValid) {
+            updateLists();
+        }
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderMemoryInfo(graphics);
@@ -443,6 +466,12 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         this.renderTooltip(graphics, mouseX, mouseY);
         renderGridTooltip(graphics, mouseX, mouseY);
         renderMemorizerTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
+    public void containerTick() {
+        super.containerTick();
+        updateLists();
     }
 
     private void renderMemoryInfo(GuiGraphics graphics) {

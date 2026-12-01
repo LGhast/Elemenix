@@ -582,6 +582,9 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
             player.awardStat(ModStats.REMOTE_STORAGE_TRANSFERS.get());
             saveAnalyzerStorage();
             broadcastChanges();
+            if (player instanceof ServerPlayer serverPlayer) {
+                RemoteStorageItem.sendStorageUpdate(serverPlayer, remoteStack);
+            }
         }
     }
 

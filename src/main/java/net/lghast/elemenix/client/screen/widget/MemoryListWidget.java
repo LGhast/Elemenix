@@ -34,7 +34,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 import static net.minecraft.client.gui.screens.Screen.hasShiftDown;
 
@@ -59,23 +58,6 @@ public class MemoryListWidget extends AbstractWidget {
     protected boolean needsUpdate = true;
     private List<String> lastSignatures = new ArrayList<>();
     private final Map<Integer, String> truncatedNames = new HashMap<>();
-
-    private static final List<Supplier<Item>> DEFAULT_ITEMS = List.of(
-            ModItems.ORGANIX_ESSENCE,
-            ModItems.TERRIX_ESSENCE,
-            ModItems.FLUMIX_ESSENCE,
-            ModItems.METALLIX_ESSENCE,
-            ModItems.ENERGIX_ESSENCE,
-            ModItems.ARCANIX_ESSENCE,
-            ModItems.ELEMENIC_EQUILIBRIUM,
-            ModItems.ORGANIX_ESSENPLEX,
-            ModItems.TERRIX_ESSENPLEX,
-            ModItems.FLUMIX_ESSENPLEX,
-            ModItems.METALLIX_ESSENPLEX,
-            ModItems.ENERGIX_ESSENPLEX,
-            ModItems.ARCANIX_ESSENPLEX,
-            ModItems.ELEMENIC_EQUILIPLEX
-    );
 
     public MemoryListWidget(int x, int y, int width, int height) {
         super(x, y, width, height, Component.empty());
@@ -258,7 +240,7 @@ public class MemoryListWidget extends AbstractWidget {
         List<ItemStack> newStacks = new ArrayList<>();
 
         if (memorizerStack.isEmpty()) {
-            for (ResourceLocation id : DEFAULT_ITEMS.stream()
+            for (ResourceLocation id : AnalyzerMenu.DEFAULT_RECONSTRUCTABLE.stream()
                     .map(supplier -> BuiltInRegistries.ITEM.getKey(supplier.get()))
                     .toList()) {
                 Item item = BuiltInRegistries.ITEM.get(id);

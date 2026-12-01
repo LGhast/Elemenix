@@ -1,6 +1,7 @@
 package net.lghast.elemenix.common.system.menu;
 
 import net.lghast.elemenix.common.content.blockentity.OutletBlockEntity;
+import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.register.system.ModMenus;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -41,8 +42,7 @@ public class OutletMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        if (blockEntity == null || blockEntity.getLevel() == null) return false;
-        return blockEntity.getLevel().getBlockEntity(blockEntity.getBlockPos()) == blockEntity;
+        return ModUtils.isWithinInteractionRange(player, blockEntity);
     }
 
     public OutletBlockEntity getBlockEntity() {

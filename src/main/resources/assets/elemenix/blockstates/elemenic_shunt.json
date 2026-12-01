@@ -102,6 +102,19 @@
     "disabled=false,working=true,filter=5,orientation=up_north": { "model": "elemenix:block/shunt/elemenic_shunt_a", "x": 270, "y": 180 },
     "disabled=false,working=true,filter=5,orientation=up_south": { "model": "elemenix:block/shunt/elemenic_shunt_a", "x": 270 },
     "disabled=false,working=true,filter=5,orientation=up_west": { "model": "elemenix:block/shunt/elemenic_shunt_a", "x": 270, "y": 90 },
-    "disabled=false,working=true,filter=5,orientation=west_up": { "model": "elemenix:block/shunt/elemenic_shunt_a", "y": 270 }
+    "disabled=false,working=true,filter=5,orientation=west_up": { "model": "elemenix:block/shunt/elemenic_shunt_a", "y": 270 },
+
+    "disabled=false,working=true,filter=6,orientation=down_east": { "model": "elemenix:block/shunt/elemenic_shunt", "x": 90, "y": 90 },
+    "disabled=false,working=true,filter=6,orientation=down_north": { "model": "elemenix:block/shunt/elemenic_shunt", "x": 90 },
+    "disabled=false,working=true,filter=6,orientation=down_south": { "model": "elemenix:block/shunt/elemenic_shunt", "x": 90, "y": 180 },
+    "disabled=false,working=true,filter=6,orientation=down_west": { "model": "elemenix:block/shunt/elemenic_shunt", "x": 90, "y": 270 },
+    "disabled=false,working=true,filter=6,orientation=east_up": { "model": "elemenix:block/shunt/elemenic_shunt", "y": 90 },
+    "disabled=false,working=true,filter=6,orientation=north_up": { "model": "elemenix:block/shunt/elemenic_shunt" },
+    "disabled=false,working=true,filter=6,orientation=south_up": { "model": "elemenix:block/shunt/elemenic_shunt", "y": 180 },
+    "disabled=false,working=true,filter=6,orientation=up_east": { "model": "elemenix:block/shunt/elemenic_shunt", "x": 270, "y": 270 },
+    "disabled=false,working=true,filter=6,orientation=up_north": { "model": "elemenix:block/shunt/elemenic_shunt", "x": 270, "y": 180 },
+    "disabled=false,working=true,filter=6,orientation=up_south": { "model": "elemenix:block/shunt/elemenic_shunt", "x": 270 },
+    "disabled=false,working=true,filter=6,orientation=up_west": { "model": "elemenix:block/shunt/elemenic_shunt", "x": 270, "y": 90 },
+    "disabled=false,working=true,filter=6,orientation=west_up": { "model": "elemenix:block/shunt/elemenic_shunt", "y": 270 }
   }
 }

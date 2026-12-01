@@ -207,11 +207,22 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private int tagScroll = 0;
     private float descriptionScroll = 0.0f;
     private List<IconEntry> detailIcons = List.of();
+    private ItemStack cachedDetailStack = ItemStack.EMPTY;
+    private String cachedDetailLanguage = null;
+    private List<TagInfo> cachedDetailTags = List.of();
+    private String cachedDescription = null;
+    private List<String> cachedDescriptionLines = List.of();
+    private int cachedDescriptionHeight = 0;
+    private final Map<TagInfo, String> cachedTagNames = new HashMap<>();
+    private final Map<TagInfo, String> cachedTagTexts = new HashMap<>();
+    private final Map<TagInfo, ItemStack> cachedTagIcons = new HashMap<>();
 
     private final List<Entry> entries = new ArrayList<>();
+    private final List<Entry> baseEntries = new ArrayList<>();
     private int currentPage = 0;
+    private int baseVersion = 0;
     private Object pinyinSearcher = null;
-    private List<ItemStack> pinyinIndexedStacks = null;
+    private int pinyinBaseVersion = -1;
 
     private record Entry(ItemStack stack, boolean collected, String sortNamespace, String sortPath, String sortTiebreak) {}
 
@@ -272,7 +283,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         this.searchBox = new EditBox(this.font, leftPos + SEARCH_X, topPos + SEARCH_Y,
                 SEARCH_W, SEARCH_H, Component.translatable("gui.elemenix.registrar.search"));
         this.searchBox.setMaxLength(100);
-        this.searchBox.setResponder(s -> rebuildEntries());
+        this.searchBox.setResponder(s -> applySearchToBase());
         this.addRenderableWidget(this.searchBox);
 
         this.showUncollectedCheckbox = new SmallCheckbox(
@@ -461,7 +472,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     }
 
     private TagInfo getHoveredTag(int mouseX, int mouseY) {
-        List<TagInfo> tags = getSortedTags();
+        List<TagInfo> tags = getCachedTags();
         int visible = TAG_AREA_H / TAG_ROW_H;
         int maxScroll = Math.max(0, tags.size() - visible);
         if (tagScroll > maxScroll) tagScroll = maxScroll;
@@ -498,7 +509,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             int listY = topPos + TAG_AREA_Y;
             int listW = TAG_AREA_W - TAG_SCROLLBAR_W;
             if (mouseX >= listX && mouseX < listX + listW && mouseY >= listY && mouseY < listY + TAG_AREA_H) {
-                int total = getSortedTags().size();
+                int total = getCachedTags().size();
                 int visible = TAG_AREA_H / TAG_ROW_H;
                 int maxScroll = Math.max(0, total - visible);
                 if (maxScroll > 0) {
@@ -523,60 +534,66 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     }
 
     private void rebuildEntries() {
-        entries.clear();
+        baseEntries.clear();
 
         if (developerMode) {
             rebuildDeveloperEntries();
-            sortEntries();
-            applySearchFilter();
-            clampPage();
-            return;
-        }
+        } else {
+            Set<ResourceLocation> collectedItems = ClientRegistrarCache.getItems();
+            Set<PotionMemories.Entry> collectedPotions = ClientRegistrarCache.getPotions();
+            boolean showUncollected = showUncollectedCheckbox != null && showUncollectedCheckbox.selected();
+            boolean showPotions = showPotionlikeCheckbox != null && showPotionlikeCheckbox.selected();
 
-        Set<ResourceLocation> collectedItems = ClientRegistrarCache.getItems();
-        Set<PotionMemories.Entry> collectedPotions = ClientRegistrarCache.getPotions();
-        boolean showUncollected = showUncollectedCheckbox != null && showUncollectedCheckbox.selected();
-        boolean showPotions = showPotionlikeCheckbox != null && showPotionlikeCheckbox.selected();
-
-        for (ResourceLocation id : collectedItems) {
-            Item item = BuiltInRegistries.ITEM.get(id);
-            if (isItemHidden(item)) continue;
-            entries.add(itemEntry(new ItemStack(item), true));
-        }
-
-        if (showPotions) {
-            for (PotionMemories.Entry potion : collectedPotions) {
-                ItemStack stack = createPotionStack(potion);
-                if (stack.isEmpty()) continue;
-                entries.add(potionEntry(stack, potion));
-            }
-        }
-
-        if (showUncollected) {
-            for (Item item : BuiltInRegistries.ITEM) {
+            for (ResourceLocation id : collectedItems) {
+                Item item = BuiltInRegistries.ITEM.get(id);
                 if (isItemHidden(item)) continue;
-                if (isPotionLike(item)) continue;
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-                if (collectedItems.contains(id)) continue;
-                entries.add(itemEntry(new ItemStack(item), false));
+                baseEntries.add(itemEntry(new ItemStack(item), true));
+            }
+
+            if (showPotions) {
+                for (PotionMemories.Entry potion : collectedPotions) {
+                    ItemStack stack = createPotionStack(potion);
+                    if (stack.isEmpty()) continue;
+                    baseEntries.add(potionEntry(stack, potion));
+                }
+            }
+
+            if (showUncollected) {
+                for (Item item : BuiltInRegistries.ITEM) {
+                    if (isItemHidden(item)) continue;
+                    if (isPotionLike(item)) continue;
+                    ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+                    if (collectedItems.contains(id)) continue;
+                    baseEntries.add(itemEntry(new ItemStack(item), false));
+                }
+            }
+
+            if (showUncollected && showPotions) {
+                Set<ResourceLocation> collectedPotionItems = new HashSet<>();
+                for (PotionMemories.Entry potion : collectedPotions) {
+                    collectedPotionItems.add(potion.itemId());
+                }
+                for (Item item : BuiltInRegistries.ITEM) {
+                    if (item == Items.AIR) continue;
+                    if (!isPotionLike(item)) continue;
+                    ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+                    if (collectedPotionItems.contains(id)) continue;
+                    baseEntries.add(itemEntry(new ItemStack(item), false));
+                }
             }
         }
 
-        if (showUncollected && showPotions) {
-            Set<ResourceLocation> collectedPotionItems = new HashSet<>();
-            for (PotionMemories.Entry potion : collectedPotions) {
-                collectedPotionItems.add(potion.itemId());
-            }
-            for (Item item : BuiltInRegistries.ITEM) {
-                if (item == Items.AIR) continue;
-                if (!isPotionLike(item)) continue;
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-                if (collectedPotionItems.contains(id)) continue;
-                entries.add(itemEntry(new ItemStack(item), false));
-            }
-        }
-
+        baseVersion++;
         sortEntries();
+        entries.clear();
+        entries.addAll(baseEntries);
+        applySearchFilter();
+        clampPage();
+    }
+
+    private void applySearchToBase() {
+        entries.clear();
+        entries.addAll(baseEntries);
         applySearchFilter();
         clampPage();
     }
@@ -590,9 +607,9 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                 PotionMemories.Entry entry = new PotionMemories.Entry(id, WATER_POTION_ID);
                 ItemStack stack = createPotionStack(entry);
                 if (stack.isEmpty()) continue;
-                entries.add(potionEntry(stack, entry));
+                baseEntries.add(potionEntry(stack, entry));
             } else {
-                entries.add(itemEntry(new ItemStack(item), true));
+                baseEntries.add(itemEntry(new ItemStack(item), true));
             }
         }
     }
@@ -627,17 +644,17 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
     private void sortEntries() {
         if (sortByModCheckbox != null && sortByModCheckbox.selected()) {
-            entries.sort(Comparator.comparing((Entry e) -> modSortKey(e.sortNamespace()))
+            baseEntries.sort(Comparator.comparing((Entry e) -> modSortKey(e.sortNamespace()))
                     .thenComparing(Entry::sortNamespace)
                     .thenComparing(Entry::sortPath)
                     .thenComparing(Entry::sortTiebreak));
         } else {
-            entries.sort(Comparator.comparing(Entry::sortPath)
+            baseEntries.sort(Comparator.comparing(Entry::sortPath)
                     .thenComparing(Entry::sortTiebreak)
                     .thenComparing(Entry::sortNamespace));
         }
         if (putUncollectedLastCheckbox != null && putUncollectedLastCheckbox.selected()) {
-            entries.sort(Comparator.comparing(Entry::collected).reversed());
+            baseEntries.sort(Comparator.comparing(Entry::collected).reversed());
         }
     }
 
@@ -660,22 +677,28 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             return;
         }
 
-        entries.removeIf(e -> !e.collected());
         if (entries.isEmpty()) return;
 
         String lowerQuery = query.toLowerCase(Locale.ROOT);
 
         if (JechCompat.isAvailable()) {
-            List<ItemStack> stacks = new ArrayList<>();
-            for (Entry entry : entries) {
-                stacks.add(entry.stack());
+            if (pinyinBaseVersion != baseVersion) {
+                pinyinSearcher = JechCompat.createSearcher();
+                if (pinyinSearcher != null) {
+                    for (int i = 0; i < entries.size(); i++) {
+                        ItemStack stack = entries.get(i).stack();
+                        if (!stack.isEmpty()) {
+                            JechCompat.putEntry(pinyinSearcher, stack.getHoverName().getString(), i);
+                        }
+                    }
+                    pinyinBaseVersion = baseVersion;
+                }
             }
-            ensurePinyinIndex(stacks);
-            Set<Object> matched = JechCompat.searchValues(pinyinSearcher, query);
+            Set<Object> matched = pinyinSearcher == null ? null : JechCompat.searchValues(pinyinSearcher, query);
             if (matched != null && !matched.isEmpty()) {
                 List<Entry> filtered = new ArrayList<>();
                 for (int i = 0; i < entries.size(); i++) {
-                    if (matched.contains(i)) {
+                    if (matched.contains(i) && entries.get(i).collected()) {
                         filtered.add(entries.get(i));
                     }
                 }
@@ -685,6 +708,8 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             }
         }
 
+        entries.removeIf(e -> !e.collected());
+        if (entries.isEmpty()) return;
         entries.removeIf(e -> !e.stack().getHoverName().getString().toLowerCase(Locale.ROOT).contains(lowerQuery));
     }
 
@@ -759,21 +784,6 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             String namespace = BuiltInRegistries.ITEM.getKey(entry.stack().getItem()).getNamespace();
             return !namespace.toLowerCase(Locale.ROOT).contains(lower);
         });
-    }
-
-    private void ensurePinyinIndex(List<ItemStack> fullStacks) {
-        if (pinyinSearcher != null && pinyinIndexedStacks != null && pinyinIndexedStacks.equals(fullStacks)) {
-            return;
-        }
-        pinyinSearcher = JechCompat.createSearcher();
-        pinyinIndexedStacks = new ArrayList<>(fullStacks);
-        if (pinyinSearcher == null) return;
-        for (int i = 0; i < fullStacks.size(); i++) {
-            ItemStack stack = fullStacks.get(i);
-            if (!stack.isEmpty()) {
-                JechCompat.putEntry(pinyinSearcher, stack.getHoverName().getString(), i);
-            }
-        }
     }
 
     private static String modSortKey(String namespace) {
@@ -1502,8 +1512,61 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         return Math.max(BASIC_INFO_MIN_SCALE, (float) BASIC_INFO_MAX_WIDTH / width);
     }
 
+    private void ensureDetailCache() {
+        String language = minecraft == null ? "" : minecraft.getLanguageManager().getSelected();
+        if (ItemStack.matches(cachedDetailStack, detailStack) && language.equals(cachedDetailLanguage)) {
+            return;
+        }
+
+        cachedDetailStack = detailStack.copy();
+        cachedDetailLanguage = language;
+        cachedDetailTags = buildSortedTags(detailStack);
+        cachedDescription = computeDescription(detailStack);
+
+        cachedTagNames.clear();
+        cachedTagTexts.clear();
+        cachedTagIcons.clear();
+        for (TagInfo info : cachedDetailTags) {
+            String name = computeTagName(info);
+            cachedTagNames.put(info, name);
+            cachedTagTexts.put(info, ModUtils.truncateToWidth(this.font, name, TAG_TEXT_MAX_WIDTH));
+            cachedTagIcons.put(info, computeTagIcon(info));
+        }
+
+        int lineHeight = Math.round((this.font.lineHeight + 2) * DESCRIPTION_TEXT_SCALE);
+        if (cachedDescription == null || cachedDescription.isEmpty()) {
+            String text = Component.translatable("gui.elemenix.registrar.no_description").getString();
+            cachedDescriptionLines = ScaledText.wrap(this.font, text, DESCRIPTION_TEXT_MAX_WIDTH);
+            cachedDescriptionHeight = 0;
+        } else {
+            int wrapWidth = (int) (DESCRIPTION_TEXT_MAX_WIDTH / DESCRIPTION_TEXT_SCALE);
+            cachedDescriptionLines = wrapDescription(cachedDescription, wrapWidth);
+            cachedDescriptionHeight = cachedDescriptionLines.size() * lineHeight + DESCRIPTION_BOTTOM_PADDING;
+        }
+    }
+
+    private List<TagInfo> getCachedTags() {
+        ensureDetailCache();
+        return cachedDetailTags;
+    }
+
+    private String getCachedTagName(TagInfo info) {
+        ensureDetailCache();
+        return cachedTagNames.getOrDefault(info, info.tag().toString());
+    }
+
+    private String getCachedTagText(TagInfo info) {
+        ensureDetailCache();
+        return cachedTagTexts.getOrDefault(info, info.tag().toString());
+    }
+
+    private ItemStack getCachedTagIcon(TagInfo info) {
+        ensureDetailCache();
+        return cachedTagIcons.getOrDefault(info, ItemStack.EMPTY);
+    }
+
     private void renderTagArea(GuiGraphics graphics, int mouseX, int mouseY) {
-        List<TagInfo> tags = getSortedTags();
+        List<TagInfo> tags = getCachedTags();
         int visible = TAG_AREA_H / TAG_ROW_H;
         int maxScroll = Math.max(0, tags.size() - visible);
         if (tagScroll > maxScroll) tagScroll = maxScroll;
@@ -1542,21 +1605,21 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                 hoveredTag = info;
             }
 
-            ItemStack icon = getTagRepresentativeIcon(info);
+            ItemStack icon = getCachedTagIcon(info);
             if (!icon.isEmpty()) {
                 renderSmallItem(graphics, icon, listX + 2, rowY + 1);
             } else {
                 renderSmallQuestionMark(graphics, listX + 2, rowY + 1);
             }
-            String text = ModUtils.truncateToWidth(this.font, getTagName(info), TAG_TEXT_MAX_WIDTH);
+            String text = getCachedTagText(info);
             ScaledText.render(graphics, this.font, ScaledText.Fit.fixed(text, TAG_TEXT_SCALE), listX + TAG_ICON_SIZE + 5, rowY + 4, Palette.TEXT_BODY, false);
         }
 
         renderTagScrollbar(graphics, listX + listW + 1, listY, tags.size(), visible, tagScroll);
 
         if (hoveredTag != null) {
-            String tagName = getTagName(hoveredTag);
-            String shownText = ModUtils.truncateToWidth(this.font, tagName, TAG_TEXT_MAX_WIDTH);
+            String tagName = getCachedTagName(hoveredTag);
+            String shownText = getCachedTagText(hoveredTag);
             if (!tagName.equals(hoveredTag.tag().toString()) && !tagName.equals(shownText)) {
                 graphics.renderTooltip(this.font, List.of(
                         Component.literal(tagName),
@@ -1601,10 +1664,10 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         int areaY = topPos + DESCRIPTION_Y;
         int listW = DESCRIPTION_W - TAG_SCROLLBAR_W;
 
-        String description = getDescription(detailStack);
+        ensureDetailCache();
+        String description = cachedDescription;
         if (description == null || description.isEmpty()) {
-            String text = Component.translatable("gui.elemenix.registrar.no_description").getString();
-            List<String> lines = ScaledText.wrap(this.font, text, DESCRIPTION_TEXT_MAX_WIDTH);
+            List<String> lines = cachedDescriptionLines;
             int lineHeight = this.font.lineHeight;
             int totalHeight = lines.size() * lineHeight;
             int startY = areaY + (DESCRIPTION_H - totalHeight) / 2;
@@ -1617,11 +1680,9 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             return;
         }
 
-        int wrapWidth = (int) (DESCRIPTION_TEXT_MAX_WIDTH / DESCRIPTION_TEXT_SCALE);
-        List<String> lines = wrapDescription(description, wrapWidth);
+        List<String> lines = cachedDescriptionLines;
         int lineHeight = Math.round((this.font.lineHeight + 2) * DESCRIPTION_TEXT_SCALE);
-        int contentHeight = lines.size() * lineHeight;
-        int scrollableHeight = contentHeight + DESCRIPTION_BOTTOM_PADDING;
+        int scrollableHeight = cachedDescriptionHeight;
         int hidden = Math.max(0, scrollableHeight - DESCRIPTION_H);
         if (descriptionScroll > 1.0f) descriptionScroll = 1.0f;
         float scrollPixels = hidden * descriptionScroll;
@@ -1646,11 +1707,8 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     }
 
     private int getDescriptionContentHeight() {
-        String description = getDescription(detailStack);
-        if (description == null || description.isEmpty()) return 0;
-        int wrapWidth = (int) (DESCRIPTION_TEXT_MAX_WIDTH / DESCRIPTION_TEXT_SCALE);
-        int lineHeight = Math.round((this.font.lineHeight + 2) * DESCRIPTION_TEXT_SCALE);
-        return wrapDescription(description, wrapWidth).size() * lineHeight + DESCRIPTION_BOTTOM_PADDING;
+        ensureDetailCache();
+        return cachedDescriptionHeight;
     }
 
     private void renderDescriptionScrollbar(GuiGraphics graphics, int x, int y, int contentHeight, float scroll) {
@@ -1661,7 +1719,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         graphics.fill(x + 1, thumbY, x + TAG_SCROLLBAR_W, thumbY + thumbH, Palette.SCROLL_BAR_DARK);
     }
 
-    private static String getDescription(ItemStack stack) {
+    private static String computeDescription(ItemStack stack) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         String ns = id.getNamespace();
         String path = id.getPath();
@@ -1755,14 +1813,14 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         };
     }
 
-    private List<TagInfo> getSortedTags() {
+    private List<TagInfo> buildSortedTags(ItemStack stack) {
         List<TagInfo> tags = new ArrayList<>();
-        detailStack.getTags()
+        stack.getTags()
                 .map(TagKey::location)
                 .map(tag -> new TagInfo(tag, false))
                 .forEach(tags::add);
-        if (detailStack.getItem() instanceof SpawnEggItem spawnEggItem) {
-            EntityType<?> entityType = spawnEggItem.getType(detailStack);
+        if (stack.getItem() instanceof SpawnEggItem spawnEggItem) {
+            EntityType<?> entityType = spawnEggItem.getType(stack);
             entityType.getTags()
                     .map(TagKey::location)
                     .map(tag -> new TagInfo(tag, true))
@@ -1776,7 +1834,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
     private record TagInfo(ResourceLocation tag, boolean entity) {}
 
-    private static String getTagName(TagInfo info) {
+    private static String computeTagName(TagInfo info) {
         String prefix = info.entity() ? "tag.entity_type." : "tag.item.";
         String namespace = info.tag().getNamespace();
         String path = info.tag().getPath();
@@ -1793,7 +1851,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         return info.tag().toString();
     }
 
-    private static ItemStack getTagRepresentativeIcon(TagInfo info) {
+    private static ItemStack computeTagIcon(TagInfo info) {
         if (info.entity()) {
             ItemStack icon = getEntityTagRepresentatives().get(info.tag());
             return icon != null ? icon : ItemStack.EMPTY;

@@ -3,6 +3,7 @@ package net.lghast.elemenix.common.util;
 import net.lghast.elemenix.config.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.ModList;
@@ -311,6 +313,14 @@ public class ModUtils {
             }
         }
         return result;
+    }
+
+    public static boolean isWithinInteractionRange(Player player, BlockEntity blockEntity) {
+        if (blockEntity == null || blockEntity.getLevel() == null) return false;
+        if (blockEntity.getLevel().getBlockEntity(blockEntity.getBlockPos()) != blockEntity) return false;
+
+        BlockPos pos = blockEntity.getBlockPos();
+        return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
     }
 
     @Nullable

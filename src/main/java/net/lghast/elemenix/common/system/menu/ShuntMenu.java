@@ -1,6 +1,7 @@
 package net.lghast.elemenix.common.system.menu;
 
 import net.lghast.elemenix.common.content.blockentity.ShuntBlockEntity;
+import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.register.system.ModMenus;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -56,8 +57,7 @@ public class ShuntMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        if (blockEntity == null || blockEntity.getLevel() == null) return false;
-        return blockEntity.getLevel().getBlockEntity(blockEntity.getBlockPos()) == blockEntity;
+        return ModUtils.isWithinInteractionRange(player, blockEntity);
     }
 
     public ShuntBlockEntity getBlockEntity() {

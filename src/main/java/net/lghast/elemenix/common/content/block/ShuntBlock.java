@@ -140,6 +140,7 @@ public class ShuntBlock extends BaseEntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (state.getBlock() != newState.getBlock()) {
             if (level.getBlockEntity(pos) instanceof ShuntBlockEntity shunt) {
+                shunt.redistributeGroupStorage();
                 shunt.unbindGroup();
             }
         }

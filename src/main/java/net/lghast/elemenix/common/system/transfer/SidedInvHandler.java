@@ -56,7 +56,7 @@ public class SidedInvHandler implements IItemHandler {
             return stack;
         }
         ItemStack existing = container.getItem(slot);
-        int limit = getSlotLimit(slot);
+        int limit = Math.min(getSlotLimit(slot), stack.getMaxStackSize());
         if (!existing.isEmpty()) {
             if (!ItemStack.isSameItemSameComponents(existing, stack)) {
                 return stack;
@@ -112,6 +112,9 @@ public class SidedInvHandler implements IItemHandler {
     @Override
     public int getSlotLimit(int slot) {
         ItemStack existing = container.getItem(slot);
+        if (existing.isEmpty()) {
+            return container.getMaxStackSize();
+        }
         return Math.min(container.getMaxStackSize(), existing.getMaxStackSize());
     }
 

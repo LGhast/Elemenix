@@ -10,6 +10,10 @@ import net.minecraft.network.chat.Component;
 import java.util.Arrays;
 
 public record ElemenicStorage(long[] elemenix) {
+    public ElemenicStorage {
+        elemenix = elemenix.clone();
+    }
+
     public static final Codec<ElemenicStorage> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.LONG.listOf()

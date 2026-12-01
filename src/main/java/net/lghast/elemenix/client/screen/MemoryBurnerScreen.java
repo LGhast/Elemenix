@@ -317,10 +317,6 @@ public class MemoryBurnerScreen extends AbstractContainerScreen<MemoryBurnerMenu
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
 
-        if (memoryListWidget != null) {
-            memoryListWidget.forceUpdate();
-        }
-
         updateButtonStates();
     }
 

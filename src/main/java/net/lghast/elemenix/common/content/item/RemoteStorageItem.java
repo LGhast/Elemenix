@@ -7,6 +7,7 @@ import net.lghast.elemenix.common.content.blockentity.InfuserBlockEntity;
 import net.lghast.elemenix.common.system.datacomponent.ElemenicStorage;
 import net.lghast.elemenix.common.system.datacomponent.RemoteStorageBinding;
 import net.lghast.elemenix.config.ClientConfig;
+import net.lghast.elemenix.network.infuser.InfuserDataUpdatePayload;
 import net.lghast.elemenix.network.infuser.RequestInfuserUpdatePayload;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.minecraft.ChatFormatting;
@@ -15,6 +16,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -74,6 +76,29 @@ public class RemoteStorageItem extends Item {
         }
 
         return StorageItem.getOrCreateData(storageStack);
+    }
+
+    public static void sendStorageUpdate(ServerPlayer player, ItemStack remoteStack) {
+        if (!(player.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        RemoteStorageBinding binding = remoteStack.get(ModDataComponents.REMOTE_STORAGE_BINDING.get());
+        if (binding == null || binding.boundPos().isEmpty()) {
+            return;
+        }
+        GlobalPos pos = binding.boundPos().get();
+        if (serverLevel.dimension() != pos.dimension()) {
+            return;
+        }
+        if (!(serverLevel.getBlockEntity(pos.pos()) instanceof InfuserBlockEntity infuser)) {
+            return;
+        }
+        ItemStack storageStack = infuser.getItem(0);
+        if (!(storageStack.getItem() instanceof StorageItem)) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player,
+                new InfuserDataUpdatePayload(pos, StorageItem.getOrCreateData(storageStack).elemenix().clone()));
     }
 
     @Override

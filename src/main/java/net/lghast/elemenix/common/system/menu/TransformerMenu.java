@@ -623,18 +623,9 @@ public class TransformerMenu extends AbstractContainerMenu {
     }
 
     @Nullable
-    public GerminatingRecipe getCurrentGerminatingRecipe() {
-        Level level = blockEntity.getLevel();
-        if (level == null) return null;
-        return GerminatingRecipe.findRecipe(level, blockEntity.getItem(GENE_TEMPLATE_SLOT));
-    }
-
-    @Nullable
     public int[] getGerminatingCost() {
         if (BaseResolver.isCalculating()) return null;
-
-        GerminatingRecipe recipe = getCurrentGerminatingRecipe();
-        return recipe != null ? recipe.getCost() : null;
+        return blockEntity.getGerminatingCost();
     }
 
     private void addGerminalSlots() {

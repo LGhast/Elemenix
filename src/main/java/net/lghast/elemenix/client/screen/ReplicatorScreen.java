@@ -137,9 +137,6 @@ public class ReplicatorScreen extends AbstractContainerScreen<ReplicatorMenu> {
         renderEmptySlotHints(graphics, mouseX, mouseY);
         this.renderTooltip(graphics, mouseX, mouseY);
         renderEnergixTooltip(graphics, mouseX, mouseY);
-        if (memoryListWidget != null) {
-            memoryListWidget.forceUpdate();
-        }
     }
 
     private void renderEnergixTooltip(GuiGraphics graphics, int mouseX, int mouseY) {

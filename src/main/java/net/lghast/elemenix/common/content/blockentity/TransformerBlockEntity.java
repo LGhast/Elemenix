@@ -54,6 +54,11 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     private int germinatingProgress = 0;
     private int workGrace = 0;
 
+    private ItemStack germinatingCacheTemplate = ItemStack.EMPTY;
+    private long germinatingCacheGeneration = Long.MIN_VALUE;
+    private GerminatingRecipe germinatingRecipe = null;
+    private int[] germinatingCost = null;
+
     private boolean transformEnabled = false;
     private boolean enrichEnabled = false;
 
@@ -80,7 +85,11 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     }
 
     public void setMode(int mode) {
+        if (this.mode == mode) {
+            return;
+        }
         this.mode = mode;
+        setChanged();
     }
 
     public int getGerminatingProgress() {
@@ -89,6 +98,31 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
 
     public void setGerminatingProgress(int germinatingProgress) {
         this.germinatingProgress = germinatingProgress;
+    }
+
+    public GerminatingRecipe getGerminatingRecipe() {
+        if (level == null || !BaseResolver.isReady()) {
+            return null;
+        }
+
+        ItemStack template = getItem(TEMPLATE_SLOT);
+        long generation = BaseResolver.getGeneration();
+        if (generation == germinatingCacheGeneration && ItemStack.matches(template, germinatingCacheTemplate)) {
+            return germinatingRecipe;
+        }
+
+        germinatingCacheGeneration = generation;
+        germinatingCacheTemplate = template.copy();
+        germinatingRecipe = GerminatingRecipe.findRecipe(level, template);
+        germinatingCost = germinatingRecipe == null ? null : germinatingRecipe.getCost();
+        return germinatingRecipe;
+    }
+
+    public int[] getGerminatingCost() {
+        if (getGerminatingRecipe() == null) {
+            return null;
+        }
+        return germinatingCost;
     }
 
     public boolean isTransformEnabled() {
@@ -100,11 +134,19 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     }
 
     public void setTransformEnabled(boolean transformEnabled) {
+        if (this.transformEnabled == transformEnabled) {
+            return;
+        }
         this.transformEnabled = transformEnabled;
+        setChanged();
     }
 
     public void setEnrichEnabled(boolean enrichEnabled) {
+        if (this.enrichEnabled == enrichEnabled) {
+            return;
+        }
         this.enrichEnabled = enrichEnabled;
+        setChanged();
     }
 
     public void toggleTransform() {
@@ -344,6 +386,10 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
         }
+    }
+
+    public void setChangedWithoutSync() {
+        super.setChanged();
     }
 
     @Override

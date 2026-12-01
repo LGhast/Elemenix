@@ -56,6 +56,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 @ParametersAreNonnullByDefault
 public class AnalyzerMenu extends AbstractContainerMenu {
@@ -66,6 +67,23 @@ public class AnalyzerMenu extends AbstractContainerMenu {
     private static final int INPUT_SLOT_X = 22;
     private static final int MEMORIZER_SLOT_X = 52;
     private static final int SLOT_Y = 130;
+
+    public static final List<Supplier<Item>> DEFAULT_RECONSTRUCTABLE = List.of(
+            ModItems.ORGANIX_ESSENCE,
+            ModItems.TERRIX_ESSENCE,
+            ModItems.FLUMIX_ESSENCE,
+            ModItems.METALLIX_ESSENCE,
+            ModItems.ENERGIX_ESSENCE,
+            ModItems.ARCANIX_ESSENCE,
+            ModItems.ELEMENIC_EQUILIBRIUM,
+            ModItems.ORGANIX_ESSENPLEX,
+            ModItems.TERRIX_ESSENPLEX,
+            ModItems.FLUMIX_ESSENPLEX,
+            ModItems.METALLIX_ESSENPLEX,
+            ModItems.ENERGIX_ESSENPLEX,
+            ModItems.ARCANIX_ESSENPLEX,
+            ModItems.ELEMENIC_EQUILIPLEX
+    );
 
     private final Container analyzerContainer;
     private final UUID analyzerUuid;
@@ -357,7 +375,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
     }
 
     private void transferStorage(ItemStack storageStack, ElemenicStorage storageData) {
-        long[] storageElemenix = storageData.elemenix();
+        long[] storageElemenix = storageData.elemenix().clone();
         int count = Math.max(1, storageStack.getCount());
         for (int i = 0; i < 6; i++) {
             storageElemenix[i] = ReceptacleHelper.multiplySaturated(storageElemenix[i], count);
@@ -424,6 +442,9 @@ public class AnalyzerMenu extends AbstractContainerMenu {
             player.awardStat(ModStats.REMOTE_STORAGE_TRANSFERS.get());
             saveStorageAndMemoryData();
             broadcastChanges();
+            if (player instanceof ServerPlayer serverPlayer) {
+                RemoteStorageItem.sendStorageUpdate(serverPlayer, getInputItem());
+            }
         }
     }
 
@@ -582,6 +603,8 @@ public class AnalyzerMenu extends AbstractContainerMenu {
     }
 
     public void reconstructItem(ResourceLocation itemId, boolean shiftClick) {
+        if (!isReconstructableItem(itemId)) return;
+
         Item item = BuiltInRegistries.ITEM.get(itemId);
 
         ItemStack resultStack = new ItemStack(item);
@@ -618,6 +641,8 @@ public class AnalyzerMenu extends AbstractContainerMenu {
     }
 
     public void reconstructPotion(ResourceLocation itemId, ResourceLocation potionId, boolean shiftClick) {
+        if (!isReconstructablePotion(itemId, potionId)) return;
+
         Item item = BuiltInRegistries.ITEM.get(itemId);
 
         Optional<Holder.Reference<Potion>> potionHolder = BuiltInRegistries.POTION.getHolder(ResourceKey.create(Registries.POTION, potionId));
@@ -668,6 +693,30 @@ public class AnalyzerMenu extends AbstractContainerMenu {
             return WitchcraftMemorizerItem.getOrCreateMemories(memorizer).entries();
         }
         return null;
+    }
+
+    private boolean isReconstructableItem(ResourceLocation itemId) {
+        ItemStack memorizer = getMemorizerItem();
+        if (memorizer.isEmpty()) {
+            Item item = BuiltInRegistries.ITEM.get(itemId);
+            for (Supplier<Item> supplier : DEFAULT_RECONSTRUCTABLE) {
+                if (supplier.get() == item) return true;
+            }
+            return false;
+        }
+        if (!memorizer.is(ModItems.ELEMENIC_MEMORIZER)) {
+            return false;
+        }
+        List<ResourceLocation> memories = getMemories();
+        return memories != null && memories.contains(itemId);
+    }
+
+    private boolean isReconstructablePotion(ResourceLocation itemId, ResourceLocation potionId) {
+        if (!getMemorizerItem().is(ModItems.WITCHCRAFT_MEMORIZER)) {
+            return false;
+        }
+        List<PotionMemories.Entry> entries = getPotionMemories();
+        return entries != null && entries.contains(new PotionMemories.Entry(itemId, potionId));
     }
 
     @Override

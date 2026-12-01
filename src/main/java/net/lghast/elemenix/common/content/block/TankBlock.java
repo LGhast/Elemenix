@@ -42,6 +42,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import java.util.List;
 
+/**
+ * Safe storage for elemenix: the only block that keeps its stored elemenix when broken, preserved as item data.
+ */
 @ParametersAreNonnullByDefault
 public class TankBlock extends BaseEntityBlock {
     public static final MapCodec<TankBlock> CODEC = simpleCodec(TankBlock::new);

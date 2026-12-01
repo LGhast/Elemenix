@@ -162,10 +162,6 @@ public class AnalyzerScreen extends AbstractContainerScreen<AnalyzerMenu> {
         renderHoverPreview(graphics, mouseX, mouseY);
         renderEmptySlotHints(graphics, mouseX, mouseY);
         this.renderTooltip(graphics, mouseX, mouseY);
-
-        if (memoryListWidget != null) {
-            memoryListWidget.forceUpdate();
-        }
     }
 
     private void renderEmptySlotHints(GuiGraphics graphics, int mouseX, int mouseY) {

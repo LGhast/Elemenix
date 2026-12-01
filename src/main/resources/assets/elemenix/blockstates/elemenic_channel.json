@@ -35,6 +35,13 @@
     "facing=north,input=west": { "model": "elemenix:block/channel/channel_elbow_wn" },
     "facing=west,input=south": { "model": "elemenix:block/channel/channel_elbow_wn", "y": 270 },
     "facing=south,input=east": { "model": "elemenix:block/channel/channel_elbow_wn", "y": 180 },
-    "facing=east,input=north": { "model": "elemenix:block/channel/channel_elbow_wn", "y": 90 }
+    "facing=east,input=north": { "model": "elemenix:block/channel/channel_elbow_wn", "y": 90 },
+
+    "facing=up,input=up": { "model": "elemenix:block/channel/channel" },
+    "facing=down,input=down": { "model": "elemenix:block/channel/channel", "x": 180 },
+    "facing=north,input=north": { "model": "elemenix:block/channel/channel", "x": 90 },
+    "facing=south,input=south": { "model": "elemenix:block/channel/channel", "x": 270 },
+    "facing=east,input=east": { "model": "elemenix:block/channel/channel", "x": 90, "y": 90 },
+    "facing=west,input=west": { "model": "elemenix:block/channel/channel", "x": 90, "y": 270 }
   }
 }

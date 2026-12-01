@@ -231,6 +231,36 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
         return !(level.getBlockEntity(masterPos) instanceof ShuntBlockEntity);
     }
 
+    public void redistributeGroupStorage() {
+        if (level == null || level.isClientSide || masterPos == null) return;
+
+        ShuntBlockEntity master = getMaster();
+        long[] remaining = new long[6];
+        for (int i = 0; i < 6; i++) {
+            remaining[i] = Math.max(0, master.elemenixStorage[i]);
+            master.elemenixStorage[i] = 0;
+        }
+
+        if (master.groupMembers != null) {
+            for (BlockPos memberPos : master.groupMembers) {
+                if (memberPos.equals(worldPosition)) continue;
+                if (!(level.getBlockEntity(memberPos) instanceof ShuntBlockEntity survivor)) continue;
+
+                for (int i = 0; i < 6; i++) {
+                    if (remaining[i] <= 0) continue;
+                    long current = Math.max(0, survivor.elemenixStorage[i]);
+                    long room = Integer.MAX_VALUE - current;
+                    if (room <= 0) continue;
+                    long moved = Math.min(remaining[i], room);
+                    survivor.elemenixStorage[i] = (int) (current + moved);
+                    remaining[i] -= moved;
+                }
+                survivor.setChanged();
+            }
+        }
+        master.setChanged();
+    }
+
     public void unbindGroup() {
         if (level == null) return;
         List<ShuntBlockEntity> members = new ArrayList<>();
@@ -286,8 +316,9 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
         Level level = this.level;
         if (level != null) {
             BlockState state = getBlockState();
-            if (state.getValue(ShuntBlock.FILTER) != clamped) {
-                level.setBlock(worldPosition, state.setValue(ShuntBlock.FILTER, clamped), Block.UPDATE_CLIENTS);
+            BlockState newState = state.setValue(ShuntBlock.FILTER, clamped).setValue(ShuntBlock.WORKING, false);
+            if (newState != state) {
+                level.setBlock(worldPosition, newState, Block.UPDATE_CLIENTS);
             }
         }
         setChanged();
