@@ -298,7 +298,7 @@ public class AnalyzerScreen extends AbstractContainerScreen<AnalyzerMenu> {
             return;
         }
         
-        if (menu.canRecordInputItem(inputStack, memorizerStack) || menu.canRecordPotionItem(inputStack, memorizerStack)) {
+        if (menu.canMemorizeInputItem(inputStack, memorizerStack) || menu.canMemorizePotionItem(inputStack, memorizerStack)) {
             int slotX = x + 52;
             int slotY = y + 130;
             graphics.fill(slotX, slotY, slotX + 16, slotY + 16, Palette.SUCCESS_BASE);
