@@ -287,7 +287,8 @@ public class ItemStackResolver {
 
     /**
      * Adds the constituents of a potion's content, scaled by the item's content ratio.
-     * <p>Potions without a resolvable potion type (custom potions) are reported as unanalysable.
+     * <p>Potions without a potion type (custom potions) are priced as water;
+     * registered potions whose contents cannot be resolved are reported as unanalysable.
      */
     private static StackResult modifyPotionContent(ItemStack stack, Constituents constituents) {
         if (constituents == null || constituents.isUnanalysable()) {

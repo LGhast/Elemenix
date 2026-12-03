@@ -1,6 +1,7 @@
 package net.lghast.elemenix.common.util;
 
 import net.lghast.elemenix.config.ClientConfig;
+import net.lghast.elemenix.config.CommonConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.BlockPos;
@@ -333,9 +334,14 @@ public class ModUtils {
         }
     }
 
-    /** Returns whether the player is the mod developer (Dev or LGhast). */
+    /** Returns whether the player is in the configured developer list. */
     public static boolean isDeveloper(Player player) {
         String name = player.getGameProfile().getName();
-        return "Dev".equalsIgnoreCase(name) || "LGhast".equalsIgnoreCase(name);
+        for (String developer : CommonConfig.DEVELOPER_NAMES.get()) {
+            if (developer != null && !developer.isBlank() && developer.equalsIgnoreCase(name)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

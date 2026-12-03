@@ -4,13 +4,6 @@ package net.lghast.elemenix.client.misc;
 public final class Palette {
     private Palette() {}
 
-    public static final int ORGANIX = 0xFF12C414;
-    public static final int TERRIX = 0xFFC44A12;
-    public static final int FLUMIX = 0xFF2A86E2;
-    public static final int METALLIX = 0xFF7C8A9E;
-    public static final int ENERGIX = 0xFFFD9942;
-    public static final int ARCANIX = 0xFFC146EB;
-
     public static final int WHITE = 0xFFFFFFFF;
     public static final int BLACK = 0xFF000000;
     public static final int GRAY_LIGHT = 0xFFA6A6A6;
@@ -32,6 +25,7 @@ public final class Palette {
 
     public static final int HIGHLIGHT = 0x50FFFFFF;
     public static final int HIGHLIGHT_SOFT = 0x30FFFFFF;
+    public static final int GHOST = 0x808B8B8B;
 
     public static final int TEXT_COMMON = 0xFF404040;
     public static final int TEXT_HOVER = 0xFF808080;

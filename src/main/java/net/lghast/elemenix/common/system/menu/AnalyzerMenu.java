@@ -68,7 +68,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
     private static final int MEMORIZER_SLOT_X = 52;
     private static final int SLOT_Y = 130;
 
-    public static final List<Supplier<Item>> DEFAULT_RECONSTRUCTABLE = List.of(
+    public static final List<Supplier<Item>> ENRICHMENT_LIST = List.of(
             ModItems.ORGANIX_ESSENCE,
             ModItems.TERRIX_ESSENCE,
             ModItems.FLUMIX_ESSENCE,
@@ -362,7 +362,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
                 data.setLong(type.getIndex(), current + amount);
             }
         }
-        recordToMemorizer(inputStack);
+        memorize(inputStack);
         player.awardStat(ModStats.DECONSTRUCTED_ITEMS.get(), inputStack.getCount());
         if(Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
             AnalyzerTaskHelper.handleDeconstructProgress(serverPlayer, inputStack.copy(), inputStack.getCount());
@@ -479,18 +479,18 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         return deducted;
     }
 
-    private void recordToMemorizer(ItemStack inputStack) {
+    private void memorize(ItemStack inputStack) {
         ItemStack memorizerStack = getMemorizerItem();
 
         if (inputStack.is(ModTags.POTIONLIKE)) {
-            recordPotionToWitchcraftMemorizer(inputStack, memorizerStack);
+            memorizePotionToWitchcraftMemorizer(inputStack, memorizerStack);
         } else {
-            recordItemToMemorizer(inputStack, memorizerStack);
+            memorizeItemToMemorizer(inputStack, memorizerStack);
         }
     }
 
-    private void recordItemToMemorizer(ItemStack inputStack, ItemStack memorizerStack) {
-        if (canRecordInputItem(inputStack, memorizerStack)) {
+    private void memorizeItemToMemorizer(ItemStack inputStack, ItemStack memorizerStack) {
+        if (canMemorizeInputItem(inputStack, memorizerStack)) {
             ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(inputStack.getItem());
             ItemMemories currentItemMemories = MemorizerItem.getOrCreateMemories(memorizerStack);
             List<ResourceLocation> currentMemories = currentItemMemories.memories();
@@ -508,8 +508,8 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         }
     }
 
-    private void recordPotionToWitchcraftMemorizer(ItemStack inputStack, ItemStack memorizerStack) {
-        if (!canRecordPotionItem(inputStack, memorizerStack)) return;
+    private void memorizePotionToWitchcraftMemorizer(ItemStack inputStack, ItemStack memorizerStack) {
+        if (!canMemorizePotionItem(inputStack, memorizerStack)) return;
 
         PotionContents contents = inputStack.get(DataComponents.POTION_CONTENTS);
         if(contents == null) return;
@@ -533,7 +533,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         slots.get(MEMORIZER_SLOT).setChanged();
     }
 
-    public boolean canRecordInputItem(ItemStack inputStack, ItemStack memorizerStack) {
+    public boolean canMemorizeInputItem(ItemStack inputStack, ItemStack memorizerStack) {
         if (inputStack.isEmpty() || inputStack.is(ModTags.ANALYZER_UNRECORDABLE)) {
             return false;
         }
@@ -546,7 +546,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
             return false;
         }
 
-        if (!CommonConfig.ALLOW_NON_CREATIVE_RECORDING.get() && !player.getAbilities().instabuild) {
+        if (isMemorizingForbidden(player)) {
             return false;
         }
 
@@ -556,12 +556,12 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         return !MemorizerItem.isReadonly(memorizerStack) && MemorizerItem.isNotFull(memorizerStack) && !memories.contains(itemId);
     }
 
-    public boolean canRecordPotionItem(ItemStack inputStack, ItemStack memorizerStack) {
+    public boolean canMemorizePotionItem(ItemStack inputStack, ItemStack memorizerStack) {
         if (inputStack.isEmpty()) return false;
         if (!memorizerStack.is(ModItems.WITCHCRAFT_MEMORIZER)) return false;
         if (!inputStack.is(ModTags.POTIONLIKE)) return false;
 
-        if (!CommonConfig.ALLOW_NON_CREATIVE_RECORDING.get() && !player.getAbilities().instabuild) {
+        if (isMemorizingForbidden(player)) {
             return false;
         }
 
@@ -577,6 +577,10 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         return !WitchcraftMemorizerItem.isReadonly(memorizerStack)
                 && WitchcraftMemorizerItem.isNotFull(memorizerStack)
                 && !entries.contains(new PotionMemories.Entry(itemId, potionId));
+    }
+
+    static boolean isMemorizingForbidden(Player player) {
+        return !CommonConfig.ALLOW_NON_CREATIVE_RECORDING.get() && !player.getAbilities().instabuild;
     }
 
     @Nullable
@@ -699,7 +703,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         ItemStack memorizer = getMemorizerItem();
         if (memorizer.isEmpty()) {
             Item item = BuiltInRegistries.ITEM.get(itemId);
-            for (Supplier<Item> supplier : DEFAULT_RECONSTRUCTABLE) {
+            for (Supplier<Item> supplier : ENRICHMENT_LIST) {
                 if (supplier.get() == item) return true;
             }
             return false;

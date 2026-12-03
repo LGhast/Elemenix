@@ -15,14 +15,12 @@ import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.core.resolver.FluidResolver;
 import net.lghast.elemenix.core.resolver.PotionResolver;
-import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -229,57 +227,17 @@ public class ElemenixCommand {
         }
 
         items.sort(Comparator.comparing(item -> BuiltInRegistries.ITEM.getKey(item).toString()));
-        if (items.isEmpty()) {
-            context.getSource().sendSuccess(() -> Component.translatable("command.elemenix.item.all.empty"), false);
-            return 1;
-        }
-
-        int total = items.size();
-        int totalPages = (total + PAGE_SIZE - 1) / PAGE_SIZE;
-        if (page > totalPages) {
-            context.getSource().sendFailure(Component.translatable("command.elemenix.item.all.page_out_of_range", totalPages));
-            return 0;
-        }
-
-        int start = (page - 1) * PAGE_SIZE;
-        int end = Math.min(start + PAGE_SIZE, total);
-        List<Item> pageItems = items.subList(start, end);
-        Map<String, List<Item>> grouped = pageItems.stream()
-                .collect(Collectors.groupingBy(
-                        item -> BuiltInRegistries.ITEM.getKey(item).getNamespace(),
-                        LinkedHashMap::new,
-                        Collectors.toList()
-                ));
-
-        context.getSource().sendSuccess(() -> Component.translatable("command.elemenix.item.all.header", total), false);
-
-        for (Map.Entry<String, List<Item>> entry : grouped.entrySet()) {
-            String namespace = entry.getKey();
-            context.getSource().sendSuccess(() -> Component.literal(namespace + "："), false);
-            for (Item item : entry.getValue()) {
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-                String itemName = item.getDescription().getString();
-                String constituentsStr = BaseResolver.getConstituents(item).toString();
-                context.getSource().sendSuccess(
-                        () -> Component.translatable("command.elemenix.item.all.entry",
-                                itemName, id.getPath(), constituentsStr),
-                        false);
-            }
-        }
-
-        context.getSource().sendSuccess(
-                () -> Component.translatable("command.elemenix.item.all.page_info", page, totalPages), false);
-
-        if (page < totalPages) {
-            String nextCommand = modId == null
-                    ? "/elemenix item all " + (page + 1)
-                    : "/elemenix item all " + modId + " " + (page + 1);
-            Component hint = Component.translatable("command.elemenix.item.all.next_page_hint")
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, nextCommand)))
-                    .withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.ITALIC);
-            context.getSource().sendSuccess(() -> hint, false);
-        }
-        return 1;
+        return CommandPages.sendPage(context.getSource(), items, page, PAGE_SIZE,
+                CommandPages.Labels.of("command.elemenix.item.all"),
+                nextPage -> modId == null ? "/elemenix item all " + nextPage
+                        : "/elemenix item all " + modId + " " + nextPage,
+                item -> BuiltInRegistries.ITEM.getKey(item).getNamespace(),
+                item -> {
+                    ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+                    return Component.translatable("command.elemenix.item.all.entry",
+                            item.getDescription().getString(), id.getPath(),
+                            BaseResolver.getConstituents(item).toString());
+                });
     }
 
     private static int listUnanalysableItems(CommandContext<CommandSourceStack> context, String modId, int page) {
@@ -294,56 +252,16 @@ public class ElemenixCommand {
         }
 
         items.sort(Comparator.comparing(item -> BuiltInRegistries.ITEM.getKey(item).toString()));
-        if (items.isEmpty()) {
-            context.getSource().sendSuccess(() -> Component.translatable("command.elemenix.item.unanalysable.empty"), false);
-            return 1;
-        }
-
-        int total = items.size();
-        int totalPages = (total + PAGE_SIZE - 1) / PAGE_SIZE;
-        if (page > totalPages) {
-            context.getSource().sendFailure(
-                    Component.translatable("command.elemenix.item.unanalysable.page_out_of_range", totalPages));
-            return 0;
-        }
-
-        int start = (page - 1) * PAGE_SIZE;
-        int end = Math.min(start + PAGE_SIZE, total);
-        List<Item> pageItems = items.subList(start, end);
-        Map<String, List<Item>> grouped = pageItems.stream()
-                .collect(Collectors.groupingBy(
-                        item -> BuiltInRegistries.ITEM.getKey(item).getNamespace(),
-                        LinkedHashMap::new,
-                        Collectors.toList()
-                ));
-        context.getSource().sendSuccess(
-                () -> Component.translatable("command.elemenix.item.unanalysable.header", total), false);
-
-        for (Map.Entry<String, List<Item>> entry : grouped.entrySet()) {
-            String namespace = entry.getKey();
-            context.getSource().sendSuccess(() -> Component.literal(namespace + "："), false);
-            for (Item item : entry.getValue()) {
-                ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-                String itemName = item.getDescription().getString();
-                context.getSource().sendSuccess(
-                        () -> Component.translatable("command.elemenix.item.unanalysable.entry",
-                                itemName, id.getPath()),
-                        false);
-            }
-        }
-        context.getSource().sendSuccess(
-                () -> Component.translatable("command.elemenix.item.unanalysable.page_info", page, totalPages), false);
-
-        if (page < totalPages) {
-            String nextCommand = modId == null
-                    ? "/elemenix item unanalysable " + (page + 1)
-                    : "/elemenix item unanalysable " + modId + " " + (page + 1);
-            Component hint = Component.translatable("command.elemenix.item.unanalysable.next_page_hint")
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, nextCommand)))
-                    .withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.ITALIC);
-            context.getSource().sendSuccess(() -> hint, false);
-        }
-        return 1;
+        return CommandPages.sendPage(context.getSource(), items, page, PAGE_SIZE,
+                CommandPages.Labels.of("command.elemenix.item.unanalysable"),
+                nextPage -> modId == null ? "/elemenix item unanalysable " + nextPage
+                        : "/elemenix item unanalysable " + modId + " " + nextPage,
+                item -> BuiltInRegistries.ITEM.getKey(item).getNamespace(),
+                item -> {
+                    ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+                    return Component.translatable("command.elemenix.item.unanalysable.entry",
+                            item.getDescription().getString(), id.getPath());
+                });
     }
 
     private static int listFluids(CommandContext<CommandSourceStack> context, String modId, int page) {
@@ -356,57 +274,18 @@ public class ElemenixCommand {
         }
 
         fluids.sort(Comparator.comparing(fluid -> BuiltInRegistries.FLUID.getKey(fluid).toString()));
-        if (fluids.isEmpty()) {
-            context.getSource().sendSuccess(() -> Component.translatable("command.elemenix.fluid.all.empty"), false);
-            return 1;
-        }
-
-        int total = fluids.size();
-        int totalPages = (total + PAGE_SIZE - 1) / PAGE_SIZE;
-        if (page > totalPages) {
-            context.getSource().sendFailure(
-                    Component.translatable("command.elemenix.fluid.all.page_out_of_range", totalPages));
-            return 0;
-        }
-
-        int start = (page - 1) * PAGE_SIZE;
-        int end = Math.min(start + PAGE_SIZE, total);
-        List<Fluid> pageFluids = fluids.subList(start, end);
-        Map<String, List<Fluid>> grouped = pageFluids.stream()
-                .collect(Collectors.groupingBy(
-                        fluid -> BuiltInRegistries.FLUID.getKey(fluid).getNamespace(),
-                        LinkedHashMap::new,
-                        Collectors.toList()
-                ));
-
-        context.getSource().sendSuccess(() -> Component.translatable("command.elemenix.fluid.all.header", total), false);
-        for (Map.Entry<String, List<Fluid>> entry : grouped.entrySet()) {
-            String namespace = entry.getKey();
-            context.getSource().sendSuccess(() -> Component.literal(namespace + "："), false);
-            for (Fluid fluid : entry.getValue()) {
-                String fluidName = getFluidDisplayName(fluid);
-                String fluidPath = BuiltInRegistries.FLUID.getKey(fluid).getPath();
-                Constituents mapped = FluidResolver.getMappedConstituents(fluid);
-                Constituents display = (mapped == null) ? new Constituents(true) : mapped;
-                context.getSource().sendSuccess(
-                        () -> Component.translatable("command.elemenix.fluid.all.entry",
-                                fluidName, fluidPath, display.toString()),
-                        false);
-            }
-        }
-
-        context.getSource().sendSuccess(
-                () -> Component.translatable("command.elemenix.fluid.all.page_info", page, totalPages), false);
-        if (page < totalPages) {
-            String nextCommand = modId == null
-                    ? "/elemenix fluid all " + (page + 1)
-                    : "/elemenix fluid all " + modId + " " + (page + 1);
-            Component hint = Component.translatable("command.elemenix.fluid.all.next_page_hint")
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, nextCommand)))
-                    .withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.ITALIC);
-            context.getSource().sendSuccess(() -> hint, false);
-        }
-        return 1;
+        return CommandPages.sendPage(context.getSource(), fluids, page, PAGE_SIZE,
+                CommandPages.Labels.of("command.elemenix.fluid.all"),
+                nextPage -> modId == null ? "/elemenix fluid all " + nextPage
+                        : "/elemenix fluid all " + modId + " " + nextPage,
+                fluid -> BuiltInRegistries.FLUID.getKey(fluid).getNamespace(),
+                fluid -> {
+                    Constituents mapped = FluidResolver.getMappedConstituents(fluid);
+                    Constituents display = (mapped == null) ? new Constituents(true) : mapped;
+                    return Component.translatable("command.elemenix.fluid.all.entry",
+                            getFluidDisplayName(fluid), BuiltInRegistries.FLUID.getKey(fluid).getPath(),
+                            display.toString());
+                });
     }
 
     private static int listUnanalysableFluids(CommandContext<CommandSourceStack> context, String modId, int page) {
@@ -423,55 +302,13 @@ public class ElemenixCommand {
         }
 
         fluids.sort(Comparator.comparing(fluid -> BuiltInRegistries.FLUID.getKey(fluid).toString()));
-        if (fluids.isEmpty()) {
-            context.getSource().sendSuccess(() -> Component.translatable("command.elemenix.fluid.unanalysable.empty"), false);
-            return 1;
-        }
-
-        int total = fluids.size();
-        int totalPages = (total + PAGE_SIZE - 1) / PAGE_SIZE;
-        if (page > totalPages) {
-            context.getSource().sendFailure(
-                    Component.translatable("command.elemenix.fluid.unanalysable.page_out_of_range", totalPages));
-            return 0;
-        }
-
-        int start = (page - 1) * PAGE_SIZE;
-        int end = Math.min(start + PAGE_SIZE, total);
-        List<Fluid> pageFluids = fluids.subList(start, end);
-        Map<String, List<Fluid>> grouped = pageFluids.stream()
-                .collect(Collectors.groupingBy(
-                        fluid -> BuiltInRegistries.FLUID.getKey(fluid).getNamespace(),
-                        LinkedHashMap::new,
-                        Collectors.toList()
-                ));
-        context.getSource().sendSuccess(
-                () -> Component.translatable("command.elemenix.fluid.unanalysable.header", total), false);
-        for (Map.Entry<String, List<Fluid>> entry : grouped.entrySet()) {
-            String namespace = entry.getKey();
-            context.getSource().sendSuccess(() -> Component.literal(namespace + "："), false);
-            for (Fluid fluid : entry.getValue()) {
-                String fluidName = getFluidDisplayName(fluid);
-                String fluidPath = BuiltInRegistries.FLUID.getKey(fluid).getPath();
-                context.getSource().sendSuccess(
-                        () -> Component.translatable("command.elemenix.fluid.unanalysable.entry",
-                                fluidName, fluidPath),
-                        false);
-            }
-        }
-
-        context.getSource().sendSuccess(
-                () -> Component.translatable("command.elemenix.fluid.unanalysable.page_info", page, totalPages), false);
-        if (page < totalPages) {
-            String nextCommand = modId == null
-                    ? "/elemenix fluid unanalysable " + (page + 1)
-                    : "/elemenix fluid unanalysable " + modId + " " + (page + 1);
-            Component hint = Component.translatable("command.elemenix.fluid.unanalysable.next_page_hint")
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, nextCommand)))
-                    .withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.ITALIC);
-            context.getSource().sendSuccess(() -> hint, false);
-        }
-        return 1;
+        return CommandPages.sendPage(context.getSource(), fluids, page, PAGE_SIZE,
+                CommandPages.Labels.of("command.elemenix.fluid.unanalysable"),
+                nextPage -> modId == null ? "/elemenix fluid unanalysable " + nextPage
+                        : "/elemenix fluid unanalysable " + modId + " " + nextPage,
+                fluid -> BuiltInRegistries.FLUID.getKey(fluid).getNamespace(),
+                fluid -> Component.translatable("command.elemenix.fluid.unanalysable.entry",
+                        getFluidDisplayName(fluid), BuiltInRegistries.FLUID.getKey(fluid).getPath()));
     }
 
     private static int showPotion(CommandContext<CommandSourceStack> context) {
@@ -500,56 +337,14 @@ public class ElemenixCommand {
         }
 
         potions.sort(Comparator.comparing(h -> h.key().location().toString()));
-        if (potions.isEmpty()) {
-            context.getSource().sendSuccess(() -> Component.translatable("command.elemenix.potion.all.empty"), false);
-            return 1;
-        }
-
-        int total = potions.size();
-        int totalPages = (total + PAGE_SIZE - 1) / PAGE_SIZE;
-        if (page > totalPages) {
-            context.getSource().sendFailure(
-                    Component.translatable("command.elemenix.potion.all.page_out_of_range", totalPages));
-            return 0;
-        }
-
-        int start = (page - 1) * PAGE_SIZE;
-        int end = Math.min(start + PAGE_SIZE, total);
-        List<Holder.Reference<Potion>> pagePotions = potions.subList(start, end);
-        Map<String, List<Holder.Reference<Potion>>> grouped = pagePotions.stream()
-                .collect(Collectors.groupingBy(
-                        h -> h.key().location().getNamespace(),
-                        LinkedHashMap::new,
-                        Collectors.toList()
-                ));
-
-        context.getSource().sendSuccess(() -> Component.translatable("command.elemenix.potion.all.header", total), false);
-        for (Map.Entry<String, List<Holder.Reference<Potion>>> entry : grouped.entrySet()) {
-            String namespace = entry.getKey();
-            context.getSource().sendSuccess(() -> Component.literal(namespace + "："), false);
-            for (Holder.Reference<Potion> holder : entry.getValue()) {
-                String potionName = getPotionDisplayName(holder);
-                String potionPath = holder.key().location().getPath();
-                String constituentsStr = PotionResolver.getConstituents(holder).toString();
-                context.getSource().sendSuccess(
-                        () -> Component.translatable("command.elemenix.potion.all.entry",
-                                potionName, potionPath, constituentsStr),
-                        false);
-            }
-        }
-
-        context.getSource().sendSuccess(
-                () -> Component.translatable("command.elemenix.potion.all.page_info", page, totalPages), false);
-        if (page < totalPages) {
-            String nextCommand = modId == null
-                    ? "/elemenix potion all " + (page + 1)
-                    : "/elemenix potion all " + modId + " " + (page + 1);
-            Component hint = Component.translatable("command.elemenix.potion.all.next_page_hint")
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, nextCommand)))
-                    .withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.ITALIC);
-            context.getSource().sendSuccess(() -> hint, false);
-        }
-        return 1;
+        return CommandPages.sendPage(context.getSource(), potions, page, PAGE_SIZE,
+                CommandPages.Labels.of("command.elemenix.potion.all"),
+                nextPage -> modId == null ? "/elemenix potion all " + nextPage
+                        : "/elemenix potion all " + modId + " " + nextPage,
+                holder -> holder.key().location().getNamespace(),
+                holder -> Component.translatable("command.elemenix.potion.all.entry",
+                        getPotionDisplayName(holder), holder.key().location().getPath(),
+                        PotionResolver.getConstituents(holder).toString()));
     }
 
     private static int listUnanalysablePotions(CommandContext<CommandSourceStack> context, String modId, int page) {
@@ -567,55 +362,13 @@ public class ElemenixCommand {
         }
 
         potions.sort(Comparator.comparing(h -> h.key().location().toString()));
-        if (potions.isEmpty()) {
-            context.getSource().sendSuccess(() -> Component.translatable("command.elemenix.potion.unanalysable.empty"), false);
-            return 1;
-        }
-
-        int total = potions.size();
-        int totalPages = (total + PAGE_SIZE - 1) / PAGE_SIZE;
-        if (page > totalPages) {
-            context.getSource().sendFailure(
-                    Component.translatable("command.elemenix.potion.unanalysable.page_out_of_range", totalPages));
-            return 0;
-        }
-
-        int start = (page - 1) * PAGE_SIZE;
-        int end = Math.min(start + PAGE_SIZE, total);
-        List<Holder.Reference<Potion>> pagePotions = potions.subList(start, end);
-        Map<String, List<Holder.Reference<Potion>>> grouped = pagePotions.stream()
-                .collect(Collectors.groupingBy(
-                        h -> h.key().location().getNamespace(),
-                        LinkedHashMap::new,
-                        Collectors.toList()
-                ));
-        context.getSource().sendSuccess(
-                () -> Component.translatable("command.elemenix.potion.unanalysable.header", total), false);
-        for (Map.Entry<String, List<Holder.Reference<Potion>>> entry : grouped.entrySet()) {
-            String namespace = entry.getKey();
-            context.getSource().sendSuccess(() -> Component.literal(namespace + "："), false);
-            for (Holder.Reference<Potion> holder : entry.getValue()) {
-                String potionName = getPotionDisplayName(holder);
-                String potionPath = holder.key().location().getPath();
-                context.getSource().sendSuccess(
-                        () -> Component.translatable("command.elemenix.potion.unanalysable.entry",
-                                potionName, potionPath),
-                        false);
-            }
-        }
-
-        context.getSource().sendSuccess(
-                () -> Component.translatable("command.elemenix.potion.unanalysable.page_info", page, totalPages), false);
-        if (page < totalPages) {
-            String nextCommand = modId == null
-                    ? "/elemenix potion unanalysable " + (page + 1)
-                    : "/elemenix potion unanalysable " + modId + " " + (page + 1);
-            Component hint = Component.translatable("command.elemenix.potion.unanalysable.next_page_hint")
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, nextCommand)))
-                    .withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.ITALIC);
-            context.getSource().sendSuccess(() -> hint, false);
-        }
-        return 1;
+        return CommandPages.sendPage(context.getSource(), potions, page, PAGE_SIZE,
+                CommandPages.Labels.of("command.elemenix.potion.unanalysable"),
+                nextPage -> modId == null ? "/elemenix potion unanalysable " + nextPage
+                        : "/elemenix potion unanalysable " + modId + " " + nextPage,
+                holder -> holder.key().location().getNamespace(),
+                holder -> Component.translatable("command.elemenix.potion.unanalysable.entry",
+                        getPotionDisplayName(holder), holder.key().location().getPath()));
     }
 
     private static String getPotionDisplayName(Holder<Potion> holder) {

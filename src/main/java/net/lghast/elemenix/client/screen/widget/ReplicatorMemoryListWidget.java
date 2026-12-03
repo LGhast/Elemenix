@@ -46,10 +46,14 @@ public class ReplicatorMemoryListWidget extends MemoryListWidget {
         if (player == null) return;
         if (!(player.containerMenu instanceof ReplicatorMenu menu)) return;
 
+        List<String> memoryKeys = menu.getMemoryKeys();
+        if (updateSourceUnchanged(memoryKeys == null ? NO_UPDATE_SOURCE : memoryKeys)) {
+            return;
+        }
+
         List<String> newKeys = new ArrayList<>();
         List<ItemStack> newStacks = new ArrayList<>();
 
-        List<String> memoryKeys = menu.getMemoryKeys();
         if (memoryKeys != null) {
             for (String key : memoryKeys) {
                 newKeys.add(key);

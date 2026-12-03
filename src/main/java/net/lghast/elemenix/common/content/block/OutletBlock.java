@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.BlockGetter;
@@ -46,11 +45,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
  * direction; DISABLED locks the outlet (redstone or open GUI) and WORKING marks active output.
  */
 @ParametersAreNonnullByDefault
-public class OutletBlock extends BaseEntityBlock {
+public class OutletBlock extends ThreeStateDeviceBlock {
     public static final MapCodec<OutletBlock> CODEC = simpleCodec(OutletBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
-    public static final BooleanProperty WORKING = BooleanProperty.create("working");
-    public static final BooleanProperty DISABLED = BooleanProperty.create("disabled");
 
     private final int outputMultiplier;
 
@@ -109,7 +106,8 @@ public class OutletBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WORKING, DISABLED);
+        super.createBlockStateDefinition(builder);
+        builder.add(FACING);
     }
 
     @Override

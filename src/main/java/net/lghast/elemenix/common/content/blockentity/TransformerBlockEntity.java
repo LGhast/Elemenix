@@ -470,21 +470,28 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         super.setRemoved();
     }
 
+    private static final int[] OUTPUT_SLOTS = new int[]{TRANSFORM_OUT};
+    private static final int[] INPUT_SLOTS = new int[]{TRANSFORM_IN_A, TRANSFORM_IN_B};
+    private static final int[] PRODUCT_SLOTS = createProductSlots();
+
+    private static int[] createProductSlots() {
+        int[] products = new int[PRODUCT_SLOT_COUNT];
+        for (int i = 0; i < PRODUCT_SLOT_COUNT; i++) {
+            products[i] = PRODUCT_SLOT_FIRST + i;
+        }
+        return products;
+    }
+
     @Override
     public int @NotNull [] getSlotsForFace(@NotNull Direction side) {
         if (side == Direction.DOWN) {
             AbstractTransformerBlock block = getTransformerBlock();
             if (block instanceof GerminalAcceleratorBlock && getMode() != MODE_TRANSFORMING) {
-                int[] products = new int[PRODUCT_SLOT_COUNT];
-                for (int i = 0; i < PRODUCT_SLOT_COUNT; i++) {
-                    products[i] = PRODUCT_SLOT_FIRST + i;
-                }
-                return products;
+                return PRODUCT_SLOTS;
             }
-
-            return new int[]{TRANSFORM_OUT};
+            return OUTPUT_SLOTS;
         }
-        return new int[]{TRANSFORM_IN_A, TRANSFORM_IN_B};
+        return INPUT_SLOTS;
     }
 
     @Override

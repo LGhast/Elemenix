@@ -191,6 +191,9 @@ public class RecipeHelper {
             RECIPE_TYPES_NORMAL.add("avaritia:crafting_table_recipe");
             RECIPE_TYPES_NORMAL.add("avaritia:extreme_smithing_recipe");
         }
+        if(ModUtils.hasServerMod("graveyard")){
+            RECIPE_TYPES_NORMAL.add("graveyard:ossuary_carving");
+        }
     }
 
     public static void clearCache() {

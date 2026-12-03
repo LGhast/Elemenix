@@ -154,7 +154,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', ModItems.ORGANIX_ESSENCE)
-                .unlockedBy("has_organix_essence", has(ModItems.ORGANIX_ESSENPLEX))
+                .unlockedBy("has_organix_essence", has(ModItems.ORGANIX_ESSENCE))
                 .save(recipeOutput);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.TERRIX_ESSENPLEX.get(), 1)
@@ -162,7 +162,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', ModItems.TERRIX_ESSENCE)
-                .unlockedBy("has_terrix_essence", has(ModItems.TERRIX_ESSENPLEX))
+                .unlockedBy("has_terrix_essence", has(ModItems.TERRIX_ESSENCE))
                 .save(recipeOutput);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.FLUMIX_ESSENPLEX.get(), 1)
@@ -170,7 +170,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', ModItems.FLUMIX_ESSENCE)
-                .unlockedBy("has_flumix_essence", has(ModItems.FLUMIX_ESSENPLEX))
+                .unlockedBy("has_flumix_essence", has(ModItems.FLUMIX_ESSENCE))
                 .save(recipeOutput);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.METALLIX_ESSENPLEX.get(), 1)
@@ -178,7 +178,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', ModItems.METALLIX_ESSENCE)
-                .unlockedBy("has_metallix_essence", has(ModItems.METALLIX_ESSENPLEX))
+                .unlockedBy("has_metallix_essence", has(ModItems.METALLIX_ESSENCE))
                 .save(recipeOutput);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ENERGIX_ESSENPLEX.get(), 1)
@@ -186,7 +186,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', ModItems.ENERGIX_ESSENCE)
-                .unlockedBy("has_energix_essence", has(ModItems.ENERGIX_ESSENPLEX))
+                .unlockedBy("has_energix_essence", has(ModItems.ENERGIX_ESSENCE))
                 .save(recipeOutput);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ARCANIX_ESSENPLEX.get(), 1)
@@ -194,7 +194,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("AAA")
                 .pattern("AAA")
                 .define('A', ModItems.ARCANIX_ESSENCE)
-                .unlockedBy("has_arcanix_essence", has(ModItems.ARCANIX_ESSENPLEX))
+                .unlockedBy("has_arcanix_essence", has(ModItems.ARCANIX_ESSENCE))
                 .save(recipeOutput);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ELEMENIC_EQUILIPLEX.get(), 1)

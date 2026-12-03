@@ -2,6 +2,7 @@ package net.lghast.elemenix.network.registrar;
 
 import net.lghast.elemenix.common.content.item.MemoryRegistrarItem;
 import net.lghast.elemenix.common.system.attachment.RegistrarCollection;
+import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.register.system.ModAttachments;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -31,6 +32,9 @@ public record ToggleRegistrarDeveloperModePayload() implements CustomPacketPaylo
 
     public static void handle(ToggleRegistrarDeveloperModePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
+            if (!CommonConfig.ALLOW_REGISTRAR_DEVELOPER_MODE.get()) {
+                return;
+            }
             if (context.player() instanceof ServerPlayer player && ModUtils.isDeveloper(player)) {
                 ItemStack stack = player.getMainHandItem();
                 if (stack.getItem() instanceof MemoryRegistrarItem) {

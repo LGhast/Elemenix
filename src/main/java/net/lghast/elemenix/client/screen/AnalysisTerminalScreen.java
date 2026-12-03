@@ -131,6 +131,12 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     private long cachedGeneration = Long.MIN_VALUE;
     private int scrollOffset = 0;
     private boolean scrollbarDragging = false;
+    private String[] countTexts = new String[0];
+    private final long[] countTextsStorage = new long[6];
+    private int countTextsVersion = -1;
+    private int countTextsScroll = -1;
+    private long countTextsGeneration = Long.MIN_VALUE;
+    private int visibleVersion = 0;
 
     public AnalysisTerminalScreen(AnalysisTerminalMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -309,6 +315,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
             cachedDiskComponents[i] = diskComponent(memorizers.get(i));
         }
         visibleCacheValid = true;
+        visibleVersion++;
     }
 
     private boolean sameDiskComponents() {
@@ -477,6 +484,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     public void containerTick() {
         super.containerTick();
         updateLists();
+        refreshCountTexts();
     }
 
     private void renderMemoryInfo(GuiGraphics graphics) {
@@ -571,7 +579,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
 
                 ItemIconRenderer.render(graphics, stack, x + 1, y + 1);
 
-                String countText = getMaxReconstructableText(stack);
+                String countText = countTextFor(index);
                 int color = countText.equals("0") ? Palette.GRAY_LIGHT : Palette.WHITE;
                 int textWidth = (int) (this.font.width(countText) * COUNT_SCALE);
                 int textHeight = (int) (this.font.lineHeight * COUNT_SCALE);
@@ -612,6 +620,45 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
             return "999+";
         }
         return String.valueOf(max);
+    }
+
+    private void refreshCountTexts() {
+        LongContainerData containerData = menu.getLongContainerData();
+        long generation = BaseResolver.getGeneration();
+        boolean changed = generation != countTextsGeneration
+                || visibleVersion != countTextsVersion
+                || scrollOffset != countTextsScroll
+                || countTexts.length != ROWS * COLS;
+        for (int i = 0; i < 6 && !changed; i++) {
+            if (containerData.getLong(i) != countTextsStorage[i]) {
+                changed = true;
+            }
+        }
+        if (!changed) {
+            return;
+        }
+
+        countTextsGeneration = generation;
+        countTextsVersion = visibleVersion;
+        countTextsScroll = scrollOffset;
+        for (int i = 0; i < 6; i++) {
+            countTextsStorage[i] = containerData.getLong(i);
+        }
+        countTexts = new String[ROWS * COLS];
+        for (int i = 0; i < countTexts.length; i++) {
+            int index = scrollOffset * COLS + i;
+            ItemStack stack = index < visibleItems.size() ? getVisibleStack(index) : ItemStack.EMPTY;
+            countTexts[i] = stack.isEmpty() ? "0" : getMaxReconstructableText(stack);
+        }
+    }
+
+    private String countTextFor(int index) {
+        int local = index - scrollOffset * COLS;
+        if (countTextsScroll == scrollOffset && local >= 0 && local < countTexts.length) {
+            return countTexts[local];
+        }
+        ItemStack stack = getVisibleStack(index);
+        return stack.isEmpty() ? "0" : getMaxReconstructableText(stack);
     }
 
     private void renderScrollbar(GuiGraphics graphics) {

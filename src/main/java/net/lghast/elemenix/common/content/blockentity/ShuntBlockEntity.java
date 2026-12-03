@@ -2,6 +2,7 @@ package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.ShuntBlock;
+import net.lghast.elemenix.common.content.block.ThreeStateDeviceBlock;
 import net.lghast.elemenix.common.system.advancement.ShuntBindTrigger;
 import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
@@ -53,6 +54,8 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
     private BlockPos masterPos = null;
     private List<BlockPos> groupMembers = null;
     private UUID ownerUuid = null;
+    private boolean groupDisabledCache = false;
+    private long groupDisabledTick = Long.MIN_VALUE;
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -102,7 +105,7 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
         boolean wasDisabled = state.getValue(ShuntBlock.DISABLED);
 
         if (wasWorking != working || wasDisabled != disabled) {
-            level.setBlock(pos, state.setValue(ShuntBlock.WORKING, working).setValue(ShuntBlock.DISABLED, disabled), Block.UPDATE_ALL);
+            level.setBlock(pos, ThreeStateDeviceBlock.setDeviceState(state, working, disabled), Block.UPDATE_ALL);
         }
     }
 
@@ -198,8 +201,20 @@ public class ShuntBlockEntity extends BlockEntity implements ElemenixHolder {
     private boolean isGroupDisabled() {
         if (level == null) return false;
         ShuntBlockEntity master = getMaster();
-        if (master.groupMembers != null) {
-            for (BlockPos memberPos : master.groupMembers) {
+        long gameTime = level.getGameTime();
+        if (master.groupDisabledTick != gameTime) {
+            master.groupDisabledTick = gameTime;
+            master.groupDisabledCache = master.computeGroupDisabled();
+        }
+        return master.groupDisabledCache;
+    }
+
+    private boolean computeGroupDisabled() {
+        if (level == null) {
+            return false;
+        }
+        if (groupMembers != null) {
+            for (BlockPos memberPos : groupMembers) {
                 if (level.hasNeighborSignal(memberPos)) {
                     return true;
                 }

@@ -141,7 +141,8 @@ public class Elemenics {
         List<String> resolved = BaseResolver.getCommandIgnoredResolved();
         if (resolved.isEmpty()) return;
 
-        target.sendSystemMessage(Component.literal("以下物品已可解析：\n" + String.join("\n", resolved)));
+        target.sendSystemMessage(Component.translatable("message.elemenix.command_ignored_resolved",
+                "\n" + String.join("\n", resolved)));
         commandIgnoredNotified = true;
     }
 

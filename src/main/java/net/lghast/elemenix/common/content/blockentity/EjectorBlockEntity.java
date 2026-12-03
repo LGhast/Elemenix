@@ -2,6 +2,7 @@ package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.EjectorBlock;
+import net.lghast.elemenix.common.content.block.ThreeStateDeviceBlock;
 import net.lghast.elemenix.common.content.block.OutletBlock;
 import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
@@ -75,7 +76,7 @@ public class EjectorBlockEntity extends BlockEntity implements ElemenixHolder {
         }
 
         if (wasWorking != isWorking || wasDisabled != disabled) {
-            level.setBlock(pos, state.setValue(EjectorBlock.WORKING, isWorking).setValue(EjectorBlock.DISABLED, disabled), Block.UPDATE_ALL);
+            level.setBlock(pos, ThreeStateDeviceBlock.setDeviceState(state, isWorking, disabled), Block.UPDATE_ALL);
         }
     }
 

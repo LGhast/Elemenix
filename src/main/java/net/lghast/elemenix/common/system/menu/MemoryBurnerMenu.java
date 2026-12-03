@@ -190,40 +190,61 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
             if (primary.isEmpty() || isInvalidMemorizer(primary)) return;
 
             if (isPrimaryPotionMemorizer()) {
-                movePotionItem(primary, index, direction);
+                moveEntry(primary, index, direction, POTION_EDITOR);
             } else {
-                moveRegularItem(primary, index, direction);
+                moveEntry(primary, index, direction, ITEM_EDITOR);
             }
         } finally {
             isInternalOperation = false;
         }
     }
 
-    private void moveRegularItem(ItemStack primary, int index, int direction) {
-        ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(primary);
-        List<ResourceLocation> memories = new ArrayList<>(itemMemories.memories());
+    private interface MemoryEditor<E> {
+        List<E> read(ItemStack stack);
 
-        if (direction == -1) {
-            if (index > 0) {
-                Collections.swap(memories, index, index - 1);
-                player.awardStat(ModStats.BURNER_MOVE_UP_ACTIONS.get());
-            }
-        } else if (direction == 1) {
-            if (index < memories.size() - 1) {
-                Collections.swap(memories, index, index + 1);
-                player.awardStat(ModStats.BURNER_MOVE_DOWN_ACTIONS.get());
-            }
-        }
+        void write(ItemStack stack, List<E> entries);
 
-        primary.set(ModDataComponents.ITEM_MEMORIES.get(), itemMemories.withMemories(memories));
-        slots.getFirst().setChanged();
-        broadcastChanges();
+        int maxSize(ItemStack stack);
     }
 
-    private void movePotionItem(ItemStack primary, int index, int direction) {
-        PotionMemories memoryData = WitchcraftMemorizerItem.getOrCreateMemories(primary);
-        List<PotionMemories.Entry> entries = new ArrayList<>(memoryData.entries());
+    private static final MemoryEditor<ResourceLocation> ITEM_EDITOR = new MemoryEditor<>() {
+        @Override
+        public List<ResourceLocation> read(ItemStack stack) {
+            return MemorizerItem.getOrCreateMemories(stack).memories();
+        }
 
+        @Override
+        public void write(ItemStack stack, List<ResourceLocation> entries) {
+            stack.set(ModDataComponents.ITEM_MEMORIES.get(),
+                    MemorizerItem.getOrCreateMemories(stack).withMemories(entries));
+        }
+
+        @Override
+        public int maxSize(ItemStack stack) {
+            return ItemMemories.MAX;
+        }
+    };
+
+    private static final MemoryEditor<PotionMemories.Entry> POTION_EDITOR = new MemoryEditor<>() {
+        @Override
+        public List<PotionMemories.Entry> read(ItemStack stack) {
+            return WitchcraftMemorizerItem.getOrCreateMemories(stack).entries();
+        }
+
+        @Override
+        public void write(ItemStack stack, List<PotionMemories.Entry> entries) {
+            stack.set(ModDataComponents.POTION_MEMORIES.get(),
+                    WitchcraftMemorizerItem.getOrCreateMemories(stack).withEntries(entries));
+        }
+
+        @Override
+        public int maxSize(ItemStack stack) {
+            return PotionMemories.MAX;
+        }
+    };
+
+    private <E> void moveEntry(ItemStack primary, int index, int direction, MemoryEditor<E> editor) {
+        List<E> entries = new ArrayList<>(editor.read(primary));
         if (direction == -1) {
             if (index > 0) {
                 Collections.swap(entries, index, index - 1);
@@ -235,10 +256,16 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
                 player.awardStat(ModStats.BURNER_MOVE_DOWN_ACTIONS.get());
             }
         }
-
-        primary.set(ModDataComponents.POTION_MEMORIES.get(), memoryData.withEntries(entries));
+        editor.write(primary, entries);
         slots.getFirst().setChanged();
         broadcastChanges();
+    }
+
+    private <E> void copyEntry(ItemStack primary, ItemStack secondary, MemoryEditor<E> editor) {
+        editor.write(primary, new ArrayList<>(editor.read(secondary)));
+        slots.getFirst().setChanged();
+        broadcastChanges();
+        player.awardStat(ModStats.BURNER_COPY_ACTIONS.get());
     }
 
     public void deleteItem(int index) {
@@ -248,35 +275,20 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
             if (primary.isEmpty() || isInvalidMemorizer(primary)) return;
 
             if (isPrimaryPotionMemorizer()) {
-                deletePotionItem(primary, index);
+                deleteEntry(primary, index, POTION_EDITOR);
             } else {
-                deleteRegularItem(primary, index);
+                deleteEntry(primary, index, ITEM_EDITOR);
             }
         } finally {
             isInternalOperation = false;
         }
     }
 
-    private void deleteRegularItem(ItemStack primary, int index) {
-        ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(primary);
-        List<ResourceLocation> memories = new ArrayList<>(itemMemories.memories());
-
-        if (index >= 0 && index < memories.size()) {
-            memories.remove(index);
-            primary.set(ModDataComponents.ITEM_MEMORIES.get(), itemMemories.withMemories(memories));
-            slots.getFirst().setChanged();
-            broadcastChanges();
-            player.awardStat(ModStats.BURNER_DELETE_ACTIONS.get());
-        }
-    }
-
-    private void deletePotionItem(ItemStack primary, int index) {
-        PotionMemories memoryData = WitchcraftMemorizerItem.getOrCreateMemories(primary);
-        List<PotionMemories.Entry> entries = new ArrayList<>(memoryData.entries());
-
+    private <E> void deleteEntry(ItemStack primary, int index, MemoryEditor<E> editor) {
+        List<E> entries = new ArrayList<>(editor.read(primary));
         if (index >= 0 && index < entries.size()) {
             entries.remove(index);
-            primary.set(ModDataComponents.POTION_MEMORIES.get(), memoryData.withEntries(entries));
+            editor.write(primary, entries);
             slots.getFirst().setChanged();
             broadcastChanges();
             player.awardStat(ModStats.BURNER_DELETE_ACTIONS.get());
@@ -290,37 +302,21 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
             if (primary.isEmpty() || isInvalidMemorizer(primary)) return;
 
             if (isPrimaryPotionMemorizer()) {
-                swapPotionItems(primary, index1, index2);
+                swapEntries(primary, index1, index2, POTION_EDITOR);
             } else {
-                swapRegularItems(primary, index1, index2);
+                swapEntries(primary, index1, index2, ITEM_EDITOR);
             }
         } finally {
             isInternalOperation = false;
         }
     }
 
-    private void swapRegularItems(ItemStack primary, int index1, int index2) {
-        ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(primary);
-        List<ResourceLocation> memories = new ArrayList<>(itemMemories.memories());
-
-        if (index1 >= 0 && index1 < memories.size() &&
-                index2 >= 0 && index2 < memories.size() && index1 != index2) {
-            Collections.swap(memories, index1, index2);
-            primary.set(ModDataComponents.ITEM_MEMORIES.get(), itemMemories.withMemories(memories));
-            slots.getFirst().setChanged();
-            broadcastChanges();
-            player.awardStat(ModStats.BURNER_SWAP_ACTIONS.get());
-        }
-    }
-
-    private void swapPotionItems(ItemStack primary, int index1, int index2) {
-        PotionMemories memoryData = WitchcraftMemorizerItem.getOrCreateMemories(primary);
-        List<PotionMemories.Entry> entries = new ArrayList<>(memoryData.entries());
-
-        if (index1 >= 0 && index1 < entries.size() &&
-                index2 >= 0 && index2 < entries.size() && index1 != index2) {
+    private <E> void swapEntries(ItemStack primary, int index1, int index2, MemoryEditor<E> editor) {
+        List<E> entries = new ArrayList<>(editor.read(primary));
+        if (index1 >= 0 && index1 < entries.size()
+                && index2 >= 0 && index2 < entries.size() && index1 != index2) {
             Collections.swap(entries, index1, index2);
-            primary.set(ModDataComponents.POTION_MEMORIES.get(), memoryData.withEntries(entries));
+            editor.write(primary, entries);
             slots.getFirst().setChanged();
             broadcastChanges();
             player.awardStat(ModStats.BURNER_SWAP_ACTIONS.get());
@@ -334,45 +330,25 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
             if (primary.isEmpty() || isInvalidMemorizer(primary)) return;
 
             if (isPrimaryPotionMemorizer()) {
-                insertBeforePotion(primary, selectedIndex, targetIndex);
+                insertEntry(primary, selectedIndex, targetIndex, POTION_EDITOR);
             } else {
-                insertBeforeRegular(primary, selectedIndex, targetIndex);
+                insertEntry(primary, selectedIndex, targetIndex, ITEM_EDITOR);
             }
         } finally {
             isInternalOperation = false;
         }
     }
 
-    private void insertBeforeRegular(ItemStack primary, int selectedIndex, int targetIndex) {
-        ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(primary);
-        List<ResourceLocation> memories = new ArrayList<>(itemMemories.memories());
-
-        if (selectedIndex >= 0 && selectedIndex < memories.size() &&
-                targetIndex >= 0 && targetIndex < memories.size() && selectedIndex != targetIndex) {
-            ResourceLocation selectedItem = memories.remove(selectedIndex);
+    private <E> void insertEntry(ItemStack primary, int selectedIndex, int targetIndex, MemoryEditor<E> editor) {
+        List<E> entries = new ArrayList<>(editor.read(primary));
+        if (selectedIndex >= 0 && selectedIndex < entries.size()
+                && targetIndex >= 0 && targetIndex < entries.size() && selectedIndex != targetIndex) {
+            E selected = entries.remove(selectedIndex);
             if (targetIndex > selectedIndex) {
                 targetIndex--;
             }
-            memories.add(targetIndex, selectedItem);
-            primary.set(ModDataComponents.ITEM_MEMORIES.get(), itemMemories.withMemories(memories));
-            slots.getFirst().setChanged();
-            broadcastChanges();
-            player.awardStat(ModStats.BURNER_INSERT_BEFORE_ACTIONS.get());
-        }
-    }
-
-    private void insertBeforePotion(ItemStack primary, int selectedIndex, int targetIndex) {
-        PotionMemories memoryData = WitchcraftMemorizerItem.getOrCreateMemories(primary);
-        List<PotionMemories.Entry> entries = new ArrayList<>(memoryData.entries());
-
-        if (selectedIndex >= 0 && selectedIndex < entries.size() &&
-                targetIndex >= 0 && targetIndex < entries.size() && selectedIndex != targetIndex) {
-            PotionMemories.Entry selectedItem = entries.remove(selectedIndex);
-            if (targetIndex > selectedIndex) {
-                targetIndex--;
-            }
-            entries.add(targetIndex, selectedItem);
-            primary.set(ModDataComponents.POTION_MEMORIES.get(), memoryData.withEntries(entries));
+            entries.add(targetIndex, selected);
+            editor.write(primary, entries);
             slots.getFirst().setChanged();
             broadcastChanges();
             player.awardStat(ModStats.BURNER_INSERT_BEFORE_ACTIONS.get());
@@ -387,20 +363,10 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
             if (primary.isEmpty() || secondary.isEmpty()) return;
 
             if (primary.is(ModItems.WITCHCRAFT_MEMORIZER) && secondary.is(ModItems.WITCHCRAFT_MEMORIZER)) {
-                PotionMemories secondaryData = WitchcraftMemorizerItem.getOrCreateMemories(secondary);
-                primary.set(ModDataComponents.POTION_MEMORIES.get(),
-                        new PotionMemories(new ArrayList<>(secondaryData.entries())));
+                copyEntry(primary, secondary, POTION_EDITOR);
             } else if (primary.is(ModItems.ELEMENIC_MEMORIZER) && secondary.is(ModItems.ELEMENIC_MEMORIZER)) {
-                ItemMemories secondaryData = MemorizerItem.getOrCreateMemories(secondary);
-                primary.set(ModDataComponents.ITEM_MEMORIES.get(),
-                        new ItemMemories(new ArrayList<>(secondaryData.memories())));
-            } else {
-                return;
+                copyEntry(primary, secondary, ITEM_EDITOR);
             }
-
-            slots.getFirst().setChanged();
-            broadcastChanges();
-            player.awardStat(ModStats.BURNER_COPY_ACTIONS.get());
         } finally {
             isInternalOperation = false;
         }
@@ -414,64 +380,33 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
             if (primary.isEmpty() || secondary.isEmpty()) return;
 
             if (primary.is(ModItems.WITCHCRAFT_MEMORIZER) && secondary.is(ModItems.WITCHCRAFT_MEMORIZER)) {
-                concatenatePotionMemories(primary, secondary);
+                concatenateEntry(primary, secondary, POTION_EDITOR);
             } else if (primary.is(ModItems.ELEMENIC_MEMORIZER) && secondary.is(ModItems.ELEMENIC_MEMORIZER)) {
-                concatenateRegularMemories(primary, secondary);
+                concatenateEntry(primary, secondary, ITEM_EDITOR);
             }
         } finally {
             isInternalOperation = false;
         }
     }
 
-    private void concatenateRegularMemories(ItemStack primary, ItemStack secondary) {
-        ItemMemories primaryData = MemorizerItem.getOrCreateMemories(primary);
-        ItemMemories secondaryData = MemorizerItem.getOrCreateMemories(secondary);
-
-        if (primaryData.isFull()) {
+    private <E> void concatenateEntry(ItemStack primary, ItemStack secondary, MemoryEditor<E> editor) {
+        int max = editor.maxSize(primary);
+        List<E> combined = new ArrayList<>(editor.read(primary));
+        if (combined.size() >= max) {
             return;
         }
-
-        List<ResourceLocation> combined = new ArrayList<>(primaryData.memories());
-        for (ResourceLocation location : secondaryData.memories()) {
-            if (!combined.contains(location)) {
-                combined.add(location);
-                if (combined.size() >= ItemMemories.MAX) {
-                    break;
-                }
-            }
-        }
-        if (combined.size() > ItemMemories.MAX) {
-            combined = combined.subList(0, ItemMemories.MAX);
-        }
-
-        primary.set(ModDataComponents.ITEM_MEMORIES.get(), new ItemMemories(combined));
-        slots.getFirst().setChanged();
-        broadcastChanges();
-        player.awardStat(ModStats.BURNER_CONCATENATE_ACTIONS.get());
-    }
-
-    private void concatenatePotionMemories(ItemStack primary, ItemStack secondary) {
-        PotionMemories primaryData = WitchcraftMemorizerItem.getOrCreateMemories(primary);
-        PotionMemories secondaryData = WitchcraftMemorizerItem.getOrCreateMemories(secondary);
-
-        if (primaryData.isFull()) {
-            return;
-        }
-
-        List<PotionMemories.Entry> combined = new ArrayList<>(primaryData.entries());
-        for (PotionMemories.Entry entry : secondaryData.entries()) {
+        for (E entry : editor.read(secondary)) {
             if (!combined.contains(entry)) {
                 combined.add(entry);
-                if (combined.size() >= PotionMemories.MAX) {
+                if (combined.size() >= max) {
                     break;
                 }
             }
         }
-        if (combined.size() > PotionMemories.MAX) {
-            combined = combined.subList(0, PotionMemories.MAX);
+        if (combined.size() > max) {
+            combined = combined.subList(0, max);
         }
-
-        primary.set(ModDataComponents.POTION_MEMORIES.get(), new PotionMemories(combined));
+        editor.write(primary, combined);
         slots.getFirst().setChanged();
         broadcastChanges();
         player.awardStat(ModStats.BURNER_CONCATENATE_ACTIONS.get());

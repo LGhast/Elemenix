@@ -29,6 +29,10 @@
     {
       "id": "avaritia:neutron_nugget",
       "required": false
+    },
+    {
+      "id": "graveyard:corruption",
+      "required": false
     }
   ]
 }

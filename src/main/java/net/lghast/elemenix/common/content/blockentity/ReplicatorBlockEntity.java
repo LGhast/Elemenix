@@ -2,6 +2,7 @@ package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.ReplicatorBlock;
+import net.lghast.elemenix.common.content.block.ThreeStateDeviceBlock;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
 import net.lghast.elemenix.common.system.datacomponent.ItemMemories;
@@ -440,11 +441,9 @@ public class ReplicatorBlockEntity extends BaseContainerBlockEntity implements W
                 || state.getValue(ReplicatorBlock.WITCHCRAFT) != witchcraft
                 || state.getValue(ReplicatorBlock.DISABLED) != disabled
                 || state.getValue(ReplicatorBlock.WORKING) != working) {
-            level.setBlock(pos, state
+            level.setBlock(pos, ThreeStateDeviceBlock.setDeviceState(state, working, disabled)
                     .setValue(ReplicatorBlock.HAS_MEMORIZER, hasMemorizer)
-                    .setValue(ReplicatorBlock.WITCHCRAFT, witchcraft)
-                    .setValue(ReplicatorBlock.DISABLED, disabled)
-                    .setValue(ReplicatorBlock.WORKING, working), Block.UPDATE_ALL);
+                    .setValue(ReplicatorBlock.WITCHCRAFT, witchcraft), Block.UPDATE_ALL);
         }
     }
 

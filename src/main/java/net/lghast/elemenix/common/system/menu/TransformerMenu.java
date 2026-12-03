@@ -743,18 +743,18 @@ public class TransformerMenu extends AbstractContainerMenu {
 
     public boolean canAffordImitforging() {
         if (!canImitforge()) return false;
-        if (isImitforgingRemoval()) return true;
-
-        int cost = Imitforging.getEnergixCost(blockEntity.getItem(IMITFORGING_TARGET_SLOT));
+        int cost = imitforgingCost();
         return cost >= 0 && blockEntity.getInputB() >= cost;
     }
 
     public int getImitforgingCost() {
         if (BaseResolver.isCalculating()) return 0;
-        if (isImitforgingRemoval()) return 0;
+        return Math.max(imitforgingCost(), 0);
+    }
 
-        int cost = Imitforging.getEnergixCost(blockEntity.getItem(IMITFORGING_TARGET_SLOT));
-        return Math.max(cost, 0);
+    private int imitforgingCost() {
+        if (isImitforgingRemoval()) return 0;
+        return Imitforging.getEnergixCost(blockEntity.getItem(IMITFORGING_TARGET_SLOT));
     }
 
     public ItemStack getImitforgingResult() {
@@ -784,7 +784,7 @@ public class TransformerMenu extends AbstractContainerMenu {
             return null;
         }
 
-        int cost = Imitforging.getEnergixCost(target);
+        int cost = imitforgingCost();
         if (cost < 0) return null;
         if (blockEntity.getInputB() < cost) {
             return Component.translatable("gui.elemenix.imitforging.error.not_enough_energix");
@@ -799,18 +799,14 @@ public class TransformerMenu extends AbstractContainerMenu {
 
     private void consumeImitforging(Player player) {
         ItemStack target = blockEntity.getItem(IMITFORGING_TARGET_SLOT);
-        ItemStack appearance = blockEntity.getItem(IMITFORGING_APPEARANCE_SLOT);
         if (target.isEmpty()) return;
 
-        boolean removal = appearance.isEmpty();
+        int cost = imitforgingCost();
         target.shrink(1);
         blockEntity.setItem(IMITFORGING_TARGET_SLOT, target);
 
-        if (!removal) {
-            int cost = Imitforging.getEnergixCost(target);
-            if (cost > 0) {
-                blockEntity.setInputB(Math.max(0L, blockEntity.getInputB() - cost));
-            }
+        if (cost > 0) {
+            blockEntity.setInputB(Math.max(0L, blockEntity.getInputB() - cost));
         }
         blockEntity.setChanged();
 

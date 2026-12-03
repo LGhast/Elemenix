@@ -2,6 +2,7 @@ package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.EnricherBlock;
+import net.lghast.elemenix.common.content.block.ThreeStateDeviceBlock;
 import net.lghast.elemenix.common.system.menu.EnricherMenu;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.common.system.misc.BlockEntitySync;
@@ -176,7 +177,7 @@ public class EnricherBlockEntity extends BaseContainerBlockEntity implements Wor
         }
 
         if (wasWorking != isWorking || wasDisabled != disabled) {
-            level.setBlock(pos, state.setValue(EnricherBlock.WORKING, isWorking).setValue(EnricherBlock.DISABLED, disabled), Block.UPDATE_ALL);
+            level.setBlock(pos, ThreeStateDeviceBlock.setDeviceState(state, isWorking, disabled), Block.UPDATE_ALL);
         }
     }
 
@@ -261,16 +262,23 @@ public class EnricherBlockEntity extends BaseContainerBlockEntity implements Wor
         return slot >= 0 && slot < SLOT_COUNT;
     }
 
+    private static final int[] NO_SLOTS = new int[0];
+    private static final int[] OUTPUT_SLOTS = createOutputSlots();
+
+    private static int[] createOutputSlots() {
+        int[] slots = new int[SLOT_COUNT];
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            slots[i] = i;
+        }
+        return slots;
+    }
+
     @Override
     public int @NotNull [] getSlotsForFace(Direction side) {
         if (side == Direction.DOWN) {
-            int[] outputs = new int[SLOT_COUNT];
-            for (int i = 0; i < SLOT_COUNT; i++) {
-                outputs[i] = i;
-            }
-            return outputs;
+            return OUTPUT_SLOTS;
         }
-        return new int[0];
+        return NO_SLOTS;
     }
 
     @Override

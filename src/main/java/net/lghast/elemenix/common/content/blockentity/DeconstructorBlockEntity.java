@@ -2,6 +2,7 @@ package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.DeconstructorBlock;
+import net.lghast.elemenix.common.content.block.ThreeStateDeviceBlock;
 import net.lghast.elemenix.common.system.menu.DeconstructorMenu;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.common.system.misc.BlockEntitySync;
@@ -9,6 +10,7 @@ import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.common.system.transfer.ElemenixHolder;
+import net.lghast.elemenix.common.system.transfer.SidedInvHandler;
 import net.lghast.elemenix.common.system.menu.LongContainerData;
 import net.lghast.elemenix.core.Elemenix;
 import net.minecraft.core.BlockPos;
@@ -30,7 +32,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Arrays;
@@ -158,9 +162,7 @@ public class DeconstructorBlockEntity extends BaseContainerBlockEntity implement
         }
 
         if (wasWorking != isWorking || wasDisabled != isDisabled) {
-            level.setBlock(pos, state
-                    .setValue(DeconstructorBlock.WORKING, isWorking)
-                    .setValue(DeconstructorBlock.DISABLED, isDisabled), Block.UPDATE_ALL);
+            level.setBlock(pos, ThreeStateDeviceBlock.setDeviceState(state, isWorking, isDisabled), Block.UPDATE_ALL);
         }
     }
 
@@ -299,12 +301,15 @@ public class DeconstructorBlockEntity extends BaseContainerBlockEntity implement
         return false;
     }
 
+    private static final int[] NO_SLOTS = new int[0];
+    private static final int[] INPUT_SLOTS = new int[]{INPUT_SLOT_FIRST, INPUT_SLOT_FIRST + 1, INPUT_SLOT_FIRST + 2};
+
     @Override
     public int @NotNull [] getSlotsForFace(Direction side) {
         if (side == Direction.DOWN) {
-            return new int[0];
+            return NO_SLOTS;
         }
-        return new int[]{INPUT_SLOT_FIRST, INPUT_SLOT_FIRST + 1, INPUT_SLOT_FIRST + 2};
+        return INPUT_SLOTS;
     }
 
     @Override
@@ -318,5 +323,9 @@ public class DeconstructorBlockEntity extends BaseContainerBlockEntity implement
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
         return false;
+    }
+
+    public IItemHandler getItemHandler(@Nullable Direction side) {
+        return new SidedInvHandler(this, side);
     }
 }

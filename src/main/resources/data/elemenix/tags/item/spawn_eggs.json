@@ -1968,6 +1968,70 @@
     {
       "id": "goetydelight:ghost_farmer_spawn_egg",
       "required": false
+    },
+    {
+      "id": "graveyard:acolyte_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:corrupted_evoker_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:corrupted_pillager_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:corrupted_vindicator_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:crow_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:ghoul_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:lich_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:magpie_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:nameless_hanged_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:nightmare_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:raven_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:reaper_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:revenant_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:skeleton_creeper_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:tormented_villager_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "graveyard:wraith_spawn_egg",
+      "required": false
     }
   ]
 }

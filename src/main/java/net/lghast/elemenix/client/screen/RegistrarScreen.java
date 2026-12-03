@@ -193,6 +193,9 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private int developerFilter = -1;
     private boolean developerMode = false;
     private String pendingEntityTagQuery = null;
+    private final Map<Item, List<String>> tagIdsCache = new HashMap<>();
+    private long tagIdsGeneration = Long.MIN_VALUE;
+    private boolean tagIdsDeveloperMode = false;
     private int lastCacheVersion = -1;
     private boolean lastReady;
     private long lastSearchGeneration = Long.MIN_VALUE;
@@ -771,17 +774,29 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private boolean matchesSearch(SearchQuery search, Entry entry) {
         if (!search.matchesNonTagFilters(entry.stack())) return false;
         if (search.noTags()) return true;
-        List<String> ids = new ArrayList<>();
-        entry.stack().getTags()
-                .map(tag -> tag.location().toString().toLowerCase(Locale.ROOT))
-                .forEach(ids::add);
-        if (developerMode && entry.stack().getItem() instanceof SpawnEggItem spawnEggItem) {
-            EntityType<?> entityType = spawnEggItem.getType(entry.stack());
-            entityType.getTags()
+        return search.matchesTagIds(getTagIds(entry.stack()));
+    }
+
+    private List<String> getTagIds(ItemStack stack) {
+        long generation = BaseResolver.getGeneration();
+        if (generation != tagIdsGeneration || tagIdsDeveloperMode != developerMode) {
+            tagIdsGeneration = generation;
+            tagIdsDeveloperMode = developerMode;
+            tagIdsCache.clear();
+        }
+        return tagIdsCache.computeIfAbsent(stack.getItem(), item -> {
+            List<String> ids = new ArrayList<>();
+            stack.getTags()
                     .map(tag -> tag.location().toString().toLowerCase(Locale.ROOT))
                     .forEach(ids::add);
-        }
-        return search.matchesTagIds(ids);
+            if (developerMode && item instanceof SpawnEggItem spawnEggItem) {
+                EntityType<?> entityType = spawnEggItem.getType(stack);
+                entityType.getTags()
+                        .map(tag -> tag.location().toString().toLowerCase(Locale.ROOT))
+                        .forEach(ids::add);
+            }
+            return ids;
+        });
     }
 
     private static String modSortKey(String namespace) {

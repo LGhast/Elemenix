@@ -88,31 +88,31 @@ public class ClientConfig {
                 .define("show_constituent_tooltips_when_shift", true);
 
         SHOW_MEMORY_TOOLTIPS = BUILDER
-                .comment("是否显示元质记忆盘记忆物品个数",
+                .comment("是否显示元质记忆碟记忆物品个数",
                         "Whether to display the number of memorized items in elemenix memorizer")
                 .translation(CONFIG_PREFIX + "show_memory_tooltips")
                 .define("show_memory_tooltips", true);
 
         SHOW_READONLY_TOOLTIPS = BUILDER
-                .comment("涂蜡元质记忆盘是否显示只读信息",
+                .comment("涂蜡元质记忆碟是否显示只读信息",
                         "Whether waxed elemenix memorizers show read-only information")
                 .translation(CONFIG_PREFIX + "show_readonly_tooltips")
                 .define("show_readonly_tooltips", true);
 
         SHOW_STYLE_TOOLTIPS = BUILDER
-                .comment("元质记忆盘是否显示样式信息",
+                .comment("元质记忆碟是否显示样式信息",
                         "Whether elemenix memorizers show style information")
                 .translation(CONFIG_PREFIX + "show_style_tooltips")
                 .define("show_style_tooltips", true);
 
         SHOW_STORAGE_TOOLTIPS = BUILDER
-                .comment("是否显示元质解析仪储存元质量",
+                .comment("是否显示元质解析器的元质储量",
                         "Whether to display the amount of stored elemenix in elemenix analyzer")
                 .translation(CONFIG_PREFIX + "show_storage_tooltips")
                 .define("show_storage_tooltips", true);
 
         SHOW_ANALYZER_UUID_TOOLTIPS = BUILDER
-                .comment("是否显示元质解析仪UUID，仅用于调试",
+                .comment("是否显示元质解析器 UUID，仅用于调试",
                         "Whether to display elemenix analyzer UUID. For debugging purposes only")
                 .translation(CONFIG_PREFIX + "show_analyzer_uuid_tooltips")
                 .define("show_analyzer_uuid_tooltips", false);
@@ -137,7 +137,7 @@ public class ClientConfig {
 
         BUILDER.pop();
 
-        BUILDER.push("打印机 Printer");
+        BUILDER.push("打印机/复刻机 Printer / Replicator");
 
         PRINTER_ITEM_ROTATION_SPEED = BUILDER
                 .comment("实物打印机和巫术打印机内渲染物品的旋转速度（度/刻）",
@@ -150,6 +150,12 @@ public class ClientConfig {
                         "Whether to render the preview of the item being printed inside the Substance Printer and Witchcraft Printer")
                 .translation(CONFIG_PREFIX + "show_printer_item_preview")
                 .define("show_printer_item_preview", true);
+
+        REPLICATOR_ITEM_ROTATION_SPEED = BUILDER
+                .comment("记忆碟复刻机内渲染物品的旋转速度（度/刻）",
+                        "Rotation speed (degrees per tick) of the item rendered inside the Memorizer Replicator")
+                .translation(CONFIG_PREFIX + "replicator_item_rotation_speed")
+                .defineInRange("replicator_item_rotation_speed", 3.0, 0.0, 30.0);
 
         BUILDER.pop();
 
@@ -178,16 +184,6 @@ public class ClientConfig {
                         "Whether to show the registration progress toast (every 100 registered items)")
                 .translation(CONFIG_PREFIX + "show_registration_stage_toast")
                 .define("show_registration_stage_toast", true);
-
-        BUILDER.pop();
-
-        BUILDER.push("复刻机 Replicator");
-
-        REPLICATOR_ITEM_ROTATION_SPEED = BUILDER
-                .comment("记忆碟复刻机内渲染物品的旋转速度（度/刻）",
-                        "Rotation speed (degrees per tick) of the item rendered inside the Memorizer Replicator")
-                .translation(CONFIG_PREFIX + "replicator_item_rotation_speed")
-                .defineInRange("replicator_item_rotation_speed", 3.0, 0.0, 30.0);
 
         BUILDER.pop();
 

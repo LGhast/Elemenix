@@ -24,6 +24,8 @@ public class MemoryBurnerListWidget extends MemoryListWidget {
 
     private ItemClickListener itemClickListener;
     private final MemoryBurnerMenu menu;
+    private int lastMode = -1;
+    private boolean lastMismatch = false;
 
     public MemoryBurnerListWidget(int x, int y, int width, int height, MemoryBurnerMenu menu) {
         super(x, y, width, height);
@@ -43,6 +45,15 @@ public class MemoryBurnerListWidget extends MemoryListWidget {
 
     @Override
     protected void updateItemList() {
+        int mode = menu.getMode().ordinal();
+        boolean mismatch = isMismatchMode();
+        if (updateSourceUnchanged(memorizerSource(menu.getPrimaryMemorizer()))
+                && lastMode == mode && lastMismatch == mismatch) {
+            return;
+        }
+        lastMode = mode;
+        lastMismatch = mismatch;
+
         if (isMismatchMode()) {
             this.itemIds.clear();
             this.potionIds.clear();

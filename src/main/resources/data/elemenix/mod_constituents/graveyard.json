@@ -1,0 +1,10 @@
+{
+  "mod_id": "graveyard",
+  "entries": [
+    { "id": "graveyard:vase_block", "elemenix": "terrix", "value": 18 },
+    { "id": "graveyard:corruption", "elemenix": "arcanix", "value": 18 },
+    { "id": "graveyard:upper_bone_staff", "constituents": [0, 520, 0, 0, 0, 40] },
+    { "id": "graveyard:middle_bone_staff", "constituents": [0, 420, 0, 0, 0, 30] },
+    { "id": "graveyard:lower_bone_staff", "constituents": [0, 320, 0, 0, 0, 30] }
+  ]
+}

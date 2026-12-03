@@ -35,11 +35,9 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
-public class ReplicatorBlock extends BaseEntityBlock {
+public class ReplicatorBlock extends ThreeStateDeviceBlock {
     public static final MapCodec<ReplicatorBlock> CODEC = simpleCodec(ReplicatorBlock::new);
 
-    public static final BooleanProperty WORKING = BooleanProperty.create("working");
-    public static final BooleanProperty DISABLED = BooleanProperty.create("disabled");
     public static final BooleanProperty HAS_MEMORIZER = BooleanProperty.create("has_memorizer");
     public static final BooleanProperty WITCHCRAFT = BooleanProperty.create("witchcraft");
 
@@ -63,7 +61,8 @@ public class ReplicatorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WORKING, DISABLED, HAS_MEMORIZER, WITCHCRAFT);
+        super.createBlockStateDefinition(builder);
+        builder.add(HAS_MEMORIZER, WITCHCRAFT);
     }
 
     @Override

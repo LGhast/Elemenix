@@ -14,14 +14,14 @@
   },
   "display": {
     "description": {
-      "translate": "advancements.elemenix.obtain_memory_burner.description"
+      "translate": "advancements.elemenix.obtain_burner.description"
     },
     "icon": {
       "count": 1,
       "id": "elemenix:memory_burner"
     },
     "title": {
-      "translate": "advancements.elemenix.obtain_memory_burner.title"
+      "translate": "advancements.elemenix.obtain_burner.title"
     }
   },
   "requirements": [

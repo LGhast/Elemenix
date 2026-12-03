@@ -1161,6 +1161,120 @@
     {
       "id": "avaritia:tesseract",
       "required": false
+    },
+
+
+    {
+      "id": "graveyard:oak_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:oak_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:spruce_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:spruce_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:birch_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:birch_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:jungle_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:jungle_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:acacia_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:acacia_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:dark_oak_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:dark_oak_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:mangrove_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:mangrove_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:cherry_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:cherry_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:warped_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:warped_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:crimson_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:crimson_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:bamboo_coffin_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:bamboo_coffin_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:sarcophagus_base",
+      "required": false
+    },
+    {
+      "id": "graveyard:sarcophagus_lid",
+      "required": false
+    },
+    {
+      "id": "graveyard:altar",
+      "required": false
+    },
+    {
+      "id": "graveyard:altar_side",
+      "required": false
+    },
+    {
+      "id": "graveyard:altar_corner",
+      "required": false
+    },
+    {
+      "id": "graveyard:altar_center",
+      "required": false
     }
   ]
 }

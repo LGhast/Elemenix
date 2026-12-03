@@ -3,12 +3,12 @@ package net.lghast.elemenix.common.system.transfer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 
-public class SidedInvHandler implements IItemHandler {
+public class SidedInvHandler implements IItemHandlerModifiable {
     private final WorldlyContainer container;
 
     @Nullable
@@ -42,6 +42,15 @@ public class SidedInvHandler implements IItemHandler {
     @Override
     public @NotNull ItemStack getStackInSlot(int slot) {
         return isExposed(slot) ? container.getItem(slot).copy() : ItemStack.EMPTY;
+    }
+
+    @Override
+    public void setStackInSlot(int slot, @NotNull ItemStack stack) {
+        if (!isExposed(slot)) {
+            return;
+        }
+        container.setChanged();
+        container.setItem(slot, stack);
     }
 
     @Override

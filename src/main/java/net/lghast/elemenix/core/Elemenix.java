@@ -1,15 +1,14 @@
 package net.lghast.elemenix.core;
 
-import net.lghast.elemenix.client.misc.Palette;
 import net.minecraft.network.chat.Component;
 
 public enum Elemenix {
-    ORGANIX("elemenix.elemenix.organix", Palette.ORGANIX, 0),
-    TERRIX("elemenix.elemenix.terrix", Palette.TERRIX, 1),
-    FLUMIX("elemenix.elemenix.flumix", Palette.FLUMIX, 2),
-    METALLIX("elemenix.elemenix.metallix", Palette.METALLIX, 3),
-    ENERGIX("elemenix.elemenix.energix", Palette.ENERGIX, 4),
-    ARCANIX("elemenix.elemenix.arcanix", Palette.ARCANIX, 5);
+    ORGANIX("elemenix.elemenix.organix", 0xFF12C414, 0),
+    TERRIX("elemenix.elemenix.terrix", 0xFFC44A12, 1),
+    FLUMIX("elemenix.elemenix.flumix", 0xFF2A86E2, 2),
+    METALLIX("elemenix.elemenix.metallix", 0xFF7C8A9E, 3),
+    ENERGIX("elemenix.elemenix.energix", 0xFFFD9942, 4),
+    ARCANIX("elemenix.elemenix.arcanix", 0xFFC146EB, 5);
 
     private final String name;
     private final int color;

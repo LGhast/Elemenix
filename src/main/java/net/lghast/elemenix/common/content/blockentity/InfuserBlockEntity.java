@@ -2,6 +2,7 @@ package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.InfuserBlock;
+import net.lghast.elemenix.common.content.block.ThreeStateDeviceBlock;
 import net.lghast.elemenix.common.content.item.RemoteStorageItem;
 import net.lghast.elemenix.common.content.item.StorageItem;
 import net.lghast.elemenix.common.system.datacomponent.ElemenicStorage;
@@ -172,7 +173,7 @@ public class InfuserBlockEntity extends BaseContainerBlockEntity implements Worl
         }
 
         if (wasWorking != isWorking || wasDisabled != disabled) {
-            level.setBlock(pos, state.setValue(InfuserBlock.WORKING, isWorking).setValue(InfuserBlock.DISABLED, disabled), Block.UPDATE_ALL);
+            level.setBlock(pos, ThreeStateDeviceBlock.setDeviceState(state, isWorking, disabled), Block.UPDATE_ALL);
         }
     }
 
@@ -245,14 +246,18 @@ public class InfuserBlockEntity extends BaseContainerBlockEntity implements Worl
         return slot == STORAGE_SLOT && stack.getItem() instanceof StorageItem;
     }
 
+    private static final int[] NO_SLOTS = new int[0];
+    private static final int[] STORAGE_SLOTS = new int[]{STORAGE_SLOT};
+
     @Override
     public int @NotNull [] getSlotsForFace(Direction side) {
-        return new int[0];
+        return side == Direction.DOWN ? NO_SLOTS : STORAGE_SLOTS;
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack stack, @org.jetbrains.annotations.Nullable Direction direction) {
-        return false;
+        return direction != null && direction != Direction.DOWN
+                && index == STORAGE_SLOT && stack.getItem() instanceof StorageItem;
     }
 
     @Override

@@ -2,6 +2,7 @@ package net.lghast.elemenix.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.lghast.elemenix.client.misc.ModKeyBindings;
+import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.client.screen.widget.SmallCheckbox;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
@@ -48,7 +49,6 @@ public class MemorizerBoxScreen extends AbstractContainerScreen<MemorizerBoxMenu
     private static final int ITEM_Y_OFFSET = -15;
     private static final int CHECK_X = 165;
     private static final int CHECK_Y = 6;
-    private static final int GHOST_OVERLAY_COLOR = 0x808B8B8B;
 
     private SmallCheckbox styleLockCheckbox;
 
@@ -165,7 +165,7 @@ public class MemorizerBoxScreen extends AbstractContainerScreen<MemorizerBoxMenu
         ItemIconRenderer.render(graphics, stack, x, y);
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 200);
-        graphics.fill(x, y, x + 16, y + 16, GHOST_OVERLAY_COLOR);
+        graphics.fill(x, y, x + 16, y + 16, Palette.GHOST);
         graphics.pose().popPose();
     }
 

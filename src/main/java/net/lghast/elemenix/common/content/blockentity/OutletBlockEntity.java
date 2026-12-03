@@ -3,6 +3,7 @@ package net.lghast.elemenix.common.content.blockentity;
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.ChannelBlock;
 import net.lghast.elemenix.common.content.block.OutletBlock;
+import net.lghast.elemenix.common.content.block.ThreeStateDeviceBlock;
 import net.lghast.elemenix.common.content.block.ShuntBlock;
 import net.lghast.elemenix.common.content.block.AbstractTransformerBlock;
 import net.lghast.elemenix.config.CommonConfig;
@@ -29,14 +30,14 @@ public class OutletBlockEntity extends BlockEntity {
     public static final int DEFAULT_OUTPUT_PERCENT = 100;
     public static final int MIN_OUTPUT_PERCENT = 0;
     public static final int MAX_OUTPUT_PERCENT = 100;
-    public static final int OUTPUT_INTERVAL = 20;
-    public static final int MAX_PATH_LENGTH = 16;
 
     private int outputPercent = DEFAULT_OUTPUT_PERCENT;
     private int outputTimer = 0;
     private int workGrace = 0;
     @Nullable
     private PathCache cachedPath = null;
+    @Nullable
+    private FailedPath failedPath = null;
 
     private final ContainerData dataAccess = new ContainerData() {
         @Override
@@ -85,13 +86,14 @@ public class OutletBlockEntity extends BlockEntity {
         if (disabled) {
             outputTimer = 0;
             cachedPath = null;
+            failedPath = null;
         } else {
             PathCache path = resolvePath(level);
             ElemenixHolder source = path == null ? null : path.sourceHolder();
             ElemenixHolder target = path == null ? null : path.targetHolder();
             if (source != null && target != null && source != target && canTransfer(source, target)) {
                 outputTimer++;
-                if (outputTimer >= OUTPUT_INTERVAL) {
+                if (outputTimer >= CommonConfig.OUTLET_OUTPUT_INTERVAL.get()) {
                     outputTimer = 0;
                     transfer(source, target);
                 }
@@ -109,7 +111,7 @@ public class OutletBlockEntity extends BlockEntity {
         }
 
         if (wasWorking != isWorking || wasDisabled != disabled) {
-            level.setBlock(pos, state.setValue(OutletBlock.WORKING, isWorking).setValue(OutletBlock.DISABLED, disabled), Block.UPDATE_ALL);
+            level.setBlock(pos, ThreeStateDeviceBlock.setDeviceState(state, isWorking, disabled), Block.UPDATE_ALL);
         }
     }
 
@@ -118,6 +120,10 @@ public class OutletBlockEntity extends BlockEntity {
         PathCache cached = this.cachedPath;
         if (cached != null && cached.isValid(level, this)) {
             return cached;
+        }
+        FailedPath failed = this.failedPath;
+        if (failed != null && failed.isValid(level, this)) {
+            return null;
         }
         PathCache rebuilt = buildPath(level);
         this.cachedPath = rebuilt;
@@ -128,12 +134,14 @@ public class OutletBlockEntity extends BlockEntity {
     private PathCache buildPath(Level level) {
         BlockState outletState = getBlockState();
         if (!(outletState.getBlock() instanceof OutletBlock)) {
+            failedPath = null;
             return null;
         }
         Direction facing = outletState.getValue(OutletBlock.FACING);
         BlockPos sourcePos = worldPosition.relative(facing.getOpposite());
         BlockEntity source = level.getBlockEntity(sourcePos);
         if (!(source instanceof ElemenixHolder)) {
+            rememberFailure(facing, List.of(), List.of(), sourcePos, level.getBlockState(sourcePos));
             return null;
         }
 
@@ -142,28 +150,74 @@ public class OutletBlockEntity extends BlockEntity {
         List<BlockPos> positions = new ArrayList<>();
         List<BlockState> states = new ArrayList<>();
 
-        for (int i = 0; i < MAX_PATH_LENGTH; i++) {
+        int maxChannels = CommonConfig.OUTLET_MAX_CHANNEL_LENGTH.get();
+        for (int i = 0; i < maxChannels; i++) {
             cursor = cursor.relative(current);
             BlockState state = level.getBlockState(cursor);
 
-            if (state.getBlock() instanceof ChannelBlock) {
-                if (state.getValue(ChannelBlock.INPUT) != current.getOpposite()) {
-                    return null;
-                }
-                positions.add(cursor.immutable());
-                states.add(state);
-                current = state.getValue(ChannelBlock.FACING);
-            } else {
-                BlockEntity target = level.getBlockEntity(cursor);
-                if (!(target instanceof ElemenixHolder)) {
-                    return null;
-                }
-                return new PathCache(facing, sourcePos, source,
-                        positions.toArray(BlockPos[]::new), states.toArray(BlockState[]::new),
-                        cursor.immutable(), state.getBlock(), target);
+            if (!(state.getBlock() instanceof ChannelBlock)) {
+                return connectTarget(level, facing, sourcePos, source, positions, states, cursor, state);
             }
+            if (state.getValue(ChannelBlock.INPUT) != current.getOpposite()) {
+                rememberFailure(facing, positions, states, cursor, state);
+                return null;
+            }
+            positions.add(cursor.immutable());
+            states.add(state);
+            current = state.getValue(ChannelBlock.FACING);
         }
-        return null;
+
+        cursor = cursor.relative(current);
+        BlockState state = level.getBlockState(cursor);
+        if (state.getBlock() instanceof ChannelBlock) {
+            rememberFailure(facing, positions, states, cursor, state);
+            return null;
+        }
+        return connectTarget(level, facing, sourcePos, source, positions, states, cursor, state);
+    }
+
+    @Nullable
+    private PathCache connectTarget(Level level, Direction facing, BlockPos sourcePos, BlockEntity source,
+                                    List<BlockPos> positions, List<BlockState> states,
+                                    BlockPos targetPos, BlockState targetState) {
+        BlockEntity target = level.getBlockEntity(targetPos);
+        if (!(target instanceof ElemenixHolder)) {
+            rememberFailure(facing, positions, states, targetPos, targetState);
+            return null;
+        }
+        failedPath = null;
+        return new PathCache(facing, sourcePos, source,
+                positions.toArray(BlockPos[]::new), states.toArray(BlockState[]::new),
+                targetPos.immutable(), targetState.getBlock(), target);
+    }
+
+    private void rememberFailure(Direction facing, List<BlockPos> positions, List<BlockState> states,
+                                 BlockPos failPos, BlockState failState) {
+        this.failedPath = new FailedPath(facing,
+                positions.toArray(BlockPos[]::new), states.toArray(BlockState[]::new),
+                failPos.immutable(), failState, CommonConfig.OUTLET_MAX_CHANNEL_LENGTH.get());
+    }
+
+    private record FailedPath(Direction facing, BlockPos[] positions, BlockState[] states,
+                              BlockPos failPos, BlockState failState, int maxChannels) {
+        private boolean isValid(Level level, OutletBlockEntity outlet) {
+            BlockState outletState = outlet.getBlockState();
+            if (!(outletState.getBlock() instanceof OutletBlock)) {
+                return false;
+            }
+            if (outletState.getValue(OutletBlock.FACING) != facing) {
+                return false;
+            }
+            if (CommonConfig.OUTLET_MAX_CHANNEL_LENGTH.get() != maxChannels) {
+                return false;
+            }
+            for (int i = 0; i < positions.length; i++) {
+                if (level.getBlockState(positions[i]) != states[i]) {
+                    return false;
+                }
+            }
+            return level.getBlockState(failPos) == failState;
+        }
     }
 
     private static final class PathCache {
@@ -195,6 +249,9 @@ public class OutletBlockEntity extends BlockEntity {
                 return false;
             }
             if (outletState.getValue(OutletBlock.FACING) != facing) {
+                return false;
+            }
+            if (positions.length > CommonConfig.OUTLET_MAX_CHANNEL_LENGTH.get()) {
                 return false;
             }
             if (level.getBlockEntity(sourcePos) != source) {

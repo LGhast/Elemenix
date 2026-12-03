@@ -20,8 +20,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -33,10 +31,8 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
-public class InfuserBlock extends BaseEntityBlock {
+public class InfuserBlock extends ThreeStateDeviceBlock {
     public static final MapCodec<InfuserBlock> CODEC = simpleCodec(InfuserBlock::new);
-    public static final BooleanProperty WORKING = BooleanProperty.create("working");
-    public static final BooleanProperty DISABLED = BooleanProperty.create("disabled");
 
     private static final VoxelShape COLLISION_SHAPE = Shapes.or(
             Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
@@ -51,11 +47,6 @@ public class InfuserBlock extends BaseEntityBlock {
     @Override
     protected @NotNull MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WORKING, DISABLED);
     }
 
     @Override

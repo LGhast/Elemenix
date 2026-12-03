@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.18.8
+
+- Added compatibility with The Graveyard: its items now have Elemenix constituents, and its ossuary carving recipes are supported. Also adjusted the Elemenix constituents of vanilla Coal and Charcoal.
+- Added config options for the maximum Channel length and the transfer interval of the Elemenic Outlet. The Channel length counts only Channels and does not include the Outlet or the target block.
+- Added config options for a developer name list and for allowing the Memory Registrar's developer mode.
+- Hoppers and item transport blocks from other mods can now insert an Elemenic Storage into the Elemenic Infuser from any side except the bottom.
+- Added a compatibility interface so other mods can read and write Elemenix in blocks that store it.
+- Improved compatibility with item transport systems from other mods when inserting items into Elemenic device blocks.
+- Fixed Imitforging not consuming Energix when only a single item was placed in the target slot, allowing unlimited free Imitforging.
+- Fixed the Elemenic Comparator's threshold overflowing when using the trillion unit, which could reverse its comparisons.
+- Fixed the Elemenic Deconstructor not accepting items from other mods' item transport blocks.
+- Fixed the Elemenic Analysis Terminal being able to record items into a Memorizer when non-creative recording was disabled in the config.
+- Fixed the six Essence-to-Essenplex recipes not appearing in the recipe book until an Essenplex had already been crafted.
+- Fixed an issue where invalid entries sent to the Substance or Witchcraft Printer could make its saved disabled-item list grow without limit.
+- Improved performance by reducing unnecessary work in idle Printers, bound Shunt groups, and disconnected Outlets, and by making the Memory Registrar's search and several GUIs faster.
+- Improved code structure and internal data handling.
+
 ## 1.18.7
 
 - Added a unified search syntax to the Elemenic Analysis Terminal and Memory Registrar. Use `@namespace` / `@@namespace` for fuzzy and exact namespace filters, `#tag` / `##tag` for fuzzy and exact tag filters, and `O>20`-style constituent filters. Separate rules with semicolons, keep the item name last, and use pinyin in the name search if desired.

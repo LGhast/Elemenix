@@ -52,18 +52,9 @@ public class ModAdvancementProvider extends AdvancementProvider {
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/root"), existingFileHelper);
 
-            AdvancementHolder obtainComparator = Advancement.Builder.advancement()
-                    .parent(rootAdvancement)
-                    .display(
-                            ModBlocks.ELEMENIC_COMPARATOR,
-                            Component.translatable("advancements.elemenix.obtain_comparator.title"),
-                            Component.translatable("advancements.elemenix.obtain_comparator.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainComparator = display(Advancement.Builder.advancement()
+                            .parent(rootAdvancement),
+                    new ItemStack(ModBlocks.ELEMENIC_COMPARATOR.asItem()), "obtain_comparator", AdvancementType.TASK, false)
                     .addCriterion("get_comparator", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.ELEMENIC_COMPARATOR.get()).build()
                     ))
@@ -72,33 +63,15 @@ public class ModAdvancementProvider extends AdvancementProvider {
             ItemStack comparatorChainIcon = new ItemStack(ModBlocks.ELEMENIC_COMPARATOR.asItem());
             comparatorChainIcon.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 
-            AdvancementHolder overengineered = Advancement.Builder.advancement()
-                    .parent(obtainComparator)
-                    .display(
-                            comparatorChainIcon,
-                            Component.translatable("advancements.elemenix.overengineered.title"),
-                            Component.translatable("advancements.elemenix.overengineered.description"),
-                            null,
-                            AdvancementType.CHALLENGE,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder overengineered = display(Advancement.Builder.advancement()
+                            .parent(obtainComparator),
+                    comparatorChainIcon, "overengineered", AdvancementType.CHALLENGE, false)
                     .addCriterion("chain", ComparatorChainTrigger.chain())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/overengineered"), existingFileHelper);
 
-            AdvancementHolder obtainMemorizer = Advancement.Builder.advancement()
-                    .parent(rootAdvancement)
-                    .display(
-                            ModItems.ELEMENIC_MEMORIZER,
-                            Component.translatable("advancements.elemenix.obtain_memorizer.title"),
-                            Component.translatable("advancements.elemenix.obtain_memorizer.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainMemorizer = display(Advancement.Builder.advancement()
+                            .parent(rootAdvancement),
+                    new ItemStack(ModItems.ELEMENIC_MEMORIZER.asItem()), "obtain_memorizer", AdvancementType.TASK, false)
                     .addCriterion("get_elemenic_memorizer", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.ELEMENIC_MEMORIZER.get()).build()
                     ))
@@ -107,244 +80,109 @@ public class ModAdvancementProvider extends AdvancementProvider {
             ItemStack styledMemorizerIcon = new ItemStack(ModItems.ELEMENIC_MEMORIZER.get());
             styledMemorizerIcon.set(ModDataComponents.STYLE, new Style(21));
 
-            AdvancementHolder obtainStyle = Advancement.Builder.advancement()
-                    .parent(obtainMemorizer)
-                    .display(
-                            styledMemorizerIcon,
-                            Component.translatable("advancements.elemenix.obtain_style.title"),
-                            Component.translatable("advancements.elemenix.obtain_style.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainStyle = display(Advancement.Builder.advancement()
+                            .parent(obtainMemorizer),
+                    styledMemorizerIcon, "obtain_style", AdvancementType.TASK, false)
                     .addCriterion("style", StyleTrigger.style())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_style"), existingFileHelper);
 
-            AdvancementHolder enrichEssence = Advancement.Builder.advancement()
-                    .parent(rootAdvancement)
-                    .display(
-                            ModItems.ENERGIX_ESSENCE,
-                            Component.translatable("advancements.elemenix.enrich_essence.title"),
-                            Component.translatable("advancements.elemenix.enrich_essence.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder enrichEssence = display(Advancement.Builder.advancement()
+                            .parent(rootAdvancement),
+                    new ItemStack(ModItems.ENERGIX_ESSENCE.asItem()), "enrich_essence", AdvancementType.TASK, false)
                     .addCriterion("get_essence", EnrichTrigger.enrich())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/enrich_essence"), existingFileHelper);
 
-            AdvancementHolder enrichEquilibrium = Advancement.Builder.advancement()
-                    .parent(enrichEssence)
-                    .display(
-                            ModItems.ELEMENIC_EQUILIBRIUM,
-                            Component.translatable("advancements.elemenix.enrich_equilibrium.title"),
-                            Component.translatable("advancements.elemenix.enrich_equilibrium.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder enrichEquilibrium = display(Advancement.Builder.advancement()
+                            .parent(enrichEssence),
+                    new ItemStack(ModItems.ELEMENIC_EQUILIBRIUM.asItem()), "enrich_equilibrium", AdvancementType.TASK, false)
                     .addCriterion("get_equilibrium", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModTags.EQUILIBRIUM).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/enrich_equilibrium"), existingFileHelper);
 
-            AdvancementHolder obtainTransformer = Advancement.Builder.advancement()
-                    .parent(enrichEssence)
-                    .display(
-                            ModItems.TRANSFORMING_CHIP,
-                            Component.translatable("advancements.elemenix.obtain_transformer.title"),
-                            Component.translatable("advancements.elemenix.obtain_transformer.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainTransformer = display(Advancement.Builder.advancement()
+                            .parent(enrichEssence),
+                    new ItemStack(ModItems.TRANSFORMING_CHIP.asItem()), "obtain_transformer", AdvancementType.TASK, false)
                     .addCriterion("get_transformer", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModTags.ELEMENIC_TRANSFORMERS).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_transformer"), existingFileHelper);
 
-            AdvancementHolder obtainTank = Advancement.Builder.advancement()
-                    .parent(rootAdvancement)
-                    .display(
-                            ModBlocks.ELEMENIC_TANK,
-                            Component.translatable("advancements.elemenix.obtain_tank.title"),
-                            Component.translatable("advancements.elemenix.obtain_tank.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainTank = display(Advancement.Builder.advancement()
+                            .parent(rootAdvancement),
+                    new ItemStack(ModBlocks.ELEMENIC_TANK.asItem()), "obtain_tank", AdvancementType.TASK, false)
                     .addCriterion("get_tank", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.ELEMENIC_TANK).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_tank"), existingFileHelper);
 
-            AdvancementHolder obtainDeconstructor = Advancement.Builder.advancement()
-                    .parent(obtainTank)
-                    .display(
-                            ModBlocks.ELEMENIC_DECONSTRUCTOR,
-                            Component.translatable("advancements.elemenix.obtain_deconstructor.title"),
-                            Component.translatable("advancements.elemenix.obtain_deconstructor.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainDeconstructor = display(Advancement.Builder.advancement()
+                            .parent(obtainTank),
+                    new ItemStack(ModBlocks.ELEMENIC_DECONSTRUCTOR.asItem()), "obtain_deconstructor", AdvancementType.TASK, false)
                     .addCriterion("get_deconstructor", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.ELEMENIC_DECONSTRUCTOR).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_deconstructor"), existingFileHelper);
 
-            AdvancementHolder obtainInfuser = Advancement.Builder.advancement()
-                    .parent(obtainDeconstructor)
-                    .display(
-                            ModBlocks.ELEMENIC_INFUSER,
-                            Component.translatable("advancements.elemenix.obtain_infuser.title"),
-                            Component.translatable("advancements.elemenix.obtain_infuser.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainInfuser = display(Advancement.Builder.advancement()
+                            .parent(obtainDeconstructor),
+                    new ItemStack(ModBlocks.ELEMENIC_INFUSER.asItem()), "obtain_infuser", AdvancementType.TASK, false)
                     .addCriterion("get_infuser", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.ELEMENIC_INFUSER).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_infuser"), existingFileHelper);
 
-            AdvancementHolder obtainEnricher = Advancement.Builder.advancement()
-                    .parent(enrichEssence)
-                    .display(
-                            ModBlocks.ELEMENIC_ENRICHER,
-                            Component.translatable("advancements.elemenix.obtain_enricher.title"),
-                            Component.translatable("advancements.elemenix.obtain_enricher.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainEnricher = display(Advancement.Builder.advancement()
+                            .parent(enrichEssence),
+                    new ItemStack(ModBlocks.ELEMENIC_ENRICHER.asItem()), "obtain_enricher", AdvancementType.TASK, false)
                     .addCriterion("get_enricher", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.ELEMENIC_ENRICHER).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_enricher"), existingFileHelper);
 
-            AdvancementHolder obtainEjector = Advancement.Builder.advancement()
-                    .parent(obtainTank)
-                    .display(
-                            ModBlocks.ELEMENIC_EJECTOR,
-                            Component.translatable("advancements.elemenix.obtain_ejector.title"),
-                            Component.translatable("advancements.elemenix.obtain_ejector.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainEjector = display(Advancement.Builder.advancement()
+                            .parent(obtainTank),
+                    new ItemStack(ModBlocks.ELEMENIC_EJECTOR.asItem()), "obtain_ejector", AdvancementType.TASK, false)
                     .addCriterion("get_ejector", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.ELEMENIC_EJECTOR).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_ejector"), existingFileHelper);
 
-            AdvancementHolder bindShunts = Advancement.Builder.advancement()
-                    .parent(obtainEjector)
-                    .display(
-                            ModBlocks.ELEMENIC_SHUNT,
-                            Component.translatable("advancements.elemenix.bind_shunts.title"),
-                            Component.translatable("advancements.elemenix.bind_shunts.description"),
-                            null,
-                            AdvancementType.CHALLENGE,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder bindShunts = display(Advancement.Builder.advancement()
+                            .parent(obtainEjector),
+                    new ItemStack(ModBlocks.ELEMENIC_SHUNT.asItem()), "bind_shunts", AdvancementType.CHALLENGE, false)
                     .addCriterion("bind_shunts", ShuntBindTrigger.bind())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/bind_shunts"), existingFileHelper);
 
-            AdvancementHolder obtainStraightener = Advancement.Builder.advancement()
-                    .parent(rootAdvancement)
-                    .display(
-                            ModItems.FLOW_STRAIGHTENER,
-                            Component.translatable("advancements.elemenix.obtain_flow_straightener.title"),
-                            Component.translatable("advancements.elemenix.obtain_flow_straightener.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainStraightener = display(Advancement.Builder.advancement()
+                            .parent(rootAdvancement),
+                    new ItemStack(ModItems.FLOW_STRAIGHTENER.asItem()), "obtain_flow_straightener", AdvancementType.TASK, false)
                     .addCriterion("get_straightener", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.FLOW_STRAIGHTENER).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_flow_straightener"), existingFileHelper);
 
-            AdvancementHolder waxOnMemorizer = Advancement.Builder.advancement()
-                    .parent(obtainMemorizer)
-                    .display(
-                            Items.HONEYCOMB,
-                            Component.translatable("advancements.elemenix.wax_on_memorizer.title"),
-                            Component.translatable("advancements.elemenix.wax_on_memorizer.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder waxOnMemorizer = display(Advancement.Builder.advancement()
+                            .parent(obtainMemorizer),
+                    new ItemStack(Items.HONEYCOMB), "wax_on_memorizer", AdvancementType.TASK, false)
                     .addCriterion("wax_on", WaxOnTrigger.waxOn())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/wax_on_memorizer"), existingFileHelper);
 
-            AdvancementHolder waxOffMemorizer = Advancement.Builder.advancement()
-                    .parent(waxOnMemorizer)
-                    .display(
-                            Items.NETHERITE_AXE,
-                            Component.translatable("advancements.elemenix.wax_off_memorizer.title"),
-                            Component.translatable("advancements.elemenix.wax_off_memorizer.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder waxOffMemorizer = display(Advancement.Builder.advancement()
+                            .parent(waxOnMemorizer),
+                    new ItemStack(Items.NETHERITE_AXE), "wax_off_memorizer", AdvancementType.TASK, false)
                     .addCriterion("wax_off", WaxOffTrigger.waxOff())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/wax_off_memorizer"), existingFileHelper);
 
-            AdvancementHolder closeValve = Advancement.Builder.advancement()
-                    .parent(obtainStraightener)
-                    .display(
-                            ModItems.THROTTLE_VALVE,
-                            Component.translatable("advancements.elemenix.close_throttle_valve.title"),
-                            Component.translatable("advancements.elemenix.close_throttle_valve.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder closeValve = display(Advancement.Builder.advancement()
+                            .parent(obtainStraightener),
+                    new ItemStack(ModItems.THROTTLE_VALVE.asItem()), "close_throttle_valve", AdvancementType.TASK, false)
                     .addCriterion("close_outlet", ValveTrigger.outletClosed())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/close_throttle_valve"), existingFileHelper);
 
-            AdvancementHolder novicePlumber = Advancement.Builder.advancement()
-                    .parent(closeValve)
-                    .display(
-                            ModItems.WRENCH,
-                            Component.translatable("advancements.elemenix.novice_plumber.title"),
-                            Component.translatable("advancements.elemenix.novice_plumber.description"),
-                            null,
-                            AdvancementType.GOAL,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder novicePlumber = display(Advancement.Builder.advancement()
+                            .parent(closeValve),
+                    new ItemStack(ModItems.WRENCH.asItem()), "novice_plumber", AdvancementType.GOAL, false)
                     .addCriterion("get_equipment", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.ELEMENIC_CHANNEL.get()).build(),
                             ItemPredicate.Builder.item().of(ModTags.ELEMENIC_OUTLETS).build(),
@@ -352,282 +190,129 @@ public class ModAdvancementProvider extends AdvancementProvider {
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/novice_plumber"), existingFileHelper);
 
-            AdvancementHolder obtainSubstancePrinter = Advancement.Builder.advancement()
-                    .parent(obtainTank)
-                    .display(
-                            ModBlocks.SUBSTANCE_PRINTER,
-                            Component.translatable("advancements.elemenix.obtain_substance_printer.title"),
-                            Component.translatable("advancements.elemenix.obtain_substance_printer.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainSubstancePrinter = display(Advancement.Builder.advancement()
+                            .parent(obtainTank),
+                    new ItemStack(ModBlocks.SUBSTANCE_PRINTER.asItem()), "obtain_substance_printer", AdvancementType.TASK, false)
                     .addCriterion("get_substance_printer", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.SUBSTANCE_PRINTER.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_substance_printer"), existingFileHelper);
 
-            AdvancementHolder obtainAnalyticalWrench = Advancement.Builder.advancement()
-                    .parent(novicePlumber)
-                    .display(
-                            ModItems.ANALYTICAL_WRENCH,
-                            Component.translatable("advancements.elemenix.obtain_analytical_wrench.title"),
-                            Component.translatable("advancements.elemenix.obtain_analytical_wrench.description"),
-                            null,
-                            AdvancementType.CHALLENGE,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainAnalyticalWrench = display(Advancement.Builder.advancement()
+                            .parent(novicePlumber),
+                    new ItemStack(ModItems.ANALYTICAL_WRENCH.asItem()), "obtain_analytical_wrench", AdvancementType.CHALLENGE, false)
                     .addCriterion("get_analytical_wrench", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.ANALYTICAL_WRENCH.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_analytical_wrench"), existingFileHelper);
 
-            AdvancementHolder obtainBurner = Advancement.Builder.advancement()
-                    .parent(rootAdvancement)
-                    .display(
-                            ModItems.MEMORY_BURNER,
-                            Component.translatable("advancements.elemenix.obtain_memory_burner.title"),
-                            Component.translatable("advancements.elemenix.obtain_memory_burner.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainBurner = display(Advancement.Builder.advancement()
+                            .parent(rootAdvancement),
+                    new ItemStack(ModItems.MEMORY_BURNER.asItem()), "obtain_burner", AdvancementType.TASK, false)
                     .addCriterion("get_burner", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.MEMORY_BURNER).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_burner"), existingFileHelper);
 
-            AdvancementHolder obtainReplicator = Advancement.Builder.advancement()
-                    .parent(obtainBurner)
-                    .display(
-                            ModBlocks.MEMORIZER_REPLICATOR,
-                            Component.translatable("advancements.elemenix.obtain_replicator.title"),
-                            Component.translatable("advancements.elemenix.obtain_replicator.description"),
-                            null,
-                            AdvancementType.GOAL,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainReplicator = display(Advancement.Builder.advancement()
+                            .parent(obtainBurner),
+                    new ItemStack(ModBlocks.MEMORIZER_REPLICATOR.asItem()), "obtain_replicator", AdvancementType.GOAL, false)
                     .addCriterion("get_replicator", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.MEMORIZER_REPLICATOR).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_replicator"), existingFileHelper);
 
-            AdvancementHolder obtainFondantCake = Advancement.Builder.advancement()
-                    .parent(obtainStyle)
-                    .display(
-                            ModItems.FONDANT_CAKE,
-                            Component.translatable("advancements.elemenix.obtain_fondant_cake.title"),
-                            Component.translatable("advancements.elemenix.obtain_fondant_cake.description"),
-                            null,
-                            AdvancementType.CHALLENGE,
-                            true,
-                            true,
-                            true
-                    )
+            AdvancementHolder obtainFondantCake = display(Advancement.Builder.advancement()
+                            .parent(obtainStyle),
+                    new ItemStack(ModItems.FONDANT_CAKE.asItem()), "obtain_fondant_cake", AdvancementType.CHALLENGE, true)
                     .addCriterion("get_fondant_cake", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.FONDANT_CAKE.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_fondant_cake"), existingFileHelper);
 
-            AdvancementHolder obtainStorage = Advancement.Builder.advancement()
-                    .parent(obtainInfuser)
-                    .display(
-                            ModItems.ELEMENIC_STORAGE,
-                            Component.translatable("advancements.elemenix.obtain_storage.title"),
-                            Component.translatable("advancements.elemenix.obtain_storage.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainStorage = display(Advancement.Builder.advancement()
+                            .parent(obtainInfuser),
+                    new ItemStack(ModItems.ELEMENIC_STORAGE.asItem()), "obtain_storage", AdvancementType.TASK, false)
                     .addCriterion("get_storage", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.ELEMENIC_STORAGE.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_storage"), existingFileHelper);
 
-            AdvancementHolder obtainRemoteStorage = Advancement.Builder.advancement()
-                    .parent(obtainStorage)
-                    .display(
-                            ModItems.REMOTE_ELEMENIC_STORAGE,
-                            Component.translatable("advancements.elemenix.obtain_remote_storage.title"),
-                            Component.translatable("advancements.elemenix.obtain_remote_storage.description"),
-                            null,
-                            AdvancementType.GOAL,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainRemoteStorage = display(Advancement.Builder.advancement()
+                            .parent(obtainStorage),
+                    new ItemStack(ModItems.REMOTE_ELEMENIC_STORAGE.asItem()), "obtain_remote_storage", AdvancementType.GOAL, false)
                     .addCriterion("get_remote_storage", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.REMOTE_ELEMENIC_STORAGE.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_remote_storage"), existingFileHelper);
 
-            AdvancementHolder scanContainer = Advancement.Builder.advancement()
-                    .parent(rootAdvancement)
-                    .display(
-                            ModItems.ELEMENIC_SCANNER,
-                            Component.translatable("advancements.elemenix.scan_container.title"),
-                            Component.translatable("advancements.elemenix.scan_container.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder scanContainer = display(Advancement.Builder.advancement()
+                            .parent(rootAdvancement),
+                    new ItemStack(ModItems.ELEMENIC_SCANNER.asItem()), "scan_container", AdvancementType.TASK, false)
                     .addCriterion("scan_container", ScanTrigger.scan())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/scan_container"), existingFileHelper);
 
-            AdvancementHolder obtainScanningStorage = Advancement.Builder.advancement()
-                    .parent(scanContainer)
-                    .display(
-                            ModItems.SCANNING_STORAGE,
-                            Component.translatable("advancements.elemenix.obtain_scanning_storage.title"),
-                            Component.translatable("advancements.elemenix.obtain_scanning_storage.description"),
-                            null,
-                            AdvancementType.GOAL,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainScanningStorage = display(Advancement.Builder.advancement()
+                            .parent(scanContainer),
+                    new ItemStack(ModItems.SCANNING_STORAGE.asItem()), "obtain_scanning_storage", AdvancementType.GOAL, false)
                     .addCriterion("get_scanning_storage", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.SCANNING_STORAGE.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_scanning_storage"), existingFileHelper);
 
-            AdvancementHolder obtainAnalysisTerminal = Advancement.Builder.advancement()
-                    .parent(enrichEquilibrium)
-                    .display(
-                            ModItems.ANALYSIS_TERMINAL,
-                            Component.translatable("advancements.elemenix.obtain_analysis_terminal.title"),
-                            Component.translatable("advancements.elemenix.obtain_analysis_terminal.description"),
-                            null,
-                            AdvancementType.CHALLENGE,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainAnalysisTerminal = display(Advancement.Builder.advancement()
+                            .parent(enrichEquilibrium),
+                    new ItemStack(ModItems.ANALYSIS_TERMINAL.asItem()), "obtain_analysis_terminal", AdvancementType.CHALLENGE, false)
                     .addCriterion("get_analysis_terminal", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.ANALYSIS_TERMINAL.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_analysis_terminal"), existingFileHelper);
 
-            AdvancementHolder mineralize = Advancement.Builder.advancement()
-                    .parent(obtainTransformer)
-                    .display(
-                            ModBlocks.GEOLOGICAL_SIMULATOR,
-                            Component.translatable("advancements.elemenix.mineralize.title"),
-                            Component.translatable("advancements.elemenix.mineralize.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder mineralize = display(Advancement.Builder.advancement()
+                            .parent(obtainTransformer),
+                    new ItemStack(ModBlocks.GEOLOGICAL_SIMULATOR.asItem()), "mineralize", AdvancementType.TASK, false)
                     .addCriterion("mineralize", MineralizeTrigger.mineralize())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/mineralize"), existingFileHelper);
 
-            AdvancementHolder germinate = Advancement.Builder.advancement()
-                    .parent(obtainTransformer)
-                    .display(
-                            ModBlocks.GERMINAL_ACCELERATOR,
-                            Component.translatable("advancements.elemenix.germinate.title"),
-                            Component.translatable("advancements.elemenix.germinate.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder germinate = display(Advancement.Builder.advancement()
+                            .parent(obtainTransformer),
+                    new ItemStack(ModBlocks.GERMINAL_ACCELERATOR.asItem()), "germinate", AdvancementType.TASK, false)
                     .addCriterion("germinate", GerminateTrigger.germinate())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/germinate"), existingFileHelper);
 
-            AdvancementHolder imitforge = Advancement.Builder.advancement()
-                    .parent(obtainTransformer)
-                    .display(
-                            ModBlocks.METALLURGICAL_ACTIVATOR,
-                            Component.translatable("advancements.elemenix.imitforge.title"),
-                            Component.translatable("advancements.elemenix.imitforge.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder imitforge = display(Advancement.Builder.advancement()
+                            .parent(obtainTransformer),
+                    new ItemStack(ModBlocks.METALLURGICAL_ACTIVATOR.asItem()), "imitforge", AdvancementType.TASK, false)
                     .addCriterion("imitforge", ImitforgeTrigger.imitforge())
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/imitforge"), existingFileHelper);
 
-            AdvancementHolder obtainWitchcraftTrove = Advancement.Builder.advancement()
-                    .parent(rootAdvancement)
-                    .display(
-                            ModItems.WITCHCRAFT_TROVE,
-                            Component.translatable("advancements.elemenix.obtain_witchcraft_trove.title"),
-                            Component.translatable("advancements.elemenix.obtain_witchcraft_trove.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainWitchcraftTrove = display(Advancement.Builder.advancement()
+                            .parent(rootAdvancement),
+                    new ItemStack(ModItems.WITCHCRAFT_TROVE.asItem()), "obtain_witchcraft_trove", AdvancementType.TASK, false)
                     .addCriterion("get_witchcraft_trove", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.WITCHCRAFT_TROVE.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_witchcraft_trove"), existingFileHelper);
 
-            AdvancementHolder obtainWitchcraftMemorizer = Advancement.Builder.advancement()
-                    .parent(obtainWitchcraftTrove)
-                    .display(
-                            ModItems.WITCHCRAFT_MEMORIZER,
-                            Component.translatable("advancements.elemenix.obtain_witchcraft_memorizer.title"),
-                            Component.translatable("advancements.elemenix.obtain_witchcraft_memorizer.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainWitchcraftMemorizer = display(Advancement.Builder.advancement()
+                            .parent(obtainWitchcraftTrove),
+                    new ItemStack(ModItems.WITCHCRAFT_MEMORIZER.asItem()), "obtain_witchcraft_memorizer", AdvancementType.TASK, false)
                     .addCriterion("get_witchcraft_memorizer", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.WITCHCRAFT_MEMORIZER.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_witchcraft_memorizer"), existingFileHelper);
 
-            AdvancementHolder obtainWitchcraftPrinter = Advancement.Builder.advancement()
-                    .parent(obtainWitchcraftMemorizer)
-                    .display(
-                            ModBlocks.WITCHCRAFT_PRINTER,
-                            Component.translatable("advancements.elemenix.obtain_witchcraft_printer.title"),
-                            Component.translatable("advancements.elemenix.obtain_witchcraft_printer.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainWitchcraftPrinter = display(Advancement.Builder.advancement()
+                            .parent(obtainWitchcraftMemorizer),
+                    new ItemStack(ModBlocks.WITCHCRAFT_PRINTER.asItem()), "obtain_witchcraft_printer", AdvancementType.TASK, false)
                     .addCriterion("get_witchcraft_printer", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.WITCHCRAFT_PRINTER.get()).build()
                     ))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_witchcraft_printer"), existingFileHelper);
 
-            AdvancementHolder obtainMemoryRegistrar = Advancement.Builder.advancement()
-                    .parent(scanContainer)
-                    .display(
-                            ModItems.MEMORY_REGISTRAR,
-                            Component.translatable("advancements.elemenix.obtain_memory_registrar.title"),
-                            Component.translatable("advancements.elemenix.obtain_memory_registrar.description"),
-                            null,
-                            AdvancementType.TASK,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder obtainMemoryRegistrar = display(Advancement.Builder.advancement()
+                            .parent(scanContainer),
+                    new ItemStack(ModItems.MEMORY_REGISTRAR.asItem()), "obtain_memory_registrar", AdvancementType.TASK, false)
                     .addCriterion("get_memory_registrar", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.MEMORY_REGISTRAR.get()).build()
                     ))
@@ -636,20 +321,19 @@ public class ModAdvancementProvider extends AdvancementProvider {
             ItemStack memoryTorrentIcon = new ItemStack(ModItems.MEMORY_REGISTRAR.get());
             memoryTorrentIcon.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 
-            AdvancementHolder memoryTorrent = Advancement.Builder.advancement()
-                    .parent(obtainMemoryRegistrar)
-                    .display(
-                            memoryTorrentIcon,
-                            Component.translatable("advancements.elemenix.memory_torrent.title"),
-                            Component.translatable("advancements.elemenix.memory_torrent.description"),
-                            null,
-                            AdvancementType.CHALLENGE,
-                            true,
-                            true,
-                            false
-                    )
+            AdvancementHolder memoryTorrent = display(Advancement.Builder.advancement()
+                            .parent(obtainMemoryRegistrar),
+                    memoryTorrentIcon, "memory_torrent", AdvancementType.CHALLENGE, false)
                     .addCriterion("registered", MemoriesRegisteredTrigger.registered(64))
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/memory_torrent"), existingFileHelper);
+        }
+
+        private static Advancement.Builder display(Advancement.Builder builder, ItemStack icon, String id,
+                                                   AdvancementType type, boolean hidden) {
+            return builder.display(icon,
+                    Component.translatable("advancements.elemenix." + id + ".title"),
+                    Component.translatable("advancements.elemenix." + id + ".description"),
+                    null, type, true, true, hidden);
         }
     }
 }

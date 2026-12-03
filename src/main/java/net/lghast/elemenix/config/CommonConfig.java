@@ -68,8 +68,13 @@ public class CommonConfig {
 
     public static final ModConfigSpec.DoubleValue EJECTOR_FRONT_BONUS;
     public static ModConfigSpec.IntValue OUTLET_MAX_OUTPUT_PER_TYPE;
+    public static ModConfigSpec.IntValue OUTLET_MAX_CHANNEL_LENGTH;
+    public static ModConfigSpec.IntValue OUTLET_OUTPUT_INTERVAL;
 
     public static ModConfigSpec.BooleanValue SHOW_SCANNING_PARTICLES;
+
+    public static ModConfigSpec.ConfigValue<List<? extends String>> DEVELOPER_NAMES;
+    public static ModConfigSpec.BooleanValue ALLOW_REGISTRAR_DEVELOPER_MODE;
 
     static {
         BUILDER.push("核心内容 Core Content");
@@ -77,7 +82,7 @@ public class CommonConfig {
         ELEMENIX_MAPPINGS = BUILDER
                 .comment("元质附加映射，用于自定义物品元质成分，可覆盖原有内容。",
                         "若以#开头，表示标签。若一个物品处于多个标签，选择元质总量最大的。",
-                        "元质值顺序为：有机质, 矿化质, 流体质, 金属质, 激发质, 神秘质。",
+                        "元质值顺序为：有机质, 矿化质, 流动质, 金属质, 激发质, 神秘质。",
                         "例：\"minecraft:apple,32,0,15,0,0,0\", \"#minecraft:redstone_ores,0,42,0,0,6,0\"",
                         "Elemenix Additional Mappings, used to customize the Elemenic composition of items, allowing overwriting of original content.",
                         "If it starts with #, it indicates an item tag. ",
@@ -151,6 +156,12 @@ public class CommonConfig {
                 .translation(CONFIG_PREFIX + "allow_non_creative_recording")
                 .define("allow_non_creative_recording", true);
 
+        BROADCAST_REGISTRATION_STAGE = BUILDER
+                .comment("是否在聊天栏播报物品采录进度（每采录满100个物品时）",
+                        "Whether to broadcast the registration progress in chat (every 100 registered items)")
+                .translation(CONFIG_PREFIX + "broadcast_registration_stage")
+                .define("broadcast_registration_stage", true);
+
         BUILDER.pop();
 
         BUILDER.push("扫描 Scanning");
@@ -184,6 +195,12 @@ public class CommonConfig {
                         List::of,
                         () -> "",
                         it -> it instanceof String);
+
+        SHOW_SCANNING_PARTICLES = BUILDER
+                .comment("是否显示扫描器与扫描式储存器的扫描粒子",
+                        "Whether to display scanning particles for the Scanner and the Scanning Storage")
+                .translation(CONFIG_PREFIX + "show_scanning_particles")
+                .define("show_scanning_particles", true);
 
         BUILDER.pop();
 
@@ -329,7 +346,7 @@ public class CommonConfig {
 
         BUILDER.pop();
 
-        BUILDER.push("其他元质机器 Other Elemenic Machines");
+        BUILDER.push("其他元质器械 Other Elemenic Devices");
 
         DECONSTRUCTOR_DC_INTERVAL = BUILDER
                 .comment("元质解构塔解构输入物品的时间间隔（刻）",
@@ -373,12 +390,6 @@ public class CommonConfig {
                 .translation(CONFIG_PREFIX + "registrar_register_interval")
                 .defineInRange("registrar_register_interval", 20, 1, Integer.MAX_VALUE);
 
-        BROADCAST_REGISTRATION_STAGE = BUILDER
-                .comment("是否在聊天栏播报物品采录进度（每采录满100个物品时）",
-                        "Whether to broadcast the registration progress in chat (every 100 registered items)")
-                .translation(CONFIG_PREFIX + "broadcast_registration_stage")
-                .define("broadcast_registration_stage", true);
-
         REPLICATOR_REPLICATION_ENERGIX_COST = BUILDER
                 .comment("记忆碟复刻机复刻单条记忆所消耗的激发质量",
                         "Amount of Energix consumed per memory entry replicated by the Memorizer Replicator")
@@ -411,15 +422,36 @@ public class CommonConfig {
                 .translation(CONFIG_PREFIX + "outlet_max_output_per_type")
                 .defineInRange("outlet_max_output_per_type", 500, 1, Integer.MAX_VALUE / 2);
 
+        OUTLET_MAX_CHANNEL_LENGTH = BUILDER
+                .comment("元质输出口可连接的元质流道最大格数（不含输出口与目标方块）；默认 15，即最多 15 格流道加 1 格目标方块",
+                        "Maximum number of Elemenic Channel blocks connected to an Elemenic Outlet (excluding the outlet and the target block); the default 15 allows 15 Channels plus one target block")
+                .translation(CONFIG_PREFIX + "outlet_max_channel_length")
+                .defineInRange("outlet_max_channel_length", 15, 1, 64);
+
+        OUTLET_OUTPUT_INTERVAL = BUILDER
+                .comment("元质输出口每次搬运之间的间隔（刻）",
+                        "Interval (in ticks) between two transfer operations of an Elemenic Outlet")
+                .translation(CONFIG_PREFIX + "outlet_output_interval")
+                .defineInRange("outlet_output_interval", 20, 1, 200);
+
         BUILDER.pop();
 
-        BUILDER.push("粒子效果 Particles");
+        BUILDER.push("开发者 Developer");
 
-        SHOW_SCANNING_PARTICLES = BUILDER
-                .comment("是否显示扫描器与扫描式储存器的扫描粒子",
-                        "Whether to display scanning particles for the Scanner and the Scanning Storage")
-                .translation(CONFIG_PREFIX + "show_scanning_particles")
-                .define("show_scanning_particles", true);
+        DEVELOPER_NAMES = BUILDER
+                .comment("开发者名单：名单内的玩家可以使用开发者专用功能（如记忆采录器开发者模式）",
+                        "Developer names: players in this list can use developer-only features (such as the Memory Registrar developer mode)")
+                .translation(CONFIG_PREFIX + "developer_names")
+                .defineListAllowEmpty("developer_names",
+                        List.of("Dev", "LGhast"),
+                        () -> "",
+                        it -> it instanceof String);
+
+        ALLOW_REGISTRAR_DEVELOPER_MODE = BUILDER
+                .comment("是否允许开发者开启记忆采录器的开发者模式",
+                        "Whether developers may enable the Memory Registrar's developer mode")
+                .translation(CONFIG_PREFIX + "allow_registrar_developer_mode")
+                .define("allow_registrar_developer_mode", true);
 
         BUILDER.pop();
 

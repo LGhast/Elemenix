@@ -9,6 +9,7 @@ import net.lghast.elemenix.common.system.menu.AnalyzerMenu;
 import net.lghast.elemenix.network.analyzer.PotionReconstructionPayload;
 import net.lghast.elemenix.network.analyzer.ReconstructionPayload;
 import net.lghast.elemenix.register.content.ModItems;
+import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -66,6 +67,28 @@ public class MemoryListWidget extends AbstractWidget {
 
     public void forceUpdate() {
         this.needsUpdate = true;
+    }
+
+    protected static final Object NO_UPDATE_SOURCE = new Object();
+    private static final Object UNSET_UPDATE_SOURCE = new Object();
+    private Object lastUpdateSource = UNSET_UPDATE_SOURCE;
+
+    protected boolean updateSourceUnchanged(Object source) {
+        if (lastUpdateSource == source) {
+            return true;
+        }
+        lastUpdateSource = source;
+        return false;
+    }
+
+    protected static Object memorizerSource(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return NO_UPDATE_SOURCE;
+        }
+        Object data = stack.is(ModItems.WITCHCRAFT_MEMORIZER)
+                ? stack.get(ModDataComponents.POTION_MEMORIES)
+                : stack.get(ModDataComponents.ITEM_MEMORIES);
+        return data != null ? data : stack.getItem();
     }
 
     @Override
@@ -233,6 +256,10 @@ public class MemoryListWidget extends AbstractWidget {
             return;
         }
 
+        if (updateSourceUnchanged(memorizerSource(menu.getMemorizerItem()))) {
+            return;
+        }
+
         ItemStack memorizerStack = menu.getMemorizerItem();
 
         List<ResourceLocation> newItemIds = new ArrayList<>();
@@ -240,7 +267,7 @@ public class MemoryListWidget extends AbstractWidget {
         List<ItemStack> newStacks = new ArrayList<>();
 
         if (memorizerStack.isEmpty()) {
-            for (ResourceLocation id : AnalyzerMenu.DEFAULT_RECONSTRUCTABLE.stream()
+            for (ResourceLocation id : AnalyzerMenu.ENRICHMENT_LIST.stream()
                     .map(supplier -> BuiltInRegistries.ITEM.getKey(supplier.get()))
                     .toList()) {
                 Item item = BuiltInRegistries.ITEM.get(id);

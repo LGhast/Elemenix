@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-19T22:26:10.8723541	Advancements
+// 1.21.1	2026-12-02T21:25:01.3778775	Advancements
 d41f940be0cd7721775dbe67d5100e63656dfbe3 data/elemenix/advancement/elemenics/bind_shunts.json
 259b9308d3714144af025935120730f0326c4ab4 data/elemenix/advancement/elemenics/close_throttle_valve.json
 5f0c674770dd7df5825ef851770d0f85215d2d12 data/elemenix/advancement/elemenics/enrich_equilibrium.json
@@ -10,7 +10,7 @@ b12886584fce3fa8d5691c6dde8afb71a9ff90e7 data/elemenix/advancement/elemenics/imi
 4d36b78a835f34f3a7e9bad7097b7f0d400a8158 data/elemenix/advancement/elemenics/novice_plumber.json
 24e643cf482722b4dca936a0267c85c9f6c7cf1e data/elemenix/advancement/elemenics/obtain_analysis_terminal.json
 954a4a80d40f20c807b6c27f7c3da00893ed8825 data/elemenix/advancement/elemenics/obtain_analytical_wrench.json
-d807a7bff0b620ef8bae63634e71534ee46a77fa data/elemenix/advancement/elemenics/obtain_burner.json
+2f1416094a66d260d3e78e586f1bbc4505137282 data/elemenix/advancement/elemenics/obtain_burner.json
 128dc3a1592cc3c2a3000001c219b815f037865b data/elemenix/advancement/elemenics/obtain_comparator.json
 212daca4191bbd8bc5052062b683390aeb9b1ab6 data/elemenix/advancement/elemenics/obtain_deconstructor.json
 29b741b838defd9a78c802c7b31b1e145d0c220c data/elemenix/advancement/elemenics/obtain_ejector.json

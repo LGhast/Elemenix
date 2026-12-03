@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
@@ -45,10 +44,8 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
-public class ShuntBlock extends BaseEntityBlock {
+public class ShuntBlock extends ThreeStateDeviceBlock {
     public static final MapCodec<ShuntBlock> CODEC = simpleCodec(ShuntBlock::new);
-    public static final BooleanProperty WORKING = BooleanProperty.create("working");
-    public static final BooleanProperty DISABLED = BooleanProperty.create("disabled");
     public static final IntegerProperty FILTER = IntegerProperty.create("filter", 0, 6);
     private static final EnumProperty<FrontAndTop> ORIENTATION = BlockStateProperties.ORIENTATION;
 
@@ -72,7 +69,8 @@ public class ShuntBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WORKING, ORIENTATION, DISABLED, FILTER);
+        super.createBlockStateDefinition(builder);
+        builder.add(ORIENTATION, FILTER);
     }
 
     @Override

@@ -132,7 +132,7 @@ public class ElemenicComparatorBlockEntity extends BlockEntity {
     private boolean checkCriterion(BlockState state, ElemenixHolder holder) {
         int target = state.getValue(ElemenicComparatorBlock.TARGET);
         int rule = state.getValue(ElemenicComparatorBlock.RULE);
-        long actualThreshold = (long) threshold * UNIT_MULTIPLIERS[unit];
+        long actualThreshold = multiplyThreshold(threshold, UNIT_MULTIPLIERS[unit]);
 
         if (target == TARGET_ANY) {
             for (Elemenix type : Elemenix.values()) {
@@ -169,6 +169,11 @@ public class ElemenicComparatorBlockEntity extends BlockEntity {
     private static long saturatingAdd(long a, long b) {
         if (b > 0 && a > Long.MAX_VALUE - b) return Long.MAX_VALUE;
         return a + b;
+    }
+
+    private static long multiplyThreshold(int threshold, long multiplier) {
+        if (threshold <= 0) return 0L;
+        return threshold > Long.MAX_VALUE / multiplier ? Long.MAX_VALUE : (long) threshold * multiplier;
     }
 
     public void setCriterion(int target, int rule, int newThreshold, int newUnit) {

@@ -415,7 +415,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
             return;
         }
         addEssences(constituents, count);
-        tryRecordItem(inputStack);
+        tryMemorizeItem(inputStack);
         player.awardStat(ModStats.DECONSTRUCTED_ITEMS.get(), count);
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
             AnalyzerTaskHelper.handleDeconstructProgress(serverPlayer, inputStack.copy(), count);
@@ -463,7 +463,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
             return;
         }
         addEssences(constituents, 1);
-        tryRecordItem(carried);
+        tryMemorizeItem(carried);
         player.awardStat(ModStats.DECONSTRUCTED_ITEMS.get(), 1);
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
             ItemStack single = carried.copy();
@@ -621,7 +621,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         return deducted;
     }
 
-    private void tryRecordItem(ItemStack inputStack) {
+    private void tryMemorizeItem(ItemStack inputStack) {
         if (!allowMemory) {
             return;
         }
@@ -630,16 +630,16 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
             int slotIndex = findMemorizerSlot(selectedMemorizer);
             if (slotIndex >= 0) {
                 ItemStack memorizer = boxContainer.getItem(slotIndex);
-                if (canRecordInto(memorizer, inputStack, isPotion)) {
-                    recordInto(slotIndex, memorizer, inputStack, isPotion);
+                if (canMemorizeInto(memorizer, inputStack, isPotion)) {
+                    memorizeInto(slotIndex, memorizer, inputStack, isPotion);
                 }
             }
             return;
         }
         for (int i = 0; i < BOX_SLOTS; i++) {
             ItemStack memorizer = boxContainer.getItem(i);
-            if (canRecordInto(memorizer, inputStack, isPotion)) {
-                recordInto(i, memorizer, inputStack, isPotion);
+            if (canMemorizeInto(memorizer, inputStack, isPotion)) {
+                memorizeInto(i, memorizer, inputStack, isPotion);
                 return;
             }
         }
@@ -659,8 +659,11 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         return -1;
     }
 
-    private boolean canRecordInto(ItemStack memorizer, ItemStack inputStack, boolean isPotion) {
+    private boolean canMemorizeInto(ItemStack memorizer, ItemStack inputStack, boolean isPotion) {
         if (memorizer.isEmpty() || inputStack.isEmpty()) {
+            return false;
+        }
+        if (AnalyzerMenu.isMemorizingForbidden(player)) {
             return false;
         }
         if (inputStack.is(ModTags.ANALYZER_UNRECORDABLE)) {
@@ -691,7 +694,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         return !MemorizerItem.getOrCreateMemories(memorizer).memories().contains(itemId);
     }
 
-    private void recordInto(int slotIndex, ItemStack memorizer, ItemStack inputStack, boolean isPotion) {
+    private void memorizeInto(int slotIndex, ItemStack memorizer, ItemStack inputStack, boolean isPotion) {
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(inputStack.getItem());
 
         if (isPotion) {

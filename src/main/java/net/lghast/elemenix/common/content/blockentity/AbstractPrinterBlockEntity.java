@@ -2,6 +2,7 @@ package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.AbstractPrinterBlock;
+import net.lghast.elemenix.common.content.block.ThreeStateDeviceBlock;
 import net.lghast.elemenix.common.system.menu.PrinterMenu;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.core.Constituents;
@@ -64,6 +65,9 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
     private static final String TAG_PRINTING = "Printing";
     private static final String TAG_DISABLED = "Disabled";
 
+    private static final int MAX_DISABLED_KEYS = 1024;
+    private static final int MAX_DISABLED_KEY_LENGTH = 256;
+
     private static final int[] ALL_SLOTS = new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8};
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
@@ -85,6 +89,10 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
     @Nullable
     private List<String> keyCache = null;
     private long entryGeneration = Long.MIN_VALUE;
+
+    private boolean canReconstructAnyValue = false;
+    private boolean canReconstructAnyDirty = true;
+    private long canReconstructAnyGeneration = Long.MIN_VALUE;
 
     private record PrinterEntry(ItemStack stack, boolean unreconstructable, Constituents required) {}
 
@@ -214,9 +222,21 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
     }
 
     public void toggleDisabled(String key) {
-        if (!disabledKeys.remove(key)) {
-            disabledKeys.add(key);
+        if (key.isEmpty() || key.length() > MAX_DISABLED_KEY_LENGTH) {
+            return;
         }
+        List<String> memoryKeys = getMemoryKeys();
+        if (memoryKeys == null || !memoryKeys.contains(key)) {
+            return;
+        }
+        if (disabledKeys.remove(key)) {
+            setChanged();
+            return;
+        }
+        if (disabledKeys.size() >= MAX_DISABLED_KEYS) {
+            return;
+        }
+        disabledKeys.add(key);
         setChanged();
     }
 
@@ -248,7 +268,7 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
         boolean memorizerNonEmpty = memoryKeys != null && !memoryKeys.isEmpty();
         boolean disabled = level.hasNeighborSignal(pos);
 
-        boolean canWork = hasMemorizer && !disabled && canReconstructAny();
+        boolean canWork = hasMemorizer && !disabled && canReconstructAnyCached();
         boolean working = canWork;
 
         if (canWork) {
@@ -283,11 +303,19 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
         boolean stateWorking = state.getValue(AbstractPrinterBlock.WORKING);
 
         if (stateHasMemorizer != hasMemorizer || stateDisabled != disabled || stateWorking != working) {
-            level.setBlock(pos, state
-                    .setValue(AbstractPrinterBlock.HAS_MEMORIZER, hasMemorizer)
-                    .setValue(AbstractPrinterBlock.DISABLED, disabled)
-                    .setValue(AbstractPrinterBlock.WORKING, working), Block.UPDATE_ALL);
+            level.setBlock(pos, ThreeStateDeviceBlock.setDeviceState(state, working, disabled)
+                    .setValue(AbstractPrinterBlock.HAS_MEMORIZER, hasMemorizer), Block.UPDATE_ALL);
         }
+    }
+
+    private boolean canReconstructAnyCached() {
+        long generation = BaseResolver.getGeneration();
+        if (canReconstructAnyDirty || canReconstructAnyGeneration != generation) {
+            canReconstructAnyDirty = false;
+            canReconstructAnyGeneration = generation;
+            canReconstructAnyValue = canReconstructAny();
+        }
+        return canReconstructAnyValue;
     }
 
     private boolean canReconstructAny() {
@@ -521,8 +549,12 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
         disabledKeys.clear();
         if (tag.contains(TAG_DISABLED, Tag.TAG_LIST)) {
             ListTag list = tag.getList(TAG_DISABLED, Tag.TAG_STRING);
-            for (int i = 0; i < list.size(); i++) {
-                disabledKeys.add(list.getString(i));
+            for (int i = 0; i < list.size() && disabledKeys.size() < MAX_DISABLED_KEYS; i++) {
+                String key = list.getString(i);
+                if (key.isEmpty() || key.length() > MAX_DISABLED_KEY_LENGTH) {
+                    continue;
+                }
+                disabledKeys.add(key);
             }
         }
     }
@@ -553,6 +585,7 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
     @Override
     public void setChanged() {
         super.setChanged();
+        canReconstructAnyDirty = true;
         BlockEntitySync.syncToClient(this);
     }
 

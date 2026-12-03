@@ -1,0 +1,112 @@
+{
+  "mod_id": "graveyard",
+  "load_after": ["minecraft"],
+  "recipes": [
+    {
+      "preset": "same",
+      "output": "graveyard:stripped_charred_log",
+      "input": "graveyard:charred_log"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:stripped_charred_wood",
+      "input": "graveyard:charred_wood"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:stripped_scorched_log",
+      "input": "graveyard:scorched_log"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:stripped_scorched_wood",
+      "input": "graveyard:scorched_wood"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_andesite",
+      "input": "minecraft:andesite"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_coarse_dirt",
+      "input": "minecraft:coarse_dirt"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_deepslate",
+      "input": "minecraft:deepslate"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_diorite",
+      "input": "minecraft:diorite"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_dirt",
+      "input": "minecraft:dirt"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_granite",
+      "input": "minecraft:granite"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_grass_block",
+      "input": "minecraft:grass_block"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_podzol",
+      "input": "minecraft:podzol"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_rooted_dirt",
+      "input": "minecraft:rooted_dirt"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_stone",
+      "input": "minecraft:stone"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_tuff",
+      "input": "minecraft:tuff"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:tg_moss_block",
+      "input": "minecraft:moss_block"
+    },
+    {
+      "preset": "same",
+      "output": "graveyard:smoldering_debris",
+      "input": "minecraft:charcoal"
+    },
+    {
+      "output": "graveyard:vial_of_blood",
+      "count": 1,
+      "inputs": [
+        { "id": "minecraft:glass_bottle", "count": 1 }
+      ],
+      "additions": [
+        { "type": "flumix", "value": 24 },
+        { "type": "organix", "value": 12 }
+      ]
+    },
+    {
+      "output": "graveyard:diary_page",
+      "count": 1,
+      "inputs": [
+        { "id": "minecraft:book", "count": 1 }
+      ],
+      "additions": [
+        { "type": "arcanix", "value": 5 }
+      ]
+    }
+  ]
+}
