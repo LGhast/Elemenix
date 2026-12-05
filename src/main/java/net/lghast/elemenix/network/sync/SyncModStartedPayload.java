@@ -1,7 +1,7 @@
 package net.lghast.elemenix.network.sync;
 
 import net.lghast.elemenix.Elemenics;
-import net.lghast.elemenix.client.misc.ClientElemenixPrecompute;
+import net.lghast.elemenix.client.misc.ClientResolverWarmUp;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.core.recipe.RecipeHelper;
 import net.minecraft.network.FriendlyByteBuf;
@@ -45,7 +45,7 @@ public record SyncModStartedPayload(boolean started) implements CustomPacketPayl
             RecipeHelper.clearCache();
 
             if (Elemenics.started && FMLEnvironment.dist == Dist.CLIENT) {
-                ClientElemenixPrecompute.start();
+                ClientResolverWarmUp.start();
             }
         });
     }

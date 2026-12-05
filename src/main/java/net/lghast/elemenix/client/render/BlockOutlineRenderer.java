@@ -28,8 +28,8 @@ import java.util.List;
 import java.util.Map;
 
 @OnlyIn(Dist.CLIENT)
-public class OutlineRendererHelper {
-    public static final OutlineRendererHelper INSTANCE = new OutlineRendererHelper();
+public class BlockOutlineRenderer {
+    public static final BlockOutlineRenderer INSTANCE = new BlockOutlineRenderer();
 
     private static final float LINE_WIDTH = 1f / 32f;
 
@@ -38,17 +38,17 @@ public class OutlineRendererHelper {
     private final Map<Object, BoxEntry> boxes = new HashMap<>();
     private final Map<Object, TextEntry> texts = new HashMap<>();
 
-    public void showShape(Object slot, VoxelShape shape, int color) {
+    public void submitShape(Object slot, VoxelShape shape, int color) {
         List<AABB> aabbs = new ArrayList<>();
         shape.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> aabbs.add(new AABB(minX, minY, minZ, maxX, maxY, maxZ)));
         boxes.computeIfAbsent(slot, k -> new BoxEntry()).set(aabbs, color);
     }
 
-    public void showBox(Object slot, AABB aabb, int color) {
+    public void submitBox(Object slot, AABB aabb, int color) {
         boxes.computeIfAbsent(slot, k -> new BoxEntry()).set(List.of(aabb), color);
     }
 
-    public void showText(Object slot, BlockPos pos, float height, List<Component> lines) {
+    public void submitText(Object slot, BlockPos pos, float height, List<Component> lines) {
         texts.computeIfAbsent(slot, k -> new TextEntry()).set(pos, height, lines);
     }
 

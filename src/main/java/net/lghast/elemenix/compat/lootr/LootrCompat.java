@@ -21,7 +21,7 @@ public class LootrCompat {
     }
 
     @Nullable
-    public static Container getPlayerInventory(ServerPlayer player, BlockEntity blockEntity) {
+    public static Container getLootrInventory(ServerPlayer player, BlockEntity blockEntity) {
         if (!isLootrContainer(blockEntity)) return null;
         ILootrInfoProvider provider = (ILootrInfoProvider) blockEntity;
 

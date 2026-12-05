@@ -387,7 +387,7 @@ public class ItemStackResolver {
         if (explosion == null) {
             return new StackResult(result, StackState.OK);
         }
-        if (hasUnanalysableColor(result, explosion, level)) {
+        if (addExplosionMaterials(result, explosion, level)) {
             return unanalysableColor();
         }
         return new StackResult(result, StackState.OK);
@@ -409,7 +409,7 @@ public class ItemStackResolver {
         }
         for (FireworkExplosion explosion : fireworks.explosions()) {
             total.add(BaseResolver.getConstituents(Items.GUNPOWDER, level));
-            if (hasUnanalysableColor(total, explosion, level)) {
+            if (addExplosionMaterials(total, explosion, level)) {
                 return unanalysableColor();
             }
         }
@@ -421,7 +421,7 @@ public class ItemStackResolver {
      * Adds one explosion's materials (dyes, shape item, trail, twinkle) to the target;
      * returns true when a color cannot be mapped to a dye.
      */
-    private static boolean hasUnanalysableColor(Constituents target, FireworkExplosion explosion, @Nullable Level level) {
+    private static boolean addExplosionMaterials(Constituents target, FireworkExplosion explosion, @Nullable Level level) {
         for (int color : explosion.colors()) {
             DyeColor dyeColor = DyeColor.byFireworkColor(color);
             if (dyeColor == null) return true;

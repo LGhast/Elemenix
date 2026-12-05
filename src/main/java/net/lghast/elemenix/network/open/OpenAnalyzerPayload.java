@@ -40,8 +40,8 @@ public record OpenAnalyzerPayload() implements CustomPacketPayload {
                 );
 
                 if (!analyzerStack.isEmpty()) {
-                    AnalyzerItem.getOrCreateUuid(analyzerStack);
-                    player.awardStat(ModStats.OPEN_ANALYZER.get());
+                    AnalyzerItem.ensureUuid(analyzerStack);
+                    player.awardStat(ModStats.ANALYZER_OPENS.get());
                     player.openMenu(new SimpleMenuProvider(
                             (windowId, playerInventory, playerEntity) ->
                                     new AnalyzerMenu(windowId, playerInventory, analyzerStack),

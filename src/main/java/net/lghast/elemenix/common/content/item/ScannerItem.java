@@ -73,7 +73,7 @@ public class ScannerItem extends Item{
 
         Container targetContainer;
         if (ModList.get().isLoaded("lootr") && LootrCompat.isLootrContainer(blockEntity)) {
-            targetContainer = LootrCompat.getPlayerInventory(player, blockEntity);
+            targetContainer = LootrCompat.getLootrInventory(player, blockEntity);
         } else {
             Container container = (Container) blockEntity;
             if (blockEntity instanceof RandomizableContainerBlockEntity rce) {

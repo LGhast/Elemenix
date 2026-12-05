@@ -239,7 +239,7 @@
   "gui.elemenix.replicator.master_hint": "母楪",
   "gui.elemenix.replicator.place_master": "請置母楪",
   "gui.elemenix.replicator.style_hint": "楪式之材",
-  "gui.elemenix.uncollected": "？？？",
+  "gui.elemenix.unregistered": "？？？",
   "gui.elemenix.transformer.imitforging_appearance_hint": "摹鍛之源",
   "gui.elemenix.transformer.imitforging_target_hint": "欲鍛之物",
   "gui.elemenix.transformer.toggle_enrich": "啟匯",

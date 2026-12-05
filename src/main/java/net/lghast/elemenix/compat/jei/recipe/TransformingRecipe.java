@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
-public record TransformingRecipe(Ingredient instrument, Elemenix elemenix1, Elemenix elemenix2,
+public record TransformingRecipe(Ingredient instrument, Elemenix inputElemenixA, Elemenix inputElemenixB,
                                  int amount, ItemStack output) implements Recipe<RecipeInput> {
 
     @Override

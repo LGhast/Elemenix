@@ -18,7 +18,7 @@ public class ModStats {
 
     private static final List<Runnable> STAT_SETUP = new ArrayList<>();
 
-    public static final DeferredHolder<ResourceLocation, ResourceLocation> OPEN_ANALYZER =
+    public static final DeferredHolder<ResourceLocation, ResourceLocation> ANALYZER_OPENS =
             makeStat("open_analyzer");
 
     public static final DeferredHolder<ResourceLocation, ResourceLocation> DECONSTRUCTED_ITEMS =
@@ -48,25 +48,25 @@ public class ModStats {
     public static final DeferredHolder<ResourceLocation, ResourceLocation> MEMORY_BURNER_OPENS =
             makeStat("memory_burner_opens");
 
-    public static final DeferredHolder<ResourceLocation, ResourceLocation> BURNER_MOVE_UP_ACTIONS =
+    public static final DeferredHolder<ResourceLocation, ResourceLocation> MEMORY_BURNER_MOVE_UP_ACTIONS =
             makeStat("burner_move_up_actions");
 
-    public static final DeferredHolder<ResourceLocation, ResourceLocation> BURNER_MOVE_DOWN_ACTIONS =
+    public static final DeferredHolder<ResourceLocation, ResourceLocation> MEMORY_BURNER_MOVE_DOWN_ACTIONS =
             makeStat("burner_move_down_actions");
 
-    public static final DeferredHolder<ResourceLocation, ResourceLocation> BURNER_INSERT_BEFORE_ACTIONS =
+    public static final DeferredHolder<ResourceLocation, ResourceLocation> MEMORY_BURNER_INSERT_BEFORE_ACTIONS =
             makeStat("burner_insert_before_actions");
 
-    public static final DeferredHolder<ResourceLocation, ResourceLocation> BURNER_SWAP_ACTIONS =
+    public static final DeferredHolder<ResourceLocation, ResourceLocation> MEMORY_BURNER_SWAP_ACTIONS =
             makeStat("burner_swap_actions");
 
-    public static final DeferredHolder<ResourceLocation, ResourceLocation> BURNER_DELETE_ACTIONS =
+    public static final DeferredHolder<ResourceLocation, ResourceLocation> MEMORY_BURNER_DELETE_ACTIONS =
             makeStat("burner_delete_actions");
 
-    public static final DeferredHolder<ResourceLocation, ResourceLocation> BURNER_CONCATENATE_ACTIONS =
+    public static final DeferredHolder<ResourceLocation, ResourceLocation> MEMORY_BURNER_CONCATENATE_ACTIONS =
             makeStat("burner_concatenate_actions");
 
-    public static final DeferredHolder<ResourceLocation, ResourceLocation> BURNER_COPY_ACTIONS =
+    public static final DeferredHolder<ResourceLocation, ResourceLocation> MEMORY_BURNER_COPY_ACTIONS =
             makeStat("burner_copy_actions");
 
     public static final DeferredHolder<ResourceLocation, ResourceLocation> TANK_INTERACTIONS =

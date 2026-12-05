@@ -24,7 +24,7 @@ public record ItemMemories(List<ResourceLocation> memories) {
         return new ItemMemories(new ArrayList<>(newMemories));
     }
 
-    public ItemStack firstItem(){
+    public ItemStack getFirstStack(){
         if(memories == null || memories.isEmpty()){
             return ItemStack.EMPTY;
         }

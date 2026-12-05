@@ -32,7 +32,7 @@ public class AnalyzerItem extends StorageItem {
         super(properties.rarity(Rarity.RARE).stacksTo(1));
     }
 
-    public static UuidData getOrCreateUuid(ItemStack stack) {
+    public static UuidData ensureUuid(ItemStack stack) {
         UuidData uuid = stack.get(ModDataComponents.ANALYZER_UUID);
 
         if (uuid == null) {
@@ -88,13 +88,13 @@ public class AnalyzerItem extends StorageItem {
     }
 
     public static UUID getUuid(ItemStack stack) {
-        return getOrCreateUuid(stack).uuid();
+        return ensureUuid(stack).uuid();
     }
 
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
-        getOrCreateUuid(stack);
+        ensureUuid(stack);
 
         if (level.isClientSide) {
             return InteractionResultHolder.success(stack);
@@ -104,7 +104,7 @@ public class AnalyzerItem extends StorageItem {
             return InteractionResultHolder.success(stack);
         }
 
-        player.awardStat(ModStats.OPEN_ANALYZER.get());
+        player.awardStat(ModStats.ANALYZER_OPENS.get());
 
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.openMenu(new SimpleMenuProvider(

@@ -156,7 +156,7 @@ public class RemoteStorageItem extends Item {
             if (level != null && level.dimension() == globalPos.dimension()) {
                 Optional<long[]> cachedData = ClientInfuserCache.getCachedData(globalPos);
                 if (cachedData.isEmpty()) {
-                    if (level.isClientSide && ClientInfuserCache.shouldRequest(globalPos)) {
+                    if (level.isClientSide && ClientInfuserCache.tryRequest(globalPos)) {
                         PacketDistributor.sendToServer(new RequestInfuserUpdatePayload(globalPos));
                     }
                     tooltip.add(Component.translatable("tooltip.elemenix.remote_storage.loading")

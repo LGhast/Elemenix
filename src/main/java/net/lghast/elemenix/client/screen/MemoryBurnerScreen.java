@@ -150,8 +150,8 @@ public class MemoryBurnerScreen extends AbstractContainerScreen<MemoryBurnerMenu
             if (mode == MemoryBurnerMode.CONCATENATE) {
                 ItemStack primary = menu.getPrimaryMemorizer();
                 actionButton.active = menu.isPrimaryPotionMemorizer()
-                        ? WitchcraftMemorizerItem.isNotFull(primary)
-                        : MemorizerItem.isNotFull(primary);
+                        ? WitchcraftMemorizerItem.hasRoom(primary)
+                        : MemorizerItem.hasRoom(primary);
             }else{
                 actionButton.active = true;
             }
@@ -301,7 +301,7 @@ public class MemoryBurnerScreen extends AbstractContainerScreen<MemoryBurnerMenu
 
                 int startX = x + MODE_AREA_X + (MODE_AREA_WIDTH - totalWidth) / 2;
 
-                ItemIconRenderer.render(graphics, selectedItem, startX, y + SELECTED_ITEM_ICON_Y);
+                ItemIconRenderer.renderShrunk(graphics, selectedItem, startX, y + SELECTED_ITEM_ICON_Y);
                 graphics.renderItemDecorations(this.font, selectedItem,
                         startX, y + SELECTED_ITEM_ICON_Y);
 

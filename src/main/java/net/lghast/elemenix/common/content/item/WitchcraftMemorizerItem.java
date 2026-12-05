@@ -71,7 +71,7 @@ public class WitchcraftMemorizerItem extends Item {
         return stack.is(ModItems.WITCHCRAFT_MEMORIZER) && !isReadonly(stack);
     }
 
-    public static boolean isNotFull(ItemStack stack) {
+    public static boolean hasRoom(ItemStack stack) {
         return !stack.is(ModItems.WITCHCRAFT_MEMORIZER) || !getOrCreateMemories(stack).isFull();
     }
 

@@ -11,13 +11,13 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 @SuppressWarnings("unused")
 public class ModLootModifiers {
-    public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> REGISTRAR =
+    public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIER_SERIALIZERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, Elemenics.MOD_ID);
 
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<WitchLootModifier>> WITCH_TROVE =
-            REGISTRAR.register("witch_trove", () -> WitchLootModifier.CODEC);
+            LOOT_MODIFIER_SERIALIZERS.register("witch_trove", () -> WitchLootModifier.CODEC);
 
     public static void register(IEventBus eventBus) {
-        REGISTRAR.register(eventBus);
+        LOOT_MODIFIER_SERIALIZERS.register(eventBus);
     }
 }

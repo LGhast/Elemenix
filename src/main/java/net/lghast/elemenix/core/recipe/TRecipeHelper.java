@@ -25,7 +25,7 @@ import java.util.*;
 public class TRecipeHelper {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    private static final List<TechnicalRecipe> recipes = new ArrayList<>();
+    private static final List<TechnicalRecipe> RECIPES = new ArrayList<>();
     private static boolean handled = false;
 
     private static final Map<Item, Constituents> PASS_ITEM_CACHE = new HashMap<>();
@@ -42,22 +42,22 @@ public class TRecipeHelper {
             return;
         }
 
-        clear();
-        recipes.clear();
-        recipes.addAll(JsonTRecipeLoader.loadAllRecipes());
-        handleMap();
+        resetHandled();
+        RECIPES.clear();
+        RECIPES.addAll(JsonTRecipeLoader.loadAllRecipes());
+        handleAll();
     }
 
-    public static void clear() {
+    public static void resetHandled() {
         handled = false;
     }
 
     /**
      * Drops all loaded technical recipes and their per-pass cache.
      */
-    public static void clearAll() {
+    public static void clear() {
         handled = false;
-        recipes.clear();
+        RECIPES.clear();
         PASS_ITEM_CACHE.clear();
     }
 
@@ -71,7 +71,7 @@ public class TRecipeHelper {
 
     public static void ensureHandled() {
         if (!handled) {
-            handleMap();
+            handleAll();
         }
     }
 
@@ -94,7 +94,7 @@ public class TRecipeHelper {
      * Iterates recipes in strict-then-loose rounds until a fixed point,
      * so dependencies are always resolved before their consumers.
      */
-    public static boolean handleMap() {
+    public static boolean handleAll() {
         if (handled) return false;
 
         handling = true;
@@ -102,11 +102,11 @@ public class TRecipeHelper {
         boolean anyChanged = false;
 
         try {
-            if (!recipes.isEmpty()) {
+            if (!RECIPES.isEmpty()) {
                 long startTime = System.currentTimeMillis();
                 Set<Item> tOutputs = collectTRecipeOutputItems();
 
-                int guard = recipes.size() + 1;
+                int guard = RECIPES.size() + 1;
                 boolean changed = true;
                 while (changed && guard-- > 0) {
                     changed = handleFluidRecipesOnce(tOutputs);
@@ -115,7 +115,7 @@ public class TRecipeHelper {
                     changed = potionChanged || changed;
                     anyChanged |= potionChanged;
 
-                    for (TechnicalRecipe recipe : recipes) {
+                    for (TechnicalRecipe recipe : RECIPES) {
                         ItemStack output = recipe.getOutput();
                         if (output.isEmpty()) continue;
                         if (BaseResolver.isUnanalysableStrictly(output) || BaseResolver.hasCache(output.getItem())) {
@@ -135,7 +135,7 @@ public class TRecipeHelper {
                     }
                 }
 
-                for (TechnicalRecipe recipe : recipes) {
+                for (TechnicalRecipe recipe : RECIPES) {
                     ItemStack output = recipe.getOutput();
                     if (output.isEmpty()) continue;
                     if (BaseResolver.isUnanalysableStrictly(output) || BaseResolver.hasCache(output.getItem())) {
@@ -152,7 +152,7 @@ public class TRecipeHelper {
                 }
 
                 LOGGER.info("TRecipeHelper processed {} recipes in {} ms",
-                        recipes.size(), System.currentTimeMillis() - startTime);
+                        RECIPES.size(), System.currentTimeMillis() - startTime);
             }
         } finally {
             handling = false;
@@ -180,7 +180,7 @@ public class TRecipeHelper {
         }
 
         if (!result.isUnanalysable() && result.getSum() > 0) {
-            BaseResolver.addCache(output.getItem(), result);
+            BaseResolver.putCacheEntry(output.getItem(), result);
             return true;
         }
         return false;
@@ -194,7 +194,7 @@ public class TRecipeHelper {
      */
     private static boolean handleFluidRecipesOnce(Set<Item> tOutputs) {
         boolean changed = false;
-        for (TechnicalRecipe recipe : recipes) {
+        for (TechnicalRecipe recipe : RECIPES) {
             if (!recipe.isFluidOutput()) continue;
 
             Fluid fluid = recipe.getFluidOutput().getFluid();
@@ -216,7 +216,7 @@ public class TRecipeHelper {
 
     private static boolean handlePotionRecipesOnce(Set<Item> tOutputs) {
         boolean changed = false;
-        for (TechnicalRecipe recipe : recipes) {
+        for (TechnicalRecipe recipe : RECIPES) {
             if (!recipe.isPotionOutput()) continue;
 
             ResourceLocation potionId = recipe.getPotionOutput();
@@ -247,7 +247,7 @@ public class TRecipeHelper {
         totalInput.deduct(Elemenix.METALLIX, oxidized);
 
         if (!totalInput.isUnanalysable()) {
-            BaseResolver.addCache(output.getItem(), totalInput);
+            BaseResolver.putCacheEntry(output.getItem(), totalInput);
             return true;
         }
         return false;
@@ -366,7 +366,7 @@ public class TRecipeHelper {
 
     private static Set<Item> collectTRecipeOutputItems() {
         Set<Item> set = new HashSet<>();
-        for (TechnicalRecipe recipe : recipes) {
+        for (TechnicalRecipe recipe : RECIPES) {
             ItemStack output = recipe.getOutput();
             if (!output.isEmpty()) {
                 set.add(output.getItem());

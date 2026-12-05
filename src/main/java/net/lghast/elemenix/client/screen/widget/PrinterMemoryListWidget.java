@@ -2,7 +2,7 @@ package net.lghast.elemenix.client.screen.widget;
 
 import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.common.system.menu.PrinterMenu;
-import net.lghast.elemenix.network.printer.PrinterDisableItemPayload;
+import net.lghast.elemenix.network.printer.PrinterToggleDisabledItemPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +26,7 @@ public class PrinterMemoryListWidget extends MemoryListWidget {
     }
 
     @Override
-    protected boolean isMenuWrong() {
+    protected boolean isMenuMismatched() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) return true;
         return !(minecraft.player.containerMenu instanceof PrinterMenu);
@@ -51,7 +51,7 @@ public class PrinterMemoryListWidget extends MemoryListWidget {
         if (!(player.containerMenu instanceof PrinterMenu menu)) return;
 
         List<String> memoryKeys = menu.getMemoryKeys();
-        if (updateSourceUnchanged(memoryKeys == null ? NO_UPDATE_SOURCE : memoryKeys)) {
+        if (isSourceUnchanged(memoryKeys == null ? NO_UPDATE_SOURCE : memoryKeys)) {
             return;
         }
 
@@ -113,7 +113,7 @@ public class PrinterMemoryListWidget extends MemoryListWidget {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         String hoveredKey = getHoveredItemKey(mouseX, mouseY);
         if (hoveredKey != null) {
-            PacketDistributor.sendToServer(new PrinterDisableItemPayload(hoveredKey));
+            PacketDistributor.sendToServer(new PrinterToggleDisabledItemPayload(hoveredKey));
             return true;
         }
         return false;

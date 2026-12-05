@@ -39,7 +39,7 @@ public class JsonPotionlikeLoader {
 
             if (root.has("mod_id")) {
                 String modId = root.get("mod_id").getAsString();
-                if (!ModUtils.hasServerMod(modId)) return;
+                if (!ModUtils.isModLoaded(modId)) return;
             }
 
             JsonArray entries = root.getAsJsonArray("entries");

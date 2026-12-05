@@ -162,7 +162,7 @@ public class ElemenixCommand {
 
     private static Command<CommandSourceStack> guarded(Command<CommandSourceStack> command) {
         return context -> {
-            if (BaseResolver.isCalculating()) {
+            if (BaseResolver.isWarmingUp()) {
                 context.getSource().sendFailure(Component.translatable("command.elemenix.calculating"));
                 return 0;
             }

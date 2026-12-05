@@ -198,7 +198,7 @@ public class EnricherBlockEntity extends BaseContainerBlockEntity implements Wor
         int consumption = BaseResolver.ESSENCE_VALUE;
         Elemenix type = Elemenix.values()[index];
 
-        consumeElemenix(type, consumption);
+        deductElemenix(type, consumption);
         if(essenceStack.isEmpty()){
             ItemStack newStack = switch (index){
                 case 0 -> new ItemStack(ModItems.ORGANIX_ESSENCE.asItem());
@@ -226,7 +226,7 @@ public class EnricherBlockEntity extends BaseContainerBlockEntity implements Wor
         return accepted;
     }
 
-    public void consumeElemenix(Elemenix elemenix, int amount) {
+    public void deductElemenix(Elemenix elemenix, int amount) {
         if (amount <= 0) return;
         int index = elemenix.getIndex();
         if (index >= 0 && index < 6) {

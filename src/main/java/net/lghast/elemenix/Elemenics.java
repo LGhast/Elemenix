@@ -43,7 +43,7 @@ public class Elemenics {
     public static final String MOD_ID = "elemenix";
     public static boolean started = false;
     private boolean commandIgnoredNotified = false;
-    private static final boolean isFtbQuestsLoaded = ModUtils.hasServerMod("ftbquests");
+    private static final boolean FTB_QUESTS_LOADED = ModUtils.isModLoaded("ftbquests");
 
     @Nullable
     private static ServerLevel currentServerLevel = null;
@@ -65,7 +65,7 @@ public class Elemenics {
         ModLootModifiers.register(modEventBus);
         ModSounds.register(modEventBus);
 
-        if (isFtbQuestsLoaded) {
+        if (FTB_QUESTS_LOADED) {
             ModTaskTypes.init();
         }
 
@@ -73,7 +73,7 @@ public class Elemenics {
         modEventBus.addListener(this::onClientSetup);
         modEventBus.addListener(this::onCommonSetup);
 
-        NeoForge.EVENT_BUS.addListener(this::onWorldLoad);
+        NeoForge.EVENT_BUS.addListener(this::onServerStarting);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLogin);
@@ -91,7 +91,7 @@ public class Elemenics {
         event.enqueueWork(ModStats::init);
     }
 
-    private void onWorldLoad(ServerStartingEvent event) {
+    private void onServerStarting(ServerStartingEvent event) {
         started = false;
         currentServerLevel = event.getServer().overworld();
         RegistrationStageNotifier.clear();
@@ -138,7 +138,7 @@ public class Elemenics {
 
         if (target == null) return;
 
-        List<String> resolved = BaseResolver.getCommandIgnoredResolved();
+        List<String> resolved = BaseResolver.getResolvedCommandIgnoredItems();
         if (resolved.isEmpty()) return;
 
         target.sendSystemMessage(Component.translatable("message.elemenix.command_ignored_resolved",
@@ -155,12 +155,12 @@ public class Elemenics {
         }
     }
 
-    private void sendSyncStartedPacket(ServerPlayer player, boolean started) {
-        SyncModStartedPayload payload = new SyncModStartedPayload(started);
+    private void sendSyncStartedPacket(ServerPlayer player, boolean modStarted) {
+        SyncModStartedPayload payload = new SyncModStartedPayload(modStarted);
         player.connection.send(payload);
     }
 
     public static boolean isFtbQuestsLoaded() {
-        return isFtbQuestsLoaded;
+        return FTB_QUESTS_LOADED;
     }
 }

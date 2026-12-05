@@ -10,14 +10,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
-public record PrinterDisableItemPayload(String key) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<PrinterDisableItemPayload> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("elemenix", "printer_disable_item"));
+public record PrinterToggleDisabledItemPayload(String key) implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<PrinterToggleDisabledItemPayload> TYPE =
+            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("elemenix", "printer_toggle_disabled_item"));
 
-    public static final StreamCodec<FriendlyByteBuf, PrinterDisableItemPayload> STREAM_CODEC =
+    public static final StreamCodec<FriendlyByteBuf, PrinterToggleDisabledItemPayload> STREAM_CODEC =
             StreamCodec.composite(
-                    ByteBufCodecs.STRING_UTF8, PrinterDisableItemPayload::key,
-                    PrinterDisableItemPayload::new
+                    ByteBufCodecs.STRING_UTF8, PrinterToggleDisabledItemPayload::key,
+                    PrinterToggleDisabledItemPayload::new
             );
 
     @Override
@@ -25,7 +25,7 @@ public record PrinterDisableItemPayload(String key) implements CustomPacketPaylo
         return TYPE;
     }
 
-    public static void handle(PrinterDisableItemPayload payload, IPayloadContext context) {
+    public static void handle(PrinterToggleDisabledItemPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof PrinterMenu menu) {
                 menu.toggleDisabled(payload.key());

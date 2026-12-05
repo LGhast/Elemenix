@@ -43,7 +43,7 @@ public class ReconstructionHelper {
         }
     }
 
-    public static boolean isRepellent(ItemStack carried, ItemStack result) {
+    public static boolean conflictsWithCarried(ItemStack carried, ItemStack result) {
         return !carried.isEmpty() && !ItemStack.isSameItemSameComponents(carried, result);
     }
 

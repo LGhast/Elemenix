@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.18.9
+
+- Hovering a potion in the memory lists of the Elemenic Analyzer, the Memory Burner and similar screens now shows its effects, making potions easier to tell apart.
+- Some items now show a smaller icon in most of the mod's interfaces, so their originally larger artwork fits the UI better. Change which items are shrunk with the `elemenix:shrunk_in_ui` item tag, and adjust the scale in the config.
+- On the Memory Registrar page, Curios slot tags in the item tag list now show the slot's own icon and name unless a representative item is set. More item tags now also show a suitable icon in the Memory Registrar, including Twilight Forest and Cataclysm tags.
+- Fixed tags in the `c` namespace, such as slimeballs, showing a missing item's icon.
+- Adjusted the base Elemenix constituents of some Twilight Forest items.
+- Improved code readability and maintainability.
+
 ## 1.18.8
 
 - Added compatibility with The Graveyard: its items now have Elemenix constituents, and its ossuary carving recipes are supported. Also adjusted the Elemenix constituents of vanilla Coal and Charcoal.

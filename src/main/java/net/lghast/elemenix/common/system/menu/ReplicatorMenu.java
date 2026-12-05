@@ -34,7 +34,7 @@ public class ReplicatorMenu extends AbstractContainerMenu {
     private final LongContainerData data;
 
     public ReplicatorMenu(int containerId, Inventory playerInventory, ReplicatorBlockEntity blockEntity) {
-        super(ModMenus.MEMORIZER_REPLICATOR_MENU.get(), containerId);
+        super(ModMenus.REPLICATOR_MENU.get(), containerId);
         this.blockEntity = blockEntity;
         this.data = blockEntity.getDataAccess();
 

@@ -77,7 +77,7 @@ public class ScanningStorageItem extends StorageItem{
         boolean isLoot = ModList.get().isLoaded("lootr") && LootrCompat.isLootrContainer(blockEntity);
 
         if (isLoot) {
-            targetContainer = LootrCompat.getPlayerInventory(player, blockEntity);
+            targetContainer = LootrCompat.getLootrInventory(player, blockEntity);
             bcEntity.startOpen(player);
         } else {
             Container c = (Container) blockEntity;

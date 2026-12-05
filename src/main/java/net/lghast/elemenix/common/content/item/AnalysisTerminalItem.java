@@ -38,8 +38,8 @@ public class AnalysisTerminalItem extends Item implements ICurioItem {
                     Component.translatable("message.elemenix.analysis_terminal.requires_equipment"), true);
             return InteractionResultHolder.fail(stack);
         }
-        AnalyzerItem.getOrCreateUuid(analyzerStack);
-        MemorizerBoxItem.createUuid(boxStack);
+        AnalyzerItem.ensureUuid(analyzerStack);
+        MemorizerBoxItem.ensureUuid(boxStack);
 
         int lockedSlot = usedHand == InteractionHand.MAIN_HAND ? player.getInventory().selected : Inventory.SLOT_OFFHAND;
 

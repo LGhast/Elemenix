@@ -76,31 +76,31 @@ public class RecipeHelper {
     private static final Logger LOGGER = LogManager.getLogger();
 
     static {
-        FARMERS_DELIGHT_LOADED = ModUtils.hasServerMod("farmersdelight");
-        ANVILCRAFT_LOADED = ModUtils.hasServerMod("anvilcraft");
-        CATACLYSM_LOADED = ModUtils.hasServerMod("cataclysm");
-        AE2_LOADED = ModUtils.hasServerMod("ae2");
-        AETHER_LOADED = ModUtils.hasServerMod("aether");
-        CONFLUENCE_LOADED = ModUtils.hasServerMod("confluence");
-        KALEIDOSCOPE_LOADED = ModUtils.hasServerMod("kaleidoscope_cookery");
-        IRONS_SPELLBOOKS_LOADED = ModUtils.hasServerMod("irons_spellbooks");
-        GOETY_LOADED = ModUtils.hasServerMod("goety");
-        DELIGHTO_FLIGHT_LOADED = ModUtils.hasServerMod("delighto_flight");
+        FARMERS_DELIGHT_LOADED = ModUtils.isModLoaded("farmersdelight");
+        ANVILCRAFT_LOADED = ModUtils.isModLoaded("anvilcraft");
+        CATACLYSM_LOADED = ModUtils.isModLoaded("cataclysm");
+        AE2_LOADED = ModUtils.isModLoaded("ae2");
+        AETHER_LOADED = ModUtils.isModLoaded("aether");
+        CONFLUENCE_LOADED = ModUtils.isModLoaded("confluence");
+        KALEIDOSCOPE_LOADED = ModUtils.isModLoaded("kaleidoscope_cookery");
+        IRONS_SPELLBOOKS_LOADED = ModUtils.isModLoaded("irons_spellbooks");
+        GOETY_LOADED = ModUtils.isModLoaded("goety");
+        DELIGHTO_FLIGHT_LOADED = ModUtils.isModLoaded("delighto_flight");
 
         if(FARMERS_DELIGHT_LOADED){
             RECIPE_TYPES_WITH_CONTAINER.add("farmersdelight:cooking");
-            if(ModUtils.hasServerMod("dungeonsdelight")){
+            if(ModUtils.isModLoaded("dungeonsdelight")){
                 RECIPE_TYPES_WITH_CONTAINER.add("dungeonsdelight:monster_cooking");
             }
-            if(ModUtils.hasServerMod("minersdelight")){
+            if(ModUtils.isModLoaded("minersdelight")){
                 RECIPE_TYPES_WITH_CONTAINER.add("minersdelight:cooking");
             }
-            if(ModUtils.hasServerMod("youkaishomecoming")){
+            if(ModUtils.isModLoaded("youkaishomecoming")){
                 RECIPE_TYPES_WITH_CONTAINER.add("youkaishomecoming:moka_pot");
                 RECIPE_TYPES_WITH_CONTAINER.add("youkaishomecoming:kettle");
                 RECIPE_TYPES_NORMAL.add("youkaishomecoming:steaming");
             }
-            if(ModUtils.hasServerMod("youkaisfeasts")){
+            if(ModUtils.isModLoaded("youkaisfeasts")){
                 RECIPE_TYPES_WITH_CONTAINER.add("youkaisfeasts:moka_pot");
                 RECIPE_TYPES_NORMAL.add("youkaisfeasts:steaming");
             }
@@ -114,18 +114,18 @@ public class RecipeHelper {
         if(AE2_LOADED){
             RECIPE_TYPES_NORMAL.add("ae2:inscriber");
             RECIPE_TYPES_NORMAL.add("ae2:charger");
-            if(ModUtils.hasServerMod("extendedae")){
+            if(ModUtils.isModLoaded("extendedae")){
                 RECIPE_TYPES_GLODIUM.add("extendedae:circuit_cutter");
                 RECIPE_TYPES_GLODIUMS.add("extendedae:crystal_assembler");
             }
-            if(ModUtils.hasServerMod("advanced_ae")){
+            if(ModUtils.isModLoaded("advanced_ae")){
                 RECIPE_TYPES_GLODIUMS.add("advanced_ae:reaction");
             }
         }
         if(AETHER_LOADED){
             RECIPE_TYPES_NORMAL.add("aether:enchanting");
             RECIPE_TYPES_NORMAL.add("aether:freezing");
-            if(ModUtils.hasServerMod("deep_aether")){
+            if(ModUtils.isModLoaded("deep_aether")){
                 RECIPE_TYPES_NORMAL.add("deep_aether:combining");
             }
         }
@@ -134,7 +134,7 @@ public class RecipeHelper {
             RECIPE_TYPES_NORMAL.add("kaleidoscope_cookery:millstone");
             RECIPE_TYPES_NORMAL.add("kaleidoscope_cookery:steamer");
 
-            if(ModUtils.hasServerMod("kaleidoscope_chinesefood")){
+            if(ModUtils.isModLoaded("kaleidoscope_chinesefood")){
                 RECIPE_TYPES_NORMAL.add("kaleidoscope_chinesefood:pickle_jar");
             }
         }
@@ -157,10 +157,10 @@ public class RecipeHelper {
             RECIPE_TYPES_WITH_CONTAINER.add("confluence:alchemy_table");
             RECIPE_TYPES_WITH_CONTAINER.add("confluence:cooking_pot");
         }
-        if(ModUtils.hasServerMod("twilightforest")){
+        if(ModUtils.isModLoaded("twilightforest")){
             RECIPE_TYPES_NORMAL.add("twilightforest:drying");
         }
-        if(ModUtils.hasServerMod("create")){
+        if(ModUtils.isModLoaded("create")){
             RECIPE_TYPES_NORMAL.add("create:pressing");
             RECIPE_TYPES_NORMAL.add("create:mechanical_crafting");
             RECIPE_TYPES_NORMAL.add("create:sandpaper_polishing");
@@ -172,26 +172,26 @@ public class RecipeHelper {
             RECIPE_TYPES_WITH_FLUIDS.add("create:filling");
             RECIPE_TYPES_WITH_FLUIDS.add("create:compacting");
         }
-        if(ModUtils.hasServerMod("ars_nouveau")){
+        if(ModUtils.isModLoaded("ars_nouveau")){
             RECIPE_TYPES_NORMAL.add("ars_nouveau:enchanting_apparatus");
             RECIPE_TYPES_NORMAL.add("ars_nouveau:glyph");
         }
-        if(ModUtils.hasServerMod("cobblemon")){
+        if(ModUtils.isModLoaded("cobblemon")){
             RECIPE_TYPES_NORMAL.add("cobblemon:cooking_pot");
             RECIPE_TYPES_NORMAL.add("cobblemon:cooking_pot_shapeless");
             RECIPE_TYPES_BREWING_LIKE.add("cobblemon:brewing_stand");
         }
-        if(ModUtils.hasServerMod("terra_curio")){
+        if(ModUtils.isModLoaded("terra_curio")){
             RECIPE_TYPES_NORMAL.add("terra_curio:workshop");
         }
-        if(ModUtils.hasServerMod("farmers_spell")){
+        if(ModUtils.isModLoaded("farmers_spell")){
             RECIPE_TYPES_WITH_CONTAINER.add("farmers_spell:alchemist_cooking");
         }
-        if(ModUtils.hasServerMod("avaritia")){
+        if(ModUtils.isModLoaded("avaritia")){
             RECIPE_TYPES_NORMAL.add("avaritia:crafting_table_recipe");
             RECIPE_TYPES_NORMAL.add("avaritia:extreme_smithing_recipe");
         }
-        if(ModUtils.hasServerMod("graveyard")){
+        if(ModUtils.isModLoaded("graveyard")){
             RECIPE_TYPES_NORMAL.add("graveyard:ossuary_carving");
         }
     }

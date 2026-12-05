@@ -42,7 +42,7 @@ public class JsonTRecipeLoader {
             if (root == null) return;
 
             String fileModId = root.has("mod_id") ? root.get("mod_id").getAsString() : Elemenics.MOD_ID;
-            if (!ModUtils.hasServerMod(fileModId)) {
+            if (!ModUtils.isModLoaded(fileModId)) {
                 return;
             }
 

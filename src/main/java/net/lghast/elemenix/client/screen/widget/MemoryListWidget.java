@@ -2,6 +2,7 @@ package net.lghast.elemenix.client.screen.widget;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.client.misc.PotionEffects;
 import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.client.render.ScaledText;
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
@@ -73,7 +74,7 @@ public class MemoryListWidget extends AbstractWidget {
     private static final Object UNSET_UPDATE_SOURCE = new Object();
     private Object lastUpdateSource = UNSET_UPDATE_SOURCE;
 
-    protected boolean updateSourceUnchanged(Object source) {
+    protected boolean isSourceUnchanged(Object source) {
         if (lastUpdateSource == source) {
             return true;
         }
@@ -104,7 +105,7 @@ public class MemoryListWidget extends AbstractWidget {
         return Component.translatable("gui.elemenix.no_resolved_items").getString();
     }
 
-    protected boolean isMenuWrong(){
+    protected boolean isMenuMismatched(){
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) return true;
         return !(minecraft.player.containerMenu instanceof AnalyzerMenu);
@@ -126,7 +127,7 @@ public class MemoryListWidget extends AbstractWidget {
             return;
         }
 
-        if (isMenuWrong()) {
+        if (isMenuMismatched()) {
             return;
         }
 
@@ -164,14 +165,24 @@ public class MemoryListWidget extends AbstractWidget {
             renderItemAndName(graphics, minecraft, itemY, i, stackToRender, nameScale);
         }
 
-        String truncatedName = truncatedNames.get(hoveredIndex);
-        if (truncatedName != null) {
-            graphics.renderTooltip(minecraft.font, Component.literal(truncatedName), mouseX, mouseY);
+        ItemStack hoveredStack = hoveredIndex >= 0 && hoveredIndex < displayStacks.size()
+                ? displayStacks.get(hoveredIndex) : ItemStack.EMPTY;
+        List<Component> effectLines = PotionEffects.describe(hoveredStack);
+        if (!effectLines.isEmpty()) {
+            List<Component> lines = new ArrayList<>(effectLines.size() + 1);
+            lines.add(hoveredStack.getHoverName());
+            lines.addAll(effectLines);
+            graphics.renderComponentTooltip(minecraft.font, lines, mouseX, mouseY);
+        } else {
+            String truncatedName = truncatedNames.get(hoveredIndex);
+            if (truncatedName != null) {
+                graphics.renderTooltip(minecraft.font, Component.literal(truncatedName), mouseX, mouseY);
+            }
         }
     }
 
     protected int getItemNameColor(int index, ItemStack stack) {
-        if (!BaseResolver.isCalculating() && BaseResolver.isUnreconstructable(stack)) {
+        if (!BaseResolver.isWarmingUp() && BaseResolver.isUnreconstructable(stack)) {
             return Palette.WARN;
         }
         return Palette.WHITE;
@@ -189,7 +200,7 @@ public class MemoryListWidget extends AbstractWidget {
         poseStack.scale(itemScale, itemScale, 1.0f);
 
         ItemStack renderedItem = stackToRender.isEmpty() ? new ItemStack(Items.BARRIER) : stackToRender;
-        ItemIconRenderer.render(graphics, renderedItem, 0, 0);
+        ItemIconRenderer.renderShrunk(graphics, renderedItem, 0, 0);
         graphics.renderItemDecorations(minecraft.font, renderedItem, 0, 0);
 
         poseStack.popPose();
@@ -256,7 +267,7 @@ public class MemoryListWidget extends AbstractWidget {
             return;
         }
 
-        if (updateSourceUnchanged(memorizerSource(menu.getMemorizerItem()))) {
+        if (isSourceUnchanged(memorizerSource(menu.getMemorizerItem()))) {
             return;
         }
 

@@ -55,7 +55,7 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
     }
 
     public MemoryBurnerMenu(int containerId, Inventory playerInventory, Container memoryBurnerContainer, ContainerData data) {
-        super(ModMenus.BURNER_MENU.get(), containerId);
+        super(ModMenus.MEMORY_BURNER_MENU.get(), containerId);
         this.memoryBurnerContainer = memoryBurnerContainer;
         this.data = data;
         this.player = playerInventory.player;
@@ -248,12 +248,12 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
         if (direction == -1) {
             if (index > 0) {
                 Collections.swap(entries, index, index - 1);
-                player.awardStat(ModStats.BURNER_MOVE_UP_ACTIONS.get());
+                player.awardStat(ModStats.MEMORY_BURNER_MOVE_UP_ACTIONS.get());
             }
         } else if (direction == 1) {
             if (index < entries.size() - 1) {
                 Collections.swap(entries, index, index + 1);
-                player.awardStat(ModStats.BURNER_MOVE_DOWN_ACTIONS.get());
+                player.awardStat(ModStats.MEMORY_BURNER_MOVE_DOWN_ACTIONS.get());
             }
         }
         editor.write(primary, entries);
@@ -265,7 +265,7 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
         editor.write(primary, new ArrayList<>(editor.read(secondary)));
         slots.getFirst().setChanged();
         broadcastChanges();
-        player.awardStat(ModStats.BURNER_COPY_ACTIONS.get());
+        player.awardStat(ModStats.MEMORY_BURNER_COPY_ACTIONS.get());
     }
 
     public void deleteItem(int index) {
@@ -291,35 +291,35 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
             editor.write(primary, entries);
             slots.getFirst().setChanged();
             broadcastChanges();
-            player.awardStat(ModStats.BURNER_DELETE_ACTIONS.get());
+            player.awardStat(ModStats.MEMORY_BURNER_DELETE_ACTIONS.get());
         }
     }
 
-    public void swapItems(int index1, int index2) {
+    public void swapItems(int selectedIndex, int targetIndex) {
         isInternalOperation = true;
         try {
             ItemStack primary = getPrimaryMemorizer();
             if (primary.isEmpty() || isInvalidMemorizer(primary)) return;
 
             if (isPrimaryPotionMemorizer()) {
-                swapEntries(primary, index1, index2, POTION_EDITOR);
+                swapEntries(primary, selectedIndex, targetIndex, POTION_EDITOR);
             } else {
-                swapEntries(primary, index1, index2, ITEM_EDITOR);
+                swapEntries(primary, selectedIndex, targetIndex, ITEM_EDITOR);
             }
         } finally {
             isInternalOperation = false;
         }
     }
 
-    private <E> void swapEntries(ItemStack primary, int index1, int index2, MemoryEditor<E> editor) {
+    private <E> void swapEntries(ItemStack primary, int selectedIndex, int targetIndex, MemoryEditor<E> editor) {
         List<E> entries = new ArrayList<>(editor.read(primary));
-        if (index1 >= 0 && index1 < entries.size()
-                && index2 >= 0 && index2 < entries.size() && index1 != index2) {
-            Collections.swap(entries, index1, index2);
+        if (selectedIndex >= 0 && selectedIndex < entries.size()
+                && targetIndex >= 0 && targetIndex < entries.size() && selectedIndex != targetIndex) {
+            Collections.swap(entries, selectedIndex, targetIndex);
             editor.write(primary, entries);
             slots.getFirst().setChanged();
             broadcastChanges();
-            player.awardStat(ModStats.BURNER_SWAP_ACTIONS.get());
+            player.awardStat(ModStats.MEMORY_BURNER_SWAP_ACTIONS.get());
         }
     }
 
@@ -351,7 +351,7 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
             editor.write(primary, entries);
             slots.getFirst().setChanged();
             broadcastChanges();
-            player.awardStat(ModStats.BURNER_INSERT_BEFORE_ACTIONS.get());
+            player.awardStat(ModStats.MEMORY_BURNER_INSERT_BEFORE_ACTIONS.get());
         }
     }
 
@@ -409,7 +409,7 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
         editor.write(primary, combined);
         slots.getFirst().setChanged();
         broadcastChanges();
-        player.awardStat(ModStats.BURNER_CONCATENATE_ACTIONS.get());
+        player.awardStat(ModStats.MEMORY_BURNER_CONCATENATE_ACTIONS.get());
     }
 
     public boolean isPrimaryMemorizerChanged() {

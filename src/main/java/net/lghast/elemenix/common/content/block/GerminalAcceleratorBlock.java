@@ -120,7 +120,7 @@ public class GerminalAcceleratorBlock extends AbstractTransformerBlock {
 
     @Override
     public void tickSecondPage(Level level, BlockPos pos, BlockState state, TransformerBlockEntity blockEntity) {
-        if (BaseResolver.isCalculating()) return;
+        if (BaseResolver.isWarmingUp()) return;
 
         GerminatingRecipe recipe = blockEntity.getGerminatingRecipe();
 

@@ -167,7 +167,7 @@ public class ModItemTagProvider extends ItemTagsProvider {
                 .add(Items.DIAMOND)
         ;
 
-        tag(ModTags.ELEMENIC_INSTRUMENTS_POTABLE)
+        tag(ModTags.ELEMENIC_INSTRUMENTS_PORTABLE)
                 .add(ModItems.ELEMENIC_ANALYZER.asItem())
                 .add(ModItems.MEMORIZER_BOX.asItem())
                 .add(ModItems.MEMORY_BURNER.asItem())
@@ -175,7 +175,7 @@ public class ModItemTagProvider extends ItemTagsProvider {
         ;
 
         tag(ModTags.ELEMENIC_INSTRUMENTS)
-                .addTag(ModTags.ELEMENIC_INSTRUMENTS_POTABLE)
+                .addTag(ModTags.ELEMENIC_INSTRUMENTS_PORTABLE)
                 .add(ModItems.ELEMENIC_SCANNER.asItem())
                 .add(ModItems.MEMORY_REGISTRAR.asItem())
                 .add(ModItems.ELEMENIC_STORAGE.asItem())

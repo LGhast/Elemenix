@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
-public record BurnerSwapPayload(int index1, int index2) implements CustomPacketPayload {
+public record BurnerSwapPayload(int selectedIndex, int targetIndex) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<BurnerSwapPayload> TYPE =
             new CustomPacketPayload.Type<>(
                     ResourceLocation.fromNamespaceAndPath("elemenix", "burner_swap")
@@ -18,8 +18,8 @@ public record BurnerSwapPayload(int index1, int index2) implements CustomPacketP
 
     public static final StreamCodec<FriendlyByteBuf, BurnerSwapPayload> STREAM_CODEC =
             StreamCodec.composite(
-                    ByteBufCodecs.VAR_INT, BurnerSwapPayload::index1,
-                    ByteBufCodecs.VAR_INT, BurnerSwapPayload::index2,
+                    ByteBufCodecs.VAR_INT, BurnerSwapPayload::selectedIndex,
+                    ByteBufCodecs.VAR_INT, BurnerSwapPayload::targetIndex,
                     BurnerSwapPayload::new
             );
 
@@ -32,7 +32,7 @@ public record BurnerSwapPayload(int index1, int index2) implements CustomPacketP
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player &&
                     player.containerMenu instanceof MemoryBurnerMenu menu) {
-                menu.swapItems(payload.index1(), payload.index2());
+                menu.swapItems(payload.selectedIndex(), payload.targetIndex());
             }
         });
     }

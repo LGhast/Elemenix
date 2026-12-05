@@ -1,7 +1,7 @@
 package net.lghast.elemenix.common.event;
 
 import net.lghast.elemenix.Elemenics;
-import net.lghast.elemenix.client.misc.ClientElemenixPrecompute;
+import net.lghast.elemenix.client.misc.ClientResolverWarmUp;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
 import net.lghast.elemenix.common.system.advancement.StyleTrigger;
@@ -35,7 +35,7 @@ public class CommonEvents {
         if (level == null) return;
 
         if (level.isClientSide()) {
-            ClientElemenixPrecompute.start();
+            ClientResolverWarmUp.start();
         } else {
             BaseResolver.initialize();
         }

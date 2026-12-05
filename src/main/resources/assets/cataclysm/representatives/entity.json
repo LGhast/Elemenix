@@ -1,0 +1,20 @@
+{
+  "cataclysm:ancient_remnant_target": "minecraft:sniffer",
+  "cataclysm:baby_leviathan_target": "minecraft:cod",
+  "cataclysm:elemental": "cataclysm:ignited_berserker",
+  "cataclysm:harbinger_none_targets": "cataclysm:the_prowler",
+  "cataclysm:ignis_cant_poke": "minecraft:ender_dragon",
+  "cataclysm:lava_monster": "minecraft:magma_cube",
+  "cataclysm:leviathan_target": "minecraft:salmon",
+  "cataclysm:modern_remnant_target": "minecraft:sniffer",
+  "cataclysm:sandstone_trap_not_detected": "cataclysm:wadjet",
+  "cataclysm:team_ancient_remnant": "cataclysm:ancient_remnant",
+  "cataclysm:team_ender_guardian": "cataclysm:ender_guardian",
+  "cataclysm:team_ignis": "cataclysm:ignis",
+  "cataclysm:team_maledictus": "cataclysm:maledictus",
+  "cataclysm:team_monstrosity": "cataclysm:netherite_monstrosity",
+  "cataclysm:team_scylla": "cataclysm:scylla",
+  "cataclysm:team_the_harbinger": "cataclysm:the_harbinger",
+  "cataclysm:team_the_leviathan": "cataclysm:the_leviathan",
+  "cataclysm:trap_block_not_detected": "cataclysm:endermaptera"
+}

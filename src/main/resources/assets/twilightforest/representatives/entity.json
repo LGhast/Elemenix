@@ -1,0 +1,10 @@
+{
+  "twilightforest:bosses": "twilightforest:naga",
+  "twilightforest:dont_kill_bugs": "twilightforest:moonworm",
+  "twilightforest:lich_deflects_phase_2": "twilightforest:lich",
+  "twilightforest:lich_poppables": "twilightforest:skeleton_druid",
+  "twilightforest:lifedrain_drops_no_flesh": "twilightforest:ice_crystal",
+  "twilightforest:multiplayer_inclusive_entities": "twilightforest:lich",
+  "twilightforest:rides_obstruct_snatching": "twilightforest:pinch_beetle",
+  "twilightforest:sortable_entities": "minecraft:donkey"
+}

@@ -60,7 +60,7 @@ public class TankBlockEntity extends BlockEntity implements ElemenixHolder {
         return storage;
     }
 
-    public long[] getStoredAmounts() {
+    public long[] getElemenixStorage() {
         return storage.getData();
     }
 

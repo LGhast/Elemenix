@@ -127,7 +127,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     private boolean visibleCacheValid = false;
     private int cachedSelectedMemorizer = Integer.MIN_VALUE;
     private String cachedQuery = null;
-    private Object[] cachedDiskComponents = new Object[0];
+    private Object[] cachedMemoryComponents = new Object[0];
     private long cachedGeneration = Long.MIN_VALUE;
     private int scrollOffset = 0;
     private boolean scrollbarDragging = false;
@@ -242,7 +242,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         String query = rawQuery.toLowerCase(Locale.ROOT);
 
         if (visibleCacheValid && selectedMemorizer == cachedSelectedMemorizer
-                && query.equals(cachedQuery) && sameDiskComponents()
+                && query.equals(cachedQuery) && sameMemoryComponents()
                 && BaseResolver.getGeneration() == cachedGeneration) {
             return;
         }
@@ -309,40 +309,40 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         rebuildVisibleStacks();
         cachedSelectedMemorizer = selectedMemorizer;
         cachedQuery = query;
-        cachedDiskComponents = new Object[memorizers.size()];
+        cachedMemoryComponents = new Object[memorizers.size()];
         cachedGeneration = BaseResolver.getGeneration();
         for (int i = 0; i < memorizers.size(); i++) {
-            cachedDiskComponents[i] = diskComponent(memorizers.get(i));
+            cachedMemoryComponents[i] = memoryComponent(memorizers.get(i));
         }
         visibleCacheValid = true;
         visibleVersion++;
     }
 
-    private boolean sameDiskComponents() {
-        if (cachedDiskComponents.length != memorizers.size()) return false;
+    private boolean sameMemoryComponents() {
+        if (cachedMemoryComponents.length != memorizers.size()) return false;
         for (int i = 0; i < memorizers.size(); i++) {
-            if (cachedDiskComponents[i] != diskComponent(memorizers.get(i))) return false;
+            if (cachedMemoryComponents[i] != memoryComponent(memorizers.get(i))) return false;
         }
         return true;
     }
 
-    private static Object diskComponent(ItemStack disk) {
-        return disk.getItem() instanceof WitchcraftMemorizerItem
-                ? disk.get(ModDataComponents.POTION_MEMORIES.get())
-                : disk.get(ModDataComponents.ITEM_MEMORIES.get());
+    private static Object memoryComponent(ItemStack memorizer) {
+        return memorizer.getItem() instanceof WitchcraftMemorizerItem
+                ? memorizer.get(ModDataComponents.POTION_MEMORIES.get())
+                : memorizer.get(ModDataComponents.ITEM_MEMORIES.get());
     }
 
     private void collectVisible(List<ResourceLocation> itemIds, List<ResourceLocation> potionIds, List<ItemStack> stacks) {
         if (selectedMemorizer >= 0 && selectedMemorizer < memorizers.size()) {
-            ItemStack disk = memorizers.get(selectedMemorizer);
-            if (disk.getItem() instanceof WitchcraftMemorizerItem) {
-                for (PotionMemories.Entry entry : WitchcraftMemorizerItem.getOrCreateMemories(disk).entries()) {
+            ItemStack memorizer = memorizers.get(selectedMemorizer);
+            if (memorizer.getItem() instanceof WitchcraftMemorizerItem) {
+                for (PotionMemories.Entry entry : WitchcraftMemorizerItem.getOrCreateMemories(memorizer).entries()) {
                     itemIds.add(entry.itemId());
                     potionIds.add(entry.potionId());
                     stacks.add(createPotionStack(entry.itemId(), entry.potionId()));
                 }
             } else {
-                for (ResourceLocation id : MemorizerItem.getOrCreateMemories(disk).memories()) {
+                for (ResourceLocation id : MemorizerItem.getOrCreateMemories(memorizer).memories()) {
                     itemIds.add(id);
                     potionIds.add(null);
                     stacks.add(new ItemStack(BuiltInRegistries.ITEM.get(id)));
@@ -353,11 +353,11 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
 
         LinkedHashSet<ResourceLocation> mergedItems = new LinkedHashSet<>();
         LinkedHashSet<PotionMemories.Entry> mergedPotions = new LinkedHashSet<>();
-        for (ItemStack disk : memorizers) {
-            if (disk.getItem() instanceof WitchcraftMemorizerItem) {
-                mergedPotions.addAll(WitchcraftMemorizerItem.getOrCreateMemories(disk).entries());
+        for (ItemStack memorizer : memorizers) {
+            if (memorizer.getItem() instanceof WitchcraftMemorizerItem) {
+                mergedPotions.addAll(WitchcraftMemorizerItem.getOrCreateMemories(memorizer).entries());
             } else {
-                mergedItems.addAll(MemorizerItem.getOrCreateMemories(disk).memories());
+                mergedItems.addAll(MemorizerItem.getOrCreateMemories(memorizer).memories());
             }
         }
 
@@ -420,9 +420,9 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         if (prevButton == null) {
             return;
         }
-        boolean hasDisks = !memorizers.isEmpty();
-        prevButton.active = hasDisks;
-        nextButton.active = hasDisks;
+        boolean hasMemorizers = !memorizers.isEmpty();
+        prevButton.active = hasMemorizers;
+        nextButton.active = hasMemorizers;
         allButton.active = selectedMemorizer != -1;
     }
 
@@ -491,11 +491,11 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         String name;
         int nameColor = Palette.WHITE;
         if (selectedMemorizer >= 0 && selectedMemorizer < memorizers.size()) {
-            ItemStack disk = memorizers.get(selectedMemorizer);
-            name = disk.getHoverName().getString();
-            boolean readonly = disk.getItem() instanceof WitchcraftMemorizerItem
-                    ? WitchcraftMemorizerItem.isReadonly(disk)
-                    : MemorizerItem.isReadonly(disk);
+            ItemStack memorizer = memorizers.get(selectedMemorizer);
+            name = memorizer.getHoverName().getString();
+            boolean readonly = memorizer.getItem() instanceof WitchcraftMemorizerItem
+                    ? WitchcraftMemorizerItem.isReadonly(memorizer)
+                    : MemorizerItem.isReadonly(memorizer);
             if (readonly) {
                 nameColor = Palette.AMBER;
             }
@@ -529,7 +529,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
     }
 
     private void renderPreviews(GuiGraphics graphics, int mouseX, int mouseY) {
-        if (BaseResolver.isCalculating()) return;
+        if (BaseResolver.isWarmingUp()) return;
 
         int hovered = getHoveredCell(mouseX, mouseY);
         if (hovered < 0 || hovered >= visibleItems.size()) return;
@@ -577,7 +577,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
                     graphics.fill(x + 1, y + 1, x + 1 + 16, y + 1 + 16, Palette.HIGHLIGHT);
                 }
 
-                ItemIconRenderer.render(graphics, stack, x + 1, y + 1);
+                ItemIconRenderer.renderShrunk(graphics, stack, x + 1, y + 1);
 
                 String countText = countTextFor(index);
                 int color = countText.equals("0") ? Palette.GRAY_LIGHT : Palette.WHITE;
@@ -763,13 +763,13 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         }
         Component line;
         if (selectedMemorizer >= 0 && selectedMemorizer < memorizers.size()) {
-            ItemStack disk = memorizers.get(selectedMemorizer);
-            if (disk.getItem() instanceof WitchcraftMemorizerItem) {
-                PotionMemories data = WitchcraftMemorizerItem.getOrCreateMemories(disk);
+            ItemStack memorizer = memorizers.get(selectedMemorizer);
+            if (memorizer.getItem() instanceof WitchcraftMemorizerItem) {
+                PotionMemories data = WitchcraftMemorizerItem.getOrCreateMemories(memorizer);
                 line = Component.literal(data.entries().size() + "/" + PotionMemories.MAX)
                         .withStyle(data.isFull() ? ChatFormatting.RED : ChatFormatting.GRAY);
             } else {
-                ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(disk);
+                ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(memorizer);
                 line = Component.literal(itemMemories.memories().size() + "/" + ItemMemories.MAX)
                         .withStyle(itemMemories.isFull() ? ChatFormatting.RED : ChatFormatting.GRAY);
             }

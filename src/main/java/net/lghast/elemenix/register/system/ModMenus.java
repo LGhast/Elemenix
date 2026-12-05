@@ -26,7 +26,7 @@ public class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, Elemenics.MOD_ID);
 
-    public static final Supplier<MenuType<AnalyzerMenu>> ELEMENIX_ANALYZER_MENU =
+    public static final Supplier<MenuType<AnalyzerMenu>> ANALYZER_MENU =
             MENUS.register("analyzer_menu", () ->
                     IMenuTypeExtension.create((windowId, inv, data) ->
                             new AnalyzerMenu(windowId, inv, ItemStack.EMPTY)));
@@ -36,7 +36,7 @@ public class ModMenus {
                     IMenuTypeExtension.create((windowId, inv, data) ->
                             new MemorizerBoxMenu(windowId, inv, ItemStack.EMPTY)));
 
-    public static final Supplier<MenuType<MemoryBurnerMenu>> BURNER_MENU =
+    public static final Supplier<MenuType<MemoryBurnerMenu>> MEMORY_BURNER_MENU =
             MENUS.register("burner_menu", () ->
                     IMenuTypeExtension.create((windowId, inv, data) ->
                             new MemoryBurnerMenu(windowId, inv)));
@@ -101,7 +101,7 @@ public class ModMenus {
                     IMenuTypeExtension.create((windowId, inv, data) ->
                             new RegistrarMenu(windowId)));
 
-    public static final Supplier<MenuType<ReplicatorMenu>> MEMORIZER_REPLICATOR_MENU =
+    public static final Supplier<MenuType<ReplicatorMenu>> REPLICATOR_MENU =
             MENUS.register("memorizer_replicator_menu", () ->
                     IMenuTypeExtension.create((windowId, inv, data) ->
                             new ReplicatorMenu(windowId, inv, (ReplicatorBlockEntity) inv.player.level().getBlockEntity(data.readBlockPos()))));

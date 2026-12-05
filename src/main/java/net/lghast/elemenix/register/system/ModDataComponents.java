@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModDataComponents {
-    public static final DeferredRegister.DataComponents REGISTRAR =
+    public static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Elemenics.MOD_ID);
 
     public static final Codec<ElemenicStorage> ELEMENIC_STORAGE_CODEC = ElemenicStorage.CODEC;
@@ -73,73 +73,73 @@ public class ModDataComponents {
             UuidData.STREAM_CODEC;
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ElemenicStorage>> ELEMENIC_STORAGE =
-            REGISTRAR.registerComponentType("elemenic_storage", builder ->
+            DATA_COMPONENTS.registerComponentType("elemenic_storage", builder ->
                     builder.persistent(ELEMENIC_STORAGE_CODEC)
                             .networkSynchronized(ELEMENIC_STORAGE_STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemMemories>> ITEM_MEMORIES =
-            REGISTRAR.registerComponentType("memory_data", builder ->
+            DATA_COMPONENTS.registerComponentType("memory_data", builder ->
                     builder.persistent(MEMORY_DATA_CODEC)
                             .networkSynchronized(MEMORY_DATA_STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PotionMemories>> POTION_MEMORIES =
-            REGISTRAR.registerComponentType("potion_memory_data", builder ->
+            DATA_COMPONENTS.registerComponentType("potion_memory_data", builder ->
                     builder.persistent(PotionMemories.CODEC)
                             .networkSynchronized(PotionMemories.STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Waxed>> WAXED =
-            REGISTRAR.registerComponentType("waxed", builder ->
+            DATA_COMPONENTS.registerComponentType("waxed", builder ->
                     builder.persistent(WAXED_CODEC)
                             .networkSynchronized(WAXED_STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UuidData>> ANALYZER_UUID =
-            REGISTRAR.registerComponentType("analyzer_uuid", builder ->
+            DATA_COMPONENTS.registerComponentType("analyzer_uuid", builder ->
                     builder.persistent(ANALYZER_UUID_CODEC)
                             .networkSynchronized(ANALYZER_UUID_STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UuidData>> BOX_UUID =
-            REGISTRAR.registerComponentType("box_uuid", builder ->
+            DATA_COMPONENTS.registerComponentType("box_uuid", builder ->
                     builder.persistent(BOX_UUID_CODEC)
                             .networkSynchronized(BOX_UUID_STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Style>> STYLE =
-            REGISTRAR.registerComponentType("style", builder ->
+            DATA_COMPONENTS.registerComponentType("style", builder ->
                     builder.persistent(STYLE_CODEC)
                             .networkSynchronized(STYLE_STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<RemoteStorageBinding>> REMOTE_STORAGE_BINDING =
-            REGISTRAR.registerComponentType("remote_storage_binding", builder ->
+            DATA_COMPONENTS.registerComponentType("remote_storage_binding", builder ->
                     builder.persistent(REMOTE_STORAGE_BINDING_CODEC)
                             .networkSynchronized(REMOTE_STORAGE_BINDING_STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> IMITFORGED_ORIGIN =
-            REGISTRAR.registerComponentType("imitforged_origin", builder ->
+            DATA_COMPONENTS.registerComponentType("imitforged_origin", builder ->
                     builder.persistent(ResourceLocation.CODEC)
                             .networkSynchronized(ResourceLocation.STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ImitforgedAppearance>> IMITFORGED_APPEARANCE =
-            REGISTRAR.registerComponentType("imitforged_appearance", builder ->
+            DATA_COMPONENTS.registerComponentType("imitforged_appearance", builder ->
                     builder.persistent(ImitforgedAppearance.CODEC)
                             .networkSynchronized(ImitforgedAppearance.STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ComparatorCriterion>> COMPARATOR_CRITERION =
-            REGISTRAR.registerComponentType("comparator_criterion", builder ->
+            DATA_COMPONENTS.registerComponentType("comparator_criterion", builder ->
                     builder.persistent(ComparatorCriterion.CODEC)
                             .networkSynchronized(ComparatorCriterion.STREAM_CODEC)
             );
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<MemorizerSlotLock>> STYLE_LOCK =
-            REGISTRAR.registerComponentType("style_lock", builder ->
+            DATA_COMPONENTS.registerComponentType("style_lock", builder ->
                     builder.persistent(MemorizerSlotLock.CODEC)
                             .networkSynchronized(MemorizerSlotLock.STREAM_CODEC)
             );
@@ -147,12 +147,12 @@ public class ModDataComponents {
     public static final StreamCodec<RegistryFriendlyByteBuf, Unit> UNIT_STREAM_CODEC = StreamCodec.unit(Unit.INSTANCE);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> DEVELOPER_MODE =
-            REGISTRAR.registerComponentType("developer_mode", builder ->
+            DATA_COMPONENTS.registerComponentType("developer_mode", builder ->
                     builder.persistent(Unit.CODEC)
                             .networkSynchronized(UNIT_STREAM_CODEC)
             );
 
     public static void register(IEventBus eventBus) {
-        REGISTRAR.register(eventBus);
+        DATA_COMPONENTS.register(eventBus);
     }
 }

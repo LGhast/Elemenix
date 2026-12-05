@@ -23,7 +23,7 @@ public class RegistrationStageNotifier {
         ANNOUNCED_STAGES.clear();
     }
 
-    public static void check(ServerPlayer player) {
+    public static void notifyIfStageReached(ServerPlayer player) {
         RegistrarCollection collection = player.getData(ModAttachments.REGISTRAR_COLLECTION);
         int total = collection.items().size() + collection.potions().size();
         if (total <= 0 || total % STAGE_SIZE != 0) return;

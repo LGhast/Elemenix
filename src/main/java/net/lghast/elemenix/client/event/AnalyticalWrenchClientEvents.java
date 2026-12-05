@@ -2,7 +2,7 @@ package net.lghast.elemenix.client.event;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.client.misc.Palette;
-import net.lghast.elemenix.client.render.OutlineRendererHelper;
+import net.lghast.elemenix.client.render.BlockOutlineRenderer;
 import net.lghast.elemenix.config.ClientConfig;
 import net.lghast.elemenix.common.content.block.ChannelBlock;
 import net.lghast.elemenix.common.content.block.ElemenicComparatorBlock;
@@ -73,7 +73,7 @@ public class AnalyticalWrenchClientEvents {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        OutlineRendererHelper.INSTANCE.tick();
+        BlockOutlineRenderer.INSTANCE.tick();
         updateHoverOverlay();
     }
 
@@ -107,16 +107,16 @@ public class AnalyticalWrenchClientEvents {
             int color = getBoxColor(level.getBlockEntity(p));
             Block block = s.getBlock();
             if (block instanceof ChannelBlock || block instanceof OutletBlock) {
-                OutlineRendererHelper.INSTANCE.showShape(p, s.getShape(level, p).move(p.getX(), p.getY(), p.getZ()), color);
+                BlockOutlineRenderer.INSTANCE.submitShape(p, s.getShape(level, p).move(p.getX(), p.getY(), p.getZ()), color);
             } else {
-                OutlineRendererHelper.INSTANCE.showBox(p, s.getShape(level, p).bounds().move(p.getX(), p.getY(), p.getZ()), color);
+                BlockOutlineRenderer.INSTANCE.submitBox(p, s.getShape(level, p).bounds().move(p.getX(), p.getY(), p.getZ()), color);
             }
         }
 
         List<Component> lines = buildLines(be, state);
         if (!lines.isEmpty()) {
             float height = (float) state.getShape(level, pos).bounds().maxY + 0.15f;
-            OutlineRendererHelper.INSTANCE.showText(HOVER_SLOT, pos, height, lines);
+            BlockOutlineRenderer.INSTANCE.submitText(HOVER_SLOT, pos, height, lines);
         }
     }
 
@@ -436,7 +436,7 @@ public class AnalyticalWrenchClientEvents {
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        OutlineRendererHelper.INSTANCE.render(
+        BlockOutlineRenderer.INSTANCE.render(
                 event.getPoseStack(),
                 bufferSource,
                 event.getCamera());

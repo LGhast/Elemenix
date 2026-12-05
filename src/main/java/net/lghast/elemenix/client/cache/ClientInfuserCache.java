@@ -34,7 +34,7 @@ public class ClientInfuserCache {
         return Optional.empty();
     }
 
-    public static boolean shouldRequest(GlobalPos pos) {
+    public static boolean tryRequest(GlobalPos pos) {
         long now = System.currentTimeMillis();
         Long last = lastRequest.get(pos);
         if (last != null && now - last < REQUEST_INTERVAL) {

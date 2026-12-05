@@ -106,8 +106,8 @@ public class BaseResolver {
                 boolean changed = true;
                 int guard = 16;
                 while (changed && guard-- > 0) {
-                    TRecipeHelper.clear();
-                    changed = TRecipeHelper.handleMap();
+                    TRecipeHelper.resetHandled();
+                    changed = TRecipeHelper.handleAll();
                     changed |= PotionResolver.deriveAll();
                 }
 
@@ -144,7 +144,7 @@ public class BaseResolver {
             QUERY_DEPTH.remove();
             ItemStackResolver.clear();
             RecipeHelper.clearCache();
-            TRecipeHelper.clearAll();
+            TRecipeHelper.clear();
             JsonPotionlikeLoader.clear();
             PotionResolver.clear();
             commandIgnoredResolved = null;
@@ -186,7 +186,7 @@ public class BaseResolver {
     /**
      * True while the game runs but constituents are still being computed.
      */
-    public static boolean isCalculating() {
+    public static boolean isWarmingUp() {
         return Elemenics.started && !isReady();
     }
 
@@ -607,7 +607,7 @@ public class BaseResolver {
     /**
      * Stores a computed value for the item kind and clears its unanalysable mark.
      */
-    public static void addCache(Item item, Constituents constituents) {
+    public static void putCacheEntry(Item item, Constituents constituents) {
         if (item == null || constituents == null) {
             return;
         }
@@ -624,7 +624,7 @@ public class BaseResolver {
      * Returns command_ignored-tagged items that have since become analysable.
      * <p>Computed once at the end of initialization; empty until then.
      */
-    public static List<String> getCommandIgnoredResolved() {
+    public static List<String> getResolvedCommandIgnoredItems() {
         if (commandIgnoredResolved == null) {
             if (!initialized) {
                 initialize();

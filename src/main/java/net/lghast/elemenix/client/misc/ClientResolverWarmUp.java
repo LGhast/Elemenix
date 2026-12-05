@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @OnlyIn(Dist.CLIENT)
-public class ClientElemenixPrecompute {
+public class ClientResolverWarmUp {
     private static final Logger LOGGER = LogManager.getLogger();
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(task -> {
@@ -56,7 +56,7 @@ public class ClientElemenixPrecompute {
                 WARM_UP_SCHEDULED.set(false);
                 if (RESCHEDULE.compareAndSet(true, false)) {
                     Minecraft minecraft = Minecraft.getInstance();
-                    minecraft.execute(ClientElemenixPrecompute::start);
+                    minecraft.execute(ClientResolverWarmUp::start);
                 }
             }
         });

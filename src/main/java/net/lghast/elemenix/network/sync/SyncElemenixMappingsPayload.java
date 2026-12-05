@@ -5,7 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.lghast.elemenix.Elemenics;
-import net.lghast.elemenix.client.misc.ClientElemenixPrecompute;
+import net.lghast.elemenix.client.misc.ClientResolverWarmUp;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.config.SyncedServerConfig;
 import net.lghast.elemenix.core.resolver.BaseResolver;
@@ -120,7 +120,7 @@ public record SyncElemenixMappingsPayload(int session, int index, int total, Str
             BaseResolver.loadFromConfig();
 
             if (Elemenics.started && FMLEnvironment.dist == Dist.CLIENT) {
-                ClientElemenixPrecompute.start();
+                ClientResolverWarmUp.start();
             }
         } catch (Exception exception) {
             LOGGER.error("Failed to apply synced elemenix mappings", exception);

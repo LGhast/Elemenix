@@ -128,7 +128,7 @@ public class MemoryRegistrarBlock extends BaseEntityBlock {
                         serverPlayer.displayClientMessage(Component.translatable(key), true);
                         return ItemInteractionResult.sidedSuccess(false);
                     }
-                    blockEntity.setMemorizer(stack.copyWithCount(1));
+                    blockEntity.installMemorizer(stack.copyWithCount(1));
                     blockEntity.setOwner(serverPlayer.getUUID());
                     stack.shrink(1);
                     blockEntity.setChanged();
@@ -153,11 +153,11 @@ public class MemoryRegistrarBlock extends BaseEntityBlock {
                             8, 0.2, 0.2, 0.2, 0.02);
                     ItemStack memorizer = blockEntity.getMemorizer();
                     int count = blockEntity.getRegisteredCount();
-                    blockEntity.setMemorizer(ItemStack.EMPTY);
+                    blockEntity.installMemorizer(ItemStack.EMPTY);
                     blockEntity.setOwner(null);
                     blockEntity.setChanged();
                     serverLevel.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                            ModSounds.MEMORIZER_REMOVE.get(),
+                            ModSounds.MEMORIZER_REMOVED.get(),
                             SoundSource.BLOCKS, 1.0F, 1.0F);
                     if (count > 0) {
                         player.displayClientMessage(

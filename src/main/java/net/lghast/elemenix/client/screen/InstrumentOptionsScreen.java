@@ -1,7 +1,6 @@
 package net.lghast.elemenix.client.screen;
 
 import net.lghast.elemenix.client.misc.Palette;
-import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.network.memorizerbox.CollectMemorizersPayload;
 import net.lghast.elemenix.network.open.OpenAnalysisTerminalPayload;
@@ -134,7 +133,7 @@ public class InstrumentOptionsScreen extends Screen {
             if (stack.isEmpty()) {
                 graphics.blit(slotTexture(i), slotX, slotY, 0, 0, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
             } else {
-                ItemIconRenderer.render(graphics, stack, slotX, slotY);
+                graphics.renderItem(stack, slotX, slotY);
             }
             if (isHovering(i, mouseX, mouseY)) {
                 graphics.fill(slotX, slotY, slotX + SLOT_SIZE, slotY + SLOT_SIZE, Palette.HIGHLIGHT);

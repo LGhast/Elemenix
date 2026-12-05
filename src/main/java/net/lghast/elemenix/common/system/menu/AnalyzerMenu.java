@@ -13,7 +13,7 @@ import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.common.system.datacomponent.RemoteStorageBinding;
 import net.lghast.elemenix.common.system.datacomponent.UuidData;
 import net.lghast.elemenix.common.system.misc.ReconstructionHelper;
-import net.lghast.elemenix.compat.ftbquests.util.AnalyzerTaskHelper;
+import net.lghast.elemenix.compat.ftbquests.util.TaskHelper;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.content.ModItems;
@@ -97,7 +97,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
     }
 
     public AnalyzerMenu(int containerId, Inventory playerInventory, Container analyzerContainer, LongContainerData data, ItemStack menuStack) {
-        super(ModMenus.ELEMENIX_ANALYZER_MENU.get(), containerId);
+        super(ModMenus.ANALYZER_MENU.get(), containerId);
 
         checkContainerSize(analyzerContainer, SLOT_COUNT);
         checkContainerDataCount(data, 12);
@@ -107,7 +107,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         this.player = playerInventory.player;
         this.originalAnalyzerStack = menuStack;
 
-        this.analyzerUuid = AnalyzerItem.getOrCreateUuid(menuStack).uuid();
+        this.analyzerUuid = AnalyzerItem.ensureUuid(menuStack).uuid();
         this.lockedPlayerInventorySlot = findPlayerInventorySlotByAnalyzerUuid(playerInventory, analyzerUuid);
 
         loadMemorizerItem(menuStack);
@@ -365,7 +365,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         memorize(inputStack);
         player.awardStat(ModStats.DECONSTRUCTED_ITEMS.get(), inputStack.getCount());
         if(Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            AnalyzerTaskHelper.handleDeconstructProgress(serverPlayer, inputStack.copy(), inputStack.getCount());
+            TaskHelper.handleDeconstructProgress(serverPlayer, inputStack.copy(), inputStack.getCount());
         }
 
         analyzerContainer.setItem(INPUT_SLOT, ItemStack.EMPTY);
@@ -501,7 +501,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
             memorizerStack.set(ModDataComponents.ITEM_MEMORIES.get(), currentItemMemories.withMemories(newMemories));
 
             if(Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-                AnalyzerTaskHelper.handleMemorizeProgress(serverPlayer, inputStack.copy());
+                TaskHelper.handleMemorizeProgress(serverPlayer, inputStack.copy());
             }
 
             slots.get(MEMORIZER_SLOT).setChanged();
@@ -527,7 +527,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         memorizerStack.set(ModDataComponents.POTION_MEMORIES.get(), current.withEntries(newEntries));
 
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            AnalyzerTaskHelper.handleMemorizeProgress(serverPlayer, inputStack.copy());
+            TaskHelper.handleMemorizeProgress(serverPlayer, inputStack.copy());
         }
 
         slots.get(MEMORIZER_SLOT).setChanged();
@@ -553,7 +553,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(inputStack.getItem());
         List<ResourceLocation> memories = MemorizerItem.getOrCreateMemories(memorizerStack).memories();
 
-        return !MemorizerItem.isReadonly(memorizerStack) && MemorizerItem.isNotFull(memorizerStack) && !memories.contains(itemId);
+        return !MemorizerItem.isReadonly(memorizerStack) && MemorizerItem.hasRoom(memorizerStack) && !memories.contains(itemId);
     }
 
     public boolean canMemorizePotionItem(ItemStack inputStack, ItemStack memorizerStack) {
@@ -575,7 +575,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         List<PotionMemories.Entry> entries = WitchcraftMemorizerItem.getOrCreateMemories(memorizerStack).entries();
 
         return !WitchcraftMemorizerItem.isReadonly(memorizerStack)
-                && WitchcraftMemorizerItem.isNotFull(memorizerStack)
+                && WitchcraftMemorizerItem.hasRoom(memorizerStack)
                 && !entries.contains(new PotionMemories.Entry(itemId, potionId));
     }
 
@@ -613,7 +613,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
 
         ItemStack resultStack = new ItemStack(item);
         if (resultStack.isEmpty() || BaseResolver.isUnreconstructable(resultStack)) return;
-        if (ReconstructionHelper.isRepellent(getCarried(), resultStack)) return;
+        if (ReconstructionHelper.conflictsWithCarried(getCarried(), resultStack)) return;
 
         Constituents required = BaseResolver.getPremiumAppliedConstituents(resultStack);
         if (required.isUnanalysable()) return;
@@ -634,7 +634,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         }
         player.awardStat(ModStats.RECONSTRUCTED_ITEMS.get(), maxAmount);
         if(Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            AnalyzerTaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
+            TaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
         }
 
         if (resultStack.is(ModTags.ESSENCES) && player instanceof ServerPlayer enrichPlayer) {
@@ -654,7 +654,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
 
         ItemStack resultStack = PotionContents.createItemStack(item, potionHolder.get());
         if (resultStack.isEmpty() || BaseResolver.isUnreconstructable(resultStack)) return;
-        if (ReconstructionHelper.isRepellent(getCarried(), resultStack)) return;
+        if (ReconstructionHelper.conflictsWithCarried(getCarried(), resultStack)) return;
 
         Constituents required = BaseResolver.getPremiumAppliedConstituents(resultStack);
         if (required.isUnanalysable()) return;
@@ -675,7 +675,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         }
         player.awardStat(ModStats.RECONSTRUCTED_ITEMS.get(), maxAmount);
         if(Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            AnalyzerTaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
+            TaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
         }
 
         saveStorageAndMemoryData();
@@ -685,8 +685,8 @@ public class AnalyzerMenu extends AbstractContainerMenu {
     public List<ResourceLocation> getMemories() {
         ItemStack memorizer = getMemorizerItem();
         if (memorizer.is(ModItems.ELEMENIC_MEMORIZER)) {
-            ItemMemories memoryDate = MemorizerItem.getOrCreateMemories(memorizer);
-            return memoryDate.memories();
+            ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(memorizer);
+            return itemMemories.memories();
         }
         return null;
     }

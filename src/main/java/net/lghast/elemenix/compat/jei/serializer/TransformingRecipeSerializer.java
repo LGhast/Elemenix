@@ -26,11 +26,11 @@ public class TransformingRecipeSerializer implements RecipeSerializer<Transformi
                 Codec.STRING.xmap(
                         name -> Elemenix.valueOf(name.toUpperCase()),
                         elemenix -> elemenix.name().toLowerCase()
-                ).fieldOf("elemenix1").forGetter(TransformingRecipe::elemenix1),
+                ).fieldOf("elemenix1").forGetter(TransformingRecipe::inputElemenixA),
                 Codec.STRING.xmap(
                         name -> Elemenix.valueOf(name.toUpperCase()),
                         elemenix -> elemenix.name().toLowerCase()
-                ).fieldOf("elemenix2").forGetter(TransformingRecipe::elemenix2),
+                ).fieldOf("elemenix2").forGetter(TransformingRecipe::inputElemenixB),
                 Codec.INT.fieldOf("amount").forGetter(TransformingRecipe::amount),
                 ItemStack.STRICT_CODEC.fieldOf("output").forGetter(TransformingRecipe::output)
         ).apply(instance, TransformingRecipe::new));
@@ -42,18 +42,18 @@ public class TransformingRecipeSerializer implements RecipeSerializer<Transformi
             @Override
             public @NotNull TransformingRecipe decode(RegistryFriendlyByteBuf buffer) {
                 Ingredient instrument = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
-                Elemenix elemenix1 = buffer.readEnum(Elemenix.class);
-                Elemenix elemenix2 = buffer.readEnum(Elemenix.class);
+                Elemenix inputElemenixA = buffer.readEnum(Elemenix.class);
+                Elemenix inputElemenixB = buffer.readEnum(Elemenix.class);
                 int amount = buffer.readVarInt();
                 ItemStack output = ItemStack.STREAM_CODEC.decode(buffer);
-                return new TransformingRecipe(instrument, elemenix1, elemenix2, amount, output);
+                return new TransformingRecipe(instrument, inputElemenixA, inputElemenixB, amount, output);
             }
 
             @Override
             public void encode(RegistryFriendlyByteBuf buffer, TransformingRecipe recipe) {
                 Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.instrument());
-                buffer.writeEnum(recipe.elemenix1());
-                buffer.writeEnum(recipe.elemenix2());
+                buffer.writeEnum(recipe.inputElemenixA());
+                buffer.writeEnum(recipe.inputElemenixB());
                 buffer.writeVarInt(recipe.amount());
                 ItemStack.STREAM_CODEC.encode(buffer, recipe.output());
             }

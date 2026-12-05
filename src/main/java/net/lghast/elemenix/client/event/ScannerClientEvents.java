@@ -3,7 +3,7 @@ package net.lghast.elemenix.client.event;
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.client.cache.ClientScanningCache;
-import net.lghast.elemenix.client.render.OutlineRendererHelper;
+import net.lghast.elemenix.client.render.BlockOutlineRenderer;
 import net.lghast.elemenix.common.content.block.InfuserBlock;
 import net.lghast.elemenix.common.content.item.AnalyticalWrenchItem;
 import net.lghast.elemenix.common.content.item.RemoteStorageItem;
@@ -90,7 +90,7 @@ public class ScannerClientEvents {
         VoxelShape shape = state.getShape(level, pos);
         if (shape.isEmpty()) return;
 
-        OutlineRendererHelper.INSTANCE.showBox(SCANNER_SLOT,
+        BlockOutlineRenderer.INSTANCE.submitBox(SCANNER_SLOT,
                 shape.bounds().move(pos.getX(), pos.getY(), pos.getZ()), DEFAULT_COLOR);
 
         List<Component> lines = new ArrayList<>();
@@ -112,7 +112,7 @@ public class ScannerClientEvents {
         }
 
         float height = (float) shape.bounds().maxY + 0.15f;
-        OutlineRendererHelper.INSTANCE.showText(SCANNER_SLOT, pos, height, lines);
+        BlockOutlineRenderer.INSTANCE.submitText(SCANNER_SLOT, pos, height, lines);
     }
 
     private static void handleScanningStorage(Level level, BlockPos pos, BlockState state, BlockEntity be) {
@@ -136,12 +136,12 @@ public class ScannerClientEvents {
         }
         storageRescanTimer--;
 
-        Boolean hasParseable = ClientScanningCache.getHasParseable(pos);
+        Boolean hasParseable = ClientScanningCache.getParseableState(pos);
         if (hasParseable == null) {
             return;
         }
         int color = hasParseable ? DEFAULT_COLOR : Palette.FAILURE;
-        OutlineRendererHelper.INSTANCE.showBox(STORAGE_SLOT,
+        BlockOutlineRenderer.INSTANCE.submitBox(STORAGE_SLOT,
                 shape.bounds().move(pos.getX(), pos.getY(), pos.getZ()), color);
     }
 
@@ -160,7 +160,7 @@ public class ScannerClientEvents {
             }
         }
 
-        OutlineRendererHelper.INSTANCE.showBox(REMOTE_SLOT,
+        BlockOutlineRenderer.INSTANCE.submitBox(REMOTE_SLOT,
                 shape.bounds().move(pos.getX(), pos.getY(), pos.getZ()), color);
     }
 }

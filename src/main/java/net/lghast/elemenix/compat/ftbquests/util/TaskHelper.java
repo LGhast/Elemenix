@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 
 import dev.ftb.mods.ftbquests.quest.BaseQuestFile;
 
-public class AnalyzerTaskHelper {
+public class TaskHelper {
     public static void handleDeconstructProgress(ServerPlayer player, ItemStack stack, int count) {
         TeamData team = TeamData.get(player);
         BaseQuestFile questFile = team.getFile();

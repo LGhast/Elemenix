@@ -122,7 +122,7 @@ public class MemorizerItem extends Item{
         return !isReadonly(stack);
     }
 
-    public static boolean isNotFull(ItemStack stack){
+    public static boolean hasRoom(ItemStack stack){
         if(!stack.is(ModItems.ELEMENIC_MEMORIZER)){
             return true;
         }

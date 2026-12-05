@@ -59,8 +59,8 @@ public record OpenAnalysisTerminalPayload() implements CustomPacketPayload {
                     return;
                 }
 
-                AnalyzerItem.getOrCreateUuid(analyzerStack);
-                MemorizerBoxItem.createUuid(boxStack);
+                AnalyzerItem.ensureUuid(analyzerStack);
+                MemorizerBoxItem.ensureUuid(boxStack);
                 player.openMenu(new SimpleMenuProvider(
                         (windowId, playerInventory, playerEntity) ->
                                 new AnalysisTerminalMenu(windowId, playerInventory, analyzerStack, boxStack),

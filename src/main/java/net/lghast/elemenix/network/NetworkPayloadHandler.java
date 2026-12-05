@@ -19,7 +19,7 @@ import net.lghast.elemenix.network.open.OpenAnalyzerPayload;
 import net.lghast.elemenix.network.open.OpenMemorizerBoxPayload;
 import net.lghast.elemenix.network.open.OpenMemoryBurnerPayload;
 import net.lghast.elemenix.network.misc.OutletPercentPayload;
-import net.lghast.elemenix.network.printer.PrinterDisableItemPayload;
+import net.lghast.elemenix.network.printer.PrinterToggleDisabledItemPayload;
 import net.lghast.elemenix.network.printer.PrinterModePayload;
 import net.lghast.elemenix.network.registrar.RegistrationStageToastPayload;
 import net.lghast.elemenix.network.registrar.ResponseRegistrarSyncPayload;
@@ -216,9 +216,9 @@ public class NetworkPayloadHandler {
         );
 
         registrar.playToServer(
-                PrinterDisableItemPayload.TYPE,
-                PrinterDisableItemPayload.STREAM_CODEC,
-                PrinterDisableItemPayload::handle
+                PrinterToggleDisabledItemPayload.TYPE,
+                PrinterToggleDisabledItemPayload.STREAM_CODEC,
+                PrinterToggleDisabledItemPayload::handle
         );
 
         registrar.playToServer(

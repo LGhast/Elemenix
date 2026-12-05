@@ -22,7 +22,7 @@ public class ReplicatorMemoryListWidget extends MemoryListWidget {
     }
 
     @Override
-    protected boolean isMenuWrong() {
+    protected boolean isMenuMismatched() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) return true;
         return !(minecraft.player.containerMenu instanceof ReplicatorMenu);
@@ -47,7 +47,7 @@ public class ReplicatorMemoryListWidget extends MemoryListWidget {
         if (!(player.containerMenu instanceof ReplicatorMenu menu)) return;
 
         List<String> memoryKeys = menu.getMemoryKeys();
-        if (updateSourceUnchanged(memoryKeys == null ? NO_UPDATE_SOURCE : memoryKeys)) {
+        if (isSourceUnchanged(memoryKeys == null ? NO_UPDATE_SOURCE : memoryKeys)) {
             return;
         }
 

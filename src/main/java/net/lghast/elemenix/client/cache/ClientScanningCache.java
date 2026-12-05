@@ -6,12 +6,12 @@ public class ClientScanningCache {
     private static BlockPos pos;
     private static boolean hasParseable;
 
-    public static void update(BlockPos p, boolean h) {
-        pos = p;
-        hasParseable = h;
+    public static void update(BlockPos pos, boolean hasParseable) {
+        ClientScanningCache.pos = pos;
+        ClientScanningCache.hasParseable = hasParseable;
     }
 
-    public static Boolean getHasParseable(BlockPos p) {
-        return (pos != null && pos.equals(p)) ? hasParseable : null;
+    public static Boolean getParseableState(BlockPos pos) {
+        return (ClientScanningCache.pos != null && ClientScanningCache.pos.equals(pos)) ? hasParseable : null;
     }
 }

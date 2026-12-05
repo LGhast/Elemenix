@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
+import net.lghast.elemenix.client.misc.ClientRepresentatives;
+import net.lghast.elemenix.client.misc.CuriosSlotIcons;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.system.ModTags;
 import net.minecraft.commands.CommandSourceStack;
@@ -20,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -90,19 +93,27 @@ public class ElemenicsExportCommand {
 
     private static int exportItemTags(CommandContext<CommandSourceStack> context) {
         Registry<Item> registry = context.getSource().getServer().registryAccess().registryOrThrow(Registries.ITEM);
-        Set<ResourceLocation> existing = loadRepresentativeKeys("item.json");
+        Set<ResourceLocation> existing = loadItemRepresentativeKeys();
         List<String> ids = registry.getTags()
                 .map(pair -> pair.getFirst().location())
                 .filter(loc -> !existing.contains(loc))
+                .filter(loc -> !hasOwnIcon(loc))
                 .map(ResourceLocation::toString)
                 .sorted()
                 .toList();
         return writeTagListExport(context, ids, "item_tags.json");
     }
 
+    private static boolean hasOwnIcon(ResourceLocation tag) {
+        if (tag.equals(ModTags.SHRUNK_IN_UI.location())) {
+            return true;
+        }
+        return FMLEnvironment.dist.isClient() && CuriosSlotIcons.hasIcon(tag);
+    }
+
     private static int exportEntityTags(CommandContext<CommandSourceStack> context) {
         Registry<EntityType<?>> registry = context.getSource().getServer().registryAccess().registryOrThrow(Registries.ENTITY_TYPE);
-        Set<ResourceLocation> existing = loadRepresentativeKeys("entity.json");
+        Set<ResourceLocation> existing = loadEntityRepresentativeKeys();
         List<String> ids = registry.getTags()
                 .map(pair -> pair.getFirst().location())
                 .filter(loc -> !existing.contains(loc))
@@ -112,7 +123,21 @@ public class ElemenicsExportCommand {
         return writeTagListExport(context, ids, "entity_tags.json");
     }
 
-    private static Set<ResourceLocation> loadRepresentativeKeys(String fileName) {
+    private static Set<ResourceLocation> loadItemRepresentativeKeys() {
+        if (FMLEnvironment.dist.isClient()) {
+            return ClientRepresentatives.collectItemTagIds();
+        }
+        return loadBundledRepresentativeKeys("item.json");
+    }
+
+    private static Set<ResourceLocation> loadEntityRepresentativeKeys() {
+        if (FMLEnvironment.dist.isClient()) {
+            return ClientRepresentatives.collectEntityTagIds();
+        }
+        return loadBundledRepresentativeKeys("entity.json");
+    }
+
+    private static Set<ResourceLocation> loadBundledRepresentativeKeys(String fileName) {
         Set<ResourceLocation> keys = new HashSet<>();
         try (InputStream in = ElemenicsExportCommand.class.getClassLoader()
                 .getResourceAsStream("assets/elemenix/representatives/" + fileName)) {

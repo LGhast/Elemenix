@@ -59,7 +59,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
     public enum PlacementResult {
         EMPTY_OR_INVALID,
         ALL_REGISTERED,
-        OK
+        REGISTERABLE
     }
 
     private static final List<ResourceLocation> ANALYZER_BUILT_IN_MEMORIES = List.of(
@@ -102,7 +102,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         return currentMemorizer;
     }
 
-    public void setMemorizer(ItemStack memorizer) {
+    public void installMemorizer(ItemStack memorizer) {
         this.memorizer = memorizer;
         refreshBoxStacks();
         this.currentMemorizer = memorizer.getItem() instanceof MemorizerBoxItem
@@ -156,7 +156,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
             }
             if (valid == 0) return PlacementResult.EMPTY_OR_INVALID;
             if (registerable == 0) return PlacementResult.ALL_REGISTERED;
-            return PlacementResult.OK;
+            return PlacementResult.REGISTERABLE;
         }
 
         if (memorizer.getItem() instanceof MemorizerItem) {
@@ -180,7 +180,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         }
         if (valid == 0) return PlacementResult.EMPTY_OR_INVALID;
         if (registerable == 0) return PlacementResult.ALL_REGISTERED;
-        return PlacementResult.OK;
+        return PlacementResult.REGISTERABLE;
     }
 
     /**
@@ -196,7 +196,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         boolean anyRegisterable = false;
         for (ItemStack stack : stacks) {
             PlacementResult result = checkPlacement(stack, player);
-            if (result == PlacementResult.OK) {
+            if (result == PlacementResult.REGISTERABLE) {
                 anyRegisterable = true;
             }
             if (result != PlacementResult.EMPTY_OR_INVALID) {
@@ -204,7 +204,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
             }
         }
         if (anyRegisterable) {
-            return PlacementResult.OK;
+            return PlacementResult.REGISTERABLE;
         }
         if (anyValid) {
             return PlacementResult.ALL_REGISTERED;
@@ -281,7 +281,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
             cursor = 0;
             currentRegisteringStack = ItemStack.EMPTY;
             while (memorizerIndex < stacks.size()
-                    && checkPlacement(stacks.get(memorizerIndex), ownerPlayer) != PlacementResult.OK) {
+                    && checkPlacement(stacks.get(memorizerIndex), ownerPlayer) != PlacementResult.REGISTERABLE) {
                 memorizerIndex++;
             }
             currentMemorizer = memorizerIndex < stacks.size() ? stacks.get(memorizerIndex) : ItemStack.EMPTY;
@@ -328,7 +328,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
             currentRegisteringStack = ItemStack.EMPTY;
             setChanged();
             playRegistrarSound(serverLevel, ModSounds.REGISTRAR.get());
-            RegistrationStageNotifier.check(ownerPlayer);
+            RegistrationStageNotifier.notifyIfStageReached(ownerPlayer);
             MemoriesRegisteredTrigger.TRIGGER.get().trigger(ownerPlayer,
                     collection.items().size() + collection.potions().size() + 1);
         }
@@ -368,7 +368,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
             currentRegisteringStack = ItemStack.EMPTY;
             setChanged();
             playRegistrarSound(serverLevel, ModSounds.REGISTRAR.get());
-            RegistrationStageNotifier.check(ownerPlayer);
+            RegistrationStageNotifier.notifyIfStageReached(ownerPlayer);
             MemoriesRegisteredTrigger.TRIGGER.get().trigger(ownerPlayer,
                     collection.items().size() + collection.potions().size() + 1);
         }
@@ -395,7 +395,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         serverLevel.sendParticles(ParticleTypes.SMOKE,
                 worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
                 8, 0.2, 0.2, 0.2, 0.02);
-        playRegistrarSound(serverLevel, ModSounds.MEMORIZER_REMOVE.get());
+        playRegistrarSound(serverLevel, ModSounds.MEMORIZER_REMOVED.get());
         dropMemorizer(serverLevel);
     }
 
@@ -408,7 +408,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         if (hasMemorizer()) {
             Block.popResource(serverLevel, worldPosition, memorizer.copy());
         }
-        setMemorizer(ItemStack.EMPTY);
+        installMemorizer(ItemStack.EMPTY);
         owner = null;
         setChanged();
     }

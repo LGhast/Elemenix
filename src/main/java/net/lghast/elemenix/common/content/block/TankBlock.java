@@ -105,7 +105,7 @@ public class TankBlock extends BaseEntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TankBlockEntity tank && !tank.shouldSkipDrop()) {
-            long[] stored = tank.getStoredAmounts();
+            long[] stored = tank.getElemenixStorage();
             boolean hasAny = false;
             for (long value : stored) {
                 if (value != 0L) {

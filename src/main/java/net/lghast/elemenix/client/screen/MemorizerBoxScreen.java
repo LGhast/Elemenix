@@ -104,7 +104,7 @@ public class MemorizerBoxScreen extends AbstractContainerScreen<MemorizerBoxMenu
                     ItemMemories itemMemories = MemorizerItem.getOrCreateMemories(stack);
                     hasFirstEntry = !itemMemories.isEmpty();
                     if (hasFirstEntry) {
-                        memoryItem = itemMemories.firstItem();
+                        memoryItem = itemMemories.getFirstStack();
                     }
                 } else if (stack.is(ModItems.WITCHCRAFT_MEMORIZER)) {
                     PotionMemories memoryData = WitchcraftMemorizerItem.getOrCreateMemories(stack);
@@ -128,7 +128,7 @@ public class MemorizerBoxScreen extends AbstractContainerScreen<MemorizerBoxMenu
                     if (memoryItem.is(Items.AIR)) {
                         graphics.blit(QUESTION_MARK_TEXTURE, 0, 0, 0, 0, 16, 16, 16, 16);
                     } else {
-                        ItemIconRenderer.render(graphics, memoryItem, 0, 0);
+                        ItemIconRenderer.renderShrunk(graphics, memoryItem, 0, 0);
                     }
 
                     graphics.pose().popPose();
@@ -162,7 +162,7 @@ public class MemorizerBoxScreen extends AbstractContainerScreen<MemorizerBoxMenu
     }
 
     private void renderGhostIcon(GuiGraphics graphics, ItemStack stack, int x, int y) {
-        ItemIconRenderer.render(graphics, stack, x, y);
+        graphics.renderItem(stack, x, y);
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 200);
         graphics.fill(x, y, x + 16, y + 16, Palette.GHOST);

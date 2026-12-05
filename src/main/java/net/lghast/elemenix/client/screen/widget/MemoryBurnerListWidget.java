@@ -37,7 +37,7 @@ public class MemoryBurnerListWidget extends MemoryListWidget {
     }
 
     @Override
-    protected boolean isMenuWrong() {
+    protected boolean isMenuMismatched() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) return true;
         return !(minecraft.player.containerMenu instanceof MemoryBurnerMenu);
@@ -47,7 +47,7 @@ public class MemoryBurnerListWidget extends MemoryListWidget {
     protected void updateItemList() {
         int mode = menu.getMode().ordinal();
         boolean mismatch = isMismatchMode();
-        if (updateSourceUnchanged(memorizerSource(menu.getPrimaryMemorizer()))
+        if (isSourceUnchanged(memorizerSource(menu.getPrimaryMemorizer()))
                 && lastMode == mode && lastMismatch == mismatch) {
             return;
         }

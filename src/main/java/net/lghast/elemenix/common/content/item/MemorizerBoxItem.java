@@ -40,7 +40,7 @@ public class MemorizerBoxItem extends Item implements ICurioItem {
         super(properties.stacksTo(1));
     }
 
-    public static void createUuid(ItemStack stack) {
+    public static void ensureUuid(ItemStack stack) {
         UuidData uuid = stack.get(ModDataComponents.BOX_UUID);
 
         if (uuid == null) {
@@ -53,7 +53,7 @@ public class MemorizerBoxItem extends Item implements ICurioItem {
     public @NotNull InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
 
-        createUuid(stack);
+        ensureUuid(stack);
 
         if (level.isClientSide) {
             return InteractionResultHolder.success(stack);

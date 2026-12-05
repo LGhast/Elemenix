@@ -151,7 +151,7 @@ public class RegistrarCommand {
 
         if (potionId == null) {
             target.setData(ModAttachments.REGISTRAR_COLLECTION, collection.withItem(itemId));
-            RegistrationStageNotifier.check(target);
+            RegistrationStageNotifier.notifyIfStageReached(target);
             ctx.getSource().sendSuccess(
                     () -> Component.translatable("command.elemenix.registrar.add.success", itemId.toString()), false);
             return 1;
@@ -171,7 +171,7 @@ public class RegistrarCommand {
 
         PotionMemories.Entry entry = new PotionMemories.Entry(itemId, potionId);
         target.setData(ModAttachments.REGISTRAR_COLLECTION, collection.withPotion(entry));
-        RegistrationStageNotifier.check(target);
+        RegistrationStageNotifier.notifyIfStageReached(target);
         ctx.getSource().sendSuccess(
                 () -> Component.translatable("command.elemenix.registrar.add.success", itemId + " " + potionId), false);
         return 1;
@@ -199,7 +199,7 @@ public class RegistrarCommand {
         }
         int added = Math.max(0, allItems.size() + allPotions.size() - before);
         target.setData(ModAttachments.REGISTRAR_COLLECTION, new RegistrarCollection(allItems, allPotions));
-        RegistrationStageNotifier.check(target);
+        RegistrationStageNotifier.notifyIfStageReached(target);
         ctx.getSource().sendSuccess(
                 () -> Component.translatable("command.elemenix.registrar.add.all.success", added), false);
         return 1;

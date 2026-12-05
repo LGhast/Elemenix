@@ -83,6 +83,6 @@ public class MemorizerStylingRecipe extends CustomRecipe {
     }
     @Override
     public @NotNull RecipeSerializer<?> getSerializer() {
-        return ModRecipes.MEMORIZER_STYLING.get();
+        return ModRecipes.MEMORIZER_STYLING_SERIALIZER.get();
     }
 }

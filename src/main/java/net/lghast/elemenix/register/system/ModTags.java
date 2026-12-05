@@ -57,7 +57,7 @@ public class ModTags {
             ResourceLocation.parse("elemenix:elemenic_transformers")
     );
 
-    public static final TagKey<Block> ELEMENIC_TRANSFORMING_BLOCKS = TagKey.create(
+    public static final TagKey<Block> ELEMENIC_TRANSFORMER_BLOCKS = TagKey.create(
             Registries.BLOCK,
             ResourceLocation.parse("elemenix:elemenic_transformers")
     );
@@ -202,8 +202,13 @@ public class ModTags {
             ResourceLocation.parse("elemenix:elemenic_instruments")
     );
 
-    public static final TagKey<Item> ELEMENIC_INSTRUMENTS_POTABLE = TagKey.create(
+    public static final TagKey<Item> ELEMENIC_INSTRUMENTS_PORTABLE = TagKey.create(
             Registries.ITEM,
             ResourceLocation.parse("elemenix:elemenic_instruments/portable")
+    );
+
+    public static final TagKey<Item> SHRUNK_IN_UI = TagKey.create(
+            Registries.ITEM,
+            ResourceLocation.parse("elemenix:shrunk_in_ui")
     );
 }

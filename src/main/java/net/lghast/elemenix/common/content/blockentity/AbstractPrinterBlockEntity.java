@@ -76,7 +76,7 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
     private int mode = MODE_FIRST;
     private int reconstructTimer = 0;
     private int reconstructCursor = 0;
-    private int workGrace = 0;
+    private int workGraceTicks = 0;
 
     @Nullable
     private String printingKey = null;
@@ -186,7 +186,7 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
         return result;
     }
 
-    public LongContainerData getDataAccess() {
+    public LongContainerData getContainerData() {
         return storage;
     }
 
@@ -288,13 +288,13 @@ public abstract class AbstractPrinterBlockEntity extends BaseContainerBlockEntit
         }
 
         if (working) {
-            workGrace = 20;
-        } else if (workGrace > 0) {
+            workGraceTicks = 20;
+        } else if (workGraceTicks > 0) {
             if (hasMemorizer && memorizerNonEmpty) {
-                workGrace--;
+                workGraceTicks--;
                 working = true;
             } else {
-                workGrace = 0;
+                workGraceTicks = 0;
             }
         }
 

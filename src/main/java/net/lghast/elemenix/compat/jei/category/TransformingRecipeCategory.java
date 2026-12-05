@@ -40,8 +40,8 @@ public class TransformingRecipeCategory implements IRecipeCategory<TransformingR
     private static final int OUTPUT_X = 88;
     private static final int OUTPUT_Y = 22;
 
-    private static final int TEXT_ELEMENIX1_Y = 8;
-    private static final int TEXT_ELEMENIX2_Y = 43;
+    private static final int TEXT_ELEMENIX_A_Y = 8;
+    private static final int TEXT_ELEMENIX_B_Y = 43;
 
     private final IDrawable background;
     private final IDrawable icon;
@@ -102,17 +102,17 @@ public class TransformingRecipeCategory implements IRecipeCategory<TransformingR
 
         Font font = Minecraft.getInstance().font;
 
-        String text1 = recipe.elemenix1().getName() + ": " + formatNumber(recipe.amount());
+        String text1 = recipe.inputElemenixA().getName() + ": " + formatNumber(recipe.amount());
         int text1Width = font.width(text1);
         int text1X = (WIDTH - text1Width) / 2 + 5;
-        guiGraphics.drawString(font, text1, text1X, TEXT_ELEMENIX1_Y,
-                recipe.elemenix1().getColor(), false);
+        guiGraphics.drawString(font, text1, text1X, TEXT_ELEMENIX_A_Y,
+                recipe.inputElemenixA().getColor(), false);
 
-        String text2 = recipe.elemenix2().getName() + ": " + formatNumber(recipe.amount());
+        String text2 = recipe.inputElemenixB().getName() + ": " + formatNumber(recipe.amount());
         int text2Width = font.width(text2);
         int text2X = (WIDTH - text2Width) / 2 + 5;
-        guiGraphics.drawString(font, text2, text2X, TEXT_ELEMENIX2_Y,
-                recipe.elemenix2().getColor(), false);
+        guiGraphics.drawString(font, text2, text2X, TEXT_ELEMENIX_B_Y,
+                recipe.inputElemenixB().getColor(), false);
     }
 
     private String formatNumber(int number) {

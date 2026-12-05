@@ -29,9 +29,9 @@ public class Constituents {
         clear();
     }
 
-    public Constituents(Elemenix type, long value){
+    public Constituents(Elemenix elemenix, long value){
         clear();
-        set(type, value);
+        set(elemenix, value);
     }
 
     /**
@@ -55,14 +55,14 @@ public class Constituents {
         Arrays.fill(constituents, 0L);
     }
 
-    public long get(Elemenix type){
-        int index = type.getIndex();
+    public long get(Elemenix elemenix){
+        int index = elemenix.getIndex();
         return isValidIndex(index) ? constituents[index] : 0L;
     }
 
-    public void set(Elemenix type, long value) {
+    public void set(Elemenix elemenix, long value) {
         if (unanalysable) return;
-        int index = type.getIndex();
+        int index = elemenix.getIndex();
         if (!isValidIndex(index)) return;
         constituents[index] = clampValue(value);
     }
@@ -78,16 +78,16 @@ public class Constituents {
         constituents[5] = clampValue(arcanix);
     }
 
-    public void add(Elemenix type, long addition) {
+    public void add(Elemenix elemenix, long addition) {
         if (unanalysable || addition <= 0) return;
-        int index = type.getIndex();
+        int index = elemenix.getIndex();
         if (!isValidIndex(index)) return;
         constituents[index] = saturatedAdd(constituents[index], addition);
     }
 
-    public void deduct(Elemenix type, long deduction) {
+    public void deduct(Elemenix elemenix, long deduction) {
         if (unanalysable || deduction <= 0) return;
-        int index = type.getIndex();
+        int index = elemenix.getIndex();
         if (!isValidIndex(index)) return;
         constituents[index] = Math.max(constituents[index] - deduction, 0L);
     }
@@ -144,10 +144,9 @@ public class Constituents {
     }
 
     /**
-     * True when {@code pureElemenix} is the only type with a positive value
-     * and that value is non-zero.
+     * True when {@code pureElemenix} is the only elemenix type with a positive value and that value is non-zero.
      *
-     * @param pureElemenix the single type allowed to be present
+     * @param pureElemenix the single elemenix type allowed to be present
      */
     public boolean isPure(Elemenix pureElemenix){
         if(unanalysable) return false;

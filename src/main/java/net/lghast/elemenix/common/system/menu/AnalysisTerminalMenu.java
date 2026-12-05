@@ -9,7 +9,7 @@ import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.common.system.datacomponent.RemoteStorageBinding;
 import net.lghast.elemenix.common.system.datacomponent.UuidData;
 import net.lghast.elemenix.common.system.misc.ReconstructionHelper;
-import net.lghast.elemenix.compat.ftbquests.util.AnalyzerTaskHelper;
+import net.lghast.elemenix.compat.ftbquests.util.TaskHelper;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.register.system.ModMenus;
@@ -102,13 +102,13 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         this.lockedTerminalSlot = lockedTerminalSlot;
 
         if (!analyzerStack.isEmpty()) {
-            this.analyzerUuid = AnalyzerItem.getOrCreateUuid(analyzerStack).uuid();
+            this.analyzerUuid = AnalyzerItem.ensureUuid(analyzerStack).uuid();
         } else {
             this.analyzerUuid = null;
         }
 
         if (!boxStack.isEmpty()) {
-            MemorizerBoxItem.createUuid(boxStack);
+            MemorizerBoxItem.ensureUuid(boxStack);
             UuidData boxUuidData = boxStack.get(ModDataComponents.BOX_UUID.get());
             this.boxUuid = boxUuidData != null ? boxUuidData.uuid() : null;
             loadBoxContainer(boxStack);
@@ -418,7 +418,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         tryMemorizeItem(inputStack);
         player.awardStat(ModStats.DECONSTRUCTED_ITEMS.get(), count);
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            AnalyzerTaskHelper.handleDeconstructProgress(serverPlayer, inputStack.copy(), count);
+            TaskHelper.handleDeconstructProgress(serverPlayer, inputStack.copy(), count);
         }
         slot.set(ItemStack.EMPTY);
         saveAnalyzerStorage();
@@ -468,7 +468,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
             ItemStack single = carried.copy();
             single.setCount(1);
-            AnalyzerTaskHelper.handleDeconstructProgress(serverPlayer, single, 1);
+            TaskHelper.handleDeconstructProgress(serverPlayer, single, 1);
         }
         if (carried.getCount() > 1) {
             carried.shrink(1);
@@ -673,7 +673,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
             if (!(memorizer.getItem() instanceof WitchcraftMemorizerItem)) {
                 return false;
             }
-            if (WitchcraftMemorizerItem.isReadonly(memorizer) || !WitchcraftMemorizerItem.isNotFull(memorizer)) {
+            if (WitchcraftMemorizerItem.isReadonly(memorizer) || !WitchcraftMemorizerItem.hasRoom(memorizer)) {
                 return false;
             }
             ResourceLocation potionId = getPotionId(inputStack.get(DataComponents.POTION_CONTENTS));
@@ -687,7 +687,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (!(memorizer.getItem() instanceof MemorizerItem)) {
             return false;
         }
-        if (MemorizerItem.isReadonly(memorizer) || !MemorizerItem.isNotFull(memorizer)) {
+        if (MemorizerItem.isReadonly(memorizer) || !MemorizerItem.hasRoom(memorizer)) {
             return false;
         }
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(inputStack.getItem());
@@ -712,7 +712,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
 
         player.awardStat(ModStats.MEMORIZER_RECORDS_ADDED.get());
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            AnalyzerTaskHelper.handleMemorizeProgress(serverPlayer, inputStack.copy());
+            TaskHelper.handleMemorizeProgress(serverPlayer, inputStack.copy());
         }
         slots.get(slotIndex).setChanged();
     }
@@ -742,7 +742,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (resultStack.isEmpty() || BaseResolver.isUnreconstructable(resultStack)) {
             return;
         }
-        if (ReconstructionHelper.isRepellent(getCarried(), resultStack)) {
+        if (ReconstructionHelper.conflictsWithCarried(getCarried(), resultStack)) {
             return;
         }
         Constituents required = BaseResolver.getPremiumAppliedConstituents(resultStack);
@@ -773,7 +773,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
             EnrichTrigger.TRIGGER.get().trigger(enrichPlayer);
         }
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            AnalyzerTaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
+            TaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
         }
         saveAnalyzerStorage();
         broadcastChanges();
@@ -793,7 +793,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (resultStack.isEmpty() || BaseResolver.isUnreconstructable(resultStack)) {
             return;
         }
-        if (ReconstructionHelper.isRepellent(getCarried(), resultStack)) {
+        if (ReconstructionHelper.conflictsWithCarried(getCarried(), resultStack)) {
             return;
         }
         Constituents required = BaseResolver.getPremiumAppliedConstituents(resultStack);
@@ -821,7 +821,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
 
         player.awardStat(ModStats.RECONSTRUCTED_ITEMS.get(), maxAmount);
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            AnalyzerTaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
+            TaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
         }
         saveAnalyzerStorage();
         broadcastChanges();

@@ -28,7 +28,7 @@ public record Style(int style) {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Style> STREAM_CODEC =
             StreamCodec.of(
-                    (buf, valve) -> buf.writeByte(valve.style()),
+                    (buf, value) -> buf.writeByte(value.style()),
                     buf -> {
                         int style = buf.readByte();
                         if (!isValidStyle(style)) {

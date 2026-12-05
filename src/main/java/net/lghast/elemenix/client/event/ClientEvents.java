@@ -1,7 +1,7 @@
 package net.lghast.elemenix.client.event;
 
 import net.lghast.elemenix.Elemenics;
-import net.lghast.elemenix.client.misc.ClientElemenixPrecompute;
+import net.lghast.elemenix.client.misc.ClientResolverWarmUp;
 import net.lghast.elemenix.client.misc.Palette;
 import net.lghast.elemenix.client.misc.ModKeyBindings;
 import net.lghast.elemenix.client.screen.*;
@@ -44,7 +44,7 @@ public class ClientEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onCommonConfigReloaded(ModConfigEvent.Reloading event) {
         if (event.getConfig().getSpec() == CommonConfig.SPEC) {
-            ClientElemenixPrecompute.start();
+            ClientResolverWarmUp.start();
         }
     }
 
@@ -68,7 +68,7 @@ public class ClientEvents {
 
         int insertIndex = findInsertIndex(tooltip);
         if(ClientConfig.SHOW_CONSTITUENT_TOOLTIPS.get() && !stack.is(ModItems.ELEMENIC_ANALYZER)) {
-            if (BaseResolver.isCalculating()) {
+            if (BaseResolver.isWarmingUp()) {
                 tooltip.add(insertIndex, Component.translatable("tooltip.elemenix.calculating").withColor(Palette.GRAY_LIGHT));
                 insertIndex++;
             } else {
@@ -161,9 +161,9 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenus.ELEMENIX_ANALYZER_MENU.get(), AnalyzerScreen::new);
+        event.register(ModMenus.ANALYZER_MENU.get(), AnalyzerScreen::new);
         event.register(ModMenus.MEMORIZER_BOX_MENU.get(), MemorizerBoxScreen::new);
-        event.register(ModMenus.BURNER_MENU.get(), MemoryBurnerScreen::new);
+        event.register(ModMenus.MEMORY_BURNER_MENU.get(), MemoryBurnerScreen::new);
         event.register(ModMenus.ANALYSIS_TERMINAL_MENU.get(), AnalysisTerminalScreen::new);
         event.register(ModMenus.TRANSFORMER_MENU.get(), TransformerScreen::new);
         event.register(ModMenus.INFUSER_MENU.get(), InfuserScreen::new);
@@ -176,7 +176,7 @@ public class ClientEvents {
         event.register(ModMenus.ELEMENIC_COMPARATOR_MENU.get(), ElemenicComparatorScreen::new);
         event.register(ModMenus.PRINTER_MENU.get(), PrinterScreen::new);
         event.register(ModMenus.REGISTRAR_MENU.get(), RegistrarScreen::new);
-        event.register(ModMenus.MEMORIZER_REPLICATOR_MENU.get(), ReplicatorScreen::new);
+        event.register(ModMenus.REPLICATOR_MENU.get(), ReplicatorScreen::new);
     }
 
     @SubscribeEvent

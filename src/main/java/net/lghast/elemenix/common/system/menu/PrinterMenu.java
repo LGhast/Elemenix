@@ -31,7 +31,7 @@ public class PrinterMenu extends AbstractContainerMenu {
     public PrinterMenu(int containerId, Inventory playerInventory, AbstractPrinterBlockEntity blockEntity) {
         super(ModMenus.PRINTER_MENU.get(), containerId);
         this.blockEntity = blockEntity;
-        this.data = blockEntity.getDataAccess();
+        this.data = blockEntity.getContainerData();
 
         for (int row = 0; row < OUTPUT_ROWS; row++) {
             for (int col = 0; col < OUTPUT_COLUMNS; col++) {

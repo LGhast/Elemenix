@@ -1,10 +1,10 @@
 package net.lghast.elemenix.client.screen;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.lghast.elemenix.client.misc.ClientRepresentatives;
+import net.lghast.elemenix.client.misc.CuriosSlotIcons;
 import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.client.misc.PotionEffects;
 import net.lghast.elemenix.client.cache.ClientRegistrarCache;
 import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.client.render.ScaledText;
@@ -27,6 +27,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -34,11 +35,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -47,6 +46,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -62,10 +62,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
+import top.theillusivec4.curios.api.CuriosApi;
 
 import javax.annotation.Nullable;
 
-import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -129,6 +129,8 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             ResourceLocation.fromNamespaceAndPath("elemenix", "textures/gui/icons/registrar_icons.png");
     private static final ResourceLocation ITEM_BACKGROUND_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("elemenix", "textures/gui/icons/item_background.png");
+    private static final ResourceLocation SHRUNK_ICON_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("elemenix", "textures/gui/icons/shrunk.png");
 
     private static final ResourceLocation WATER_POTION_ID = ResourceLocation.parse("minecraft:water");
 
@@ -181,8 +183,8 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private static final int DESCRIPTION_TEXT_MAX_WIDTH = DESCRIPTION_W - TAG_SCROLLBAR_W - DESCRIPTION_TEXT_PADDING * 2;
 
     private EditBox searchBox;
-    private SmallCheckbox showUncollectedCheckbox;
-    private SmallCheckbox putUncollectedLastCheckbox;
+    private SmallCheckbox showUnregisteredCheckbox;
+    private SmallCheckbox putUnregisteredLastCheckbox;
     private SmallCheckbox sortByModCheckbox;
     private SmallCheckbox showPotionlikeCheckbox;
     private SmallCheckbox keepSearchCheckbox;
@@ -205,7 +207,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private int countsVersion = -1;
     private boolean countsReady;
     private int totalItemCount;
-    private int collectedItemCount;
+    private int registeredItemCount;
     private Button prevButton;
     private Button nextButton;
     private Button backButton;
@@ -221,7 +223,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private int cachedDescriptionHeight = 0;
     private final Map<TagInfo, String> cachedTagNames = new HashMap<>();
     private final Map<TagInfo, String> cachedTagTexts = new HashMap<>();
-    private final Map<TagInfo, ItemStack> cachedTagIcons = new HashMap<>();
+    private final Map<TagInfo, TagIcon> cachedTagIcons = new HashMap<>();
 
     private final List<Entry> entries = new ArrayList<>();
     private final List<Entry> baseEntries = new ArrayList<>();
@@ -230,7 +232,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
     private Object pinyinSearcher = null;
     private int pinyinBaseVersion = -1;
 
-    private record Entry(ItemStack stack, boolean collected, String sortNamespace, String sortPath, String sortTiebreak) {}
+    private record Entry(ItemStack stack, boolean registered, String sortNamespace, String sortPath, String sortTiebreak) {}
 
     private record IconEntry(int u, int v, List<Component> tooltip) {}
 
@@ -293,7 +295,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             if (this.keepSearchCheckbox != null && this.keepSearchCheckbox.selected()) {
                 ClientRegistrarCache.setRememberedSearch(s);
             }
-            applySearchToBase();
+            refilterEntries();
         });
         this.addRenderableWidget(this.searchBox);
 
@@ -304,14 +306,14 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                     ClientRegistrarCache.setKeepSearch(selected);
                     ClientRegistrarCache.setRememberedSearch(selected ? searchBox.getValue() : "");
                 });
-        this.showUncollectedCheckbox = new SmallCheckbox(
+        this.showUnregisteredCheckbox = new SmallCheckbox(
                 leftPos + CHECK_X1, topPos + CHECK_Y,
                 Component.empty(), this.font, ClientRegistrarCache.isShowUnregistered(),
                 (checkbox, selected) -> {
                     ClientRegistrarCache.setShowUnregistered(selected);
                     rebuildEntries();
                 });
-        this.putUncollectedLastCheckbox = new SmallCheckbox(
+        this.putUnregisteredLastCheckbox = new SmallCheckbox(
                 leftPos + CHECK_X1 + CHECK_GAP, topPos + CHECK_Y,
                 Component.empty(), this.font, ClientRegistrarCache.isPutUnregisteredLast(),
                 (checkbox, selected) -> {
@@ -351,8 +353,8 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                 (checkbox, selected) -> onDeveloperCheckboxClicked(3, selected));
 
         this.addRenderableWidget(this.keepSearchCheckbox);
-        this.addRenderableWidget(this.showUncollectedCheckbox);
-        this.addRenderableWidget(this.putUncollectedLastCheckbox);
+        this.addRenderableWidget(this.showUnregisteredCheckbox);
+        this.addRenderableWidget(this.putUnregisteredLastCheckbox);
         this.addRenderableWidget(this.sortByModCheckbox);
         this.addRenderableWidget(this.showPotionlikeCheckbox);
         this.addRenderableWidget(this.normalUnanalysableCheckbox);
@@ -426,7 +428,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         if (generation != lastSearchGeneration) {
             lastSearchGeneration = generation;
             if (searchBox != null && !searchBox.getValue().isBlank()) {
-                applySearchToBase();
+                refilterEntries();
             }
         }
     }
@@ -467,7 +469,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             int index = getHoveredIndex((int) mouseX, (int) mouseY);
             if (index >= 0 && index < entries.size()) {
                 Entry entry = entries.get(index);
-                if (entry.collected()) {
+                if (entry.registered()) {
                     detailStack = entry.stack().copy();
                     detailIcons = getDetailIcons(detailStack);
                     tagScroll = 0;
@@ -597,45 +599,45 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         if (developerMode) {
             rebuildDeveloperEntries();
         } else {
-            Set<ResourceLocation> collectedItems = ClientRegistrarCache.getItems();
-            Set<PotionMemories.Entry> collectedPotions = ClientRegistrarCache.getPotions();
-            boolean showUncollected = showUncollectedCheckbox != null && showUncollectedCheckbox.selected();
+            Set<ResourceLocation> registeredItems = ClientRegistrarCache.getItems();
+            Set<PotionMemories.Entry> registeredPotions = ClientRegistrarCache.getPotions();
+            boolean showUnregistered = showUnregisteredCheckbox != null && showUnregisteredCheckbox.selected();
             boolean showPotions = showPotionlikeCheckbox != null && showPotionlikeCheckbox.selected();
 
-            for (ResourceLocation id : collectedItems) {
+            for (ResourceLocation id : registeredItems) {
                 Item item = BuiltInRegistries.ITEM.get(id);
                 if (isItemHidden(item)) continue;
                 baseEntries.add(itemEntry(new ItemStack(item), true));
             }
 
             if (showPotions) {
-                for (PotionMemories.Entry potion : collectedPotions) {
+                for (PotionMemories.Entry potion : registeredPotions) {
                     ItemStack stack = createPotionStack(potion);
                     if (stack.isEmpty()) continue;
                     baseEntries.add(potionEntry(stack, potion));
                 }
             }
 
-            if (showUncollected) {
+            if (showUnregistered) {
                 for (Item item : BuiltInRegistries.ITEM) {
                     if (isItemHidden(item)) continue;
                     if (isPotionLike(item)) continue;
                     ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-                    if (collectedItems.contains(id)) continue;
+                    if (registeredItems.contains(id)) continue;
                     baseEntries.add(itemEntry(new ItemStack(item), false));
                 }
             }
 
-            if (showUncollected && showPotions) {
-                Set<ResourceLocation> collectedPotionItems = new HashSet<>();
-                for (PotionMemories.Entry potion : collectedPotions) {
-                    collectedPotionItems.add(potion.itemId());
+            if (showUnregistered && showPotions) {
+                Set<ResourceLocation> registeredPotionItems = new HashSet<>();
+                for (PotionMemories.Entry potion : registeredPotions) {
+                    registeredPotionItems.add(potion.itemId());
                 }
                 for (Item item : BuiltInRegistries.ITEM) {
                     if (item == Items.AIR) continue;
                     if (!isPotionLike(item)) continue;
                     ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-                    if (collectedPotionItems.contains(id)) continue;
+                    if (registeredPotionItems.contains(id)) continue;
                     baseEntries.add(itemEntry(new ItemStack(item), false));
                 }
             }
@@ -649,7 +651,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         clampPage();
     }
 
-    private void applySearchToBase() {
+    private void refilterEntries() {
         entries.clear();
         entries.addAll(baseEntries);
         applySearchFilter();
@@ -711,8 +713,8 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                     .thenComparing(Entry::sortTiebreak)
                     .thenComparing(Entry::sortNamespace));
         }
-        if (putUncollectedLastCheckbox != null && putUncollectedLastCheckbox.selected()) {
-            baseEntries.sort(Comparator.comparing(Entry::collected).reversed());
+        if (putUnregisteredLastCheckbox != null && putUnregisteredLastCheckbox.selected()) {
+            baseEntries.sort(Comparator.comparing(Entry::registered).reversed());
         }
     }
 
@@ -736,7 +738,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                 List<Entry> filtered = new ArrayList<>();
                 for (int i = 0; i < entries.size(); i++) {
                     Entry entry = entries.get(i);
-                    if (matched.contains(i) && entry.collected()
+                    if (matched.contains(i) && entry.registered()
                             && matchesSearch(search, entry)) {
                         filtered.add(entry);
                     }
@@ -749,7 +751,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
         List<Entry> filtered = new ArrayList<>();
         for (Entry entry : entries) {
-            if (nameSearch && !entry.collected()) continue;
+            if (nameSearch && !entry.registered()) continue;
             if (!matchesSearch(search, entry)) continue;
             if (nameSearch && search.mismatchesName(entry.stack())) continue;
             filtered.add(entry);
@@ -803,9 +805,9 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         return "minecraft".equals(namespace) ? "" : namespace;
     }
 
-    private static Entry itemEntry(ItemStack stack, boolean collected) {
+    private static Entry itemEntry(ItemStack stack, boolean registered) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return new Entry(stack, collected, id.getNamespace(), id.getPath(), "");
+        return new Entry(stack, registered, id.getNamespace(), id.getPath(), "");
     }
 
     private static Entry potionEntry(ItemStack stack, PotionMemories.Entry potion) {
@@ -886,12 +888,12 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             if (isItemHidden(BuiltInRegistries.ITEM.get(potion.itemId()))) continue;
             baseIds.add(potion.itemId());
         }
-        collectedItemCount = baseIds.size();
+        registeredItemCount = baseIds.size();
     }
 
-    private int getCollectedCount() {
+    private int getRegisteredCount() {
         ensureCounts();
-        return collectedItemCount;
+        return registeredItemCount;
     }
 
     private int getTotalCount() {
@@ -978,21 +980,21 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         int w = Math.round(textWidth * PAGE_SCALE);
         int h = Math.round(this.font.lineHeight * PAGE_SCALE);
         if (mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h) {
-            int collected;
+            int registered;
             int total;
             String query = searchBox.getValue().trim();
             if (query.startsWith("#") || query.startsWith("@")) {
-                collected = 0;
+                registered = 0;
                 for (Entry entry : entries) {
-                    if (entry.collected()) collected++;
+                    if (entry.registered()) registered++;
                 }
                 total = entries.size();
             } else {
-                collected = getCollectedCount();
+                registered = getRegisteredCount();
                 total = getTotalCount();
             }
             graphics.renderTooltip(this.font,
-                    Component.translatable("gui.elemenix.registrar.progress", collected, total), mouseX, mouseY);
+                    Component.translatable("gui.elemenix.registrar.progress", registered, total), mouseX, mouseY);
         }
     }
 
@@ -1021,8 +1023,8 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             if (i == hovered) {
                 graphics.fill(itemX - 1, itemY - 1, itemX + 17, itemY + 17, Palette.HIGHLIGHT_SOFT);
             }
-            if (entry.collected() || ClientConfig.SHOW_UNCOLLECTED_ICON.get()) {
-                ItemIconRenderer.render(graphics, entry.stack(), itemX, itemY);
+            if (entry.registered() || ClientConfig.SHOW_UNCOLLECTED_ICON.get()) {
+                ItemIconRenderer.renderShrunk(graphics, entry.stack(), itemX, itemY);
             } else {
                 graphics.blit(QUESTION_MARK_TEXTURE, itemX, itemY, 0, 0.0f, 0.0f, 16, 16, 16, 16);
             }
@@ -1074,12 +1076,12 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         if (index < 0 || index >= entries.size()) return;
         Entry entry = entries.get(index);
         Component text;
-        if (entry.collected()) {
+        if (entry.registered()) {
             text = entry.stack().getHoverName();
         } else if (ClientConfig.SHOW_UNCOLLECTED_NAME.get()) {
-            text = Component.translatable("gui.elemenix.registrar.uncollected_named", entry.stack().getHoverName());
+            text = Component.translatable("gui.elemenix.registrar.unregistered_named", entry.stack().getHoverName());
         } else {
-            text = Component.translatable("gui.elemenix.uncollected");
+            text = Component.translatable("gui.elemenix.unregistered");
         }
         graphics.renderTooltip(this.font, text, mouseX, mouseY);
     }
@@ -1101,10 +1103,10 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
             }
             return;
         }
-        if (showUncollectedCheckbox.isHovered()) {
-            graphics.renderTooltip(this.font, Component.translatable("gui.elemenix.registrar.show_uncollected"), mouseX, mouseY);
-        } else if (putUncollectedLastCheckbox.isHovered()) {
-            graphics.renderTooltip(this.font, Component.translatable("gui.elemenix.registrar.put_uncollected_last"), mouseX, mouseY);
+        if (showUnregisteredCheckbox.isHovered()) {
+            graphics.renderTooltip(this.font, Component.translatable("gui.elemenix.registrar.show_unregistered"), mouseX, mouseY);
+        } else if (putUnregisteredLastCheckbox.isHovered()) {
+            graphics.renderTooltip(this.font, Component.translatable("gui.elemenix.registrar.put_unregistered_last"), mouseX, mouseY);
         } else if (sortByModCheckbox.isHovered()) {
             graphics.renderTooltip(this.font, Component.translatable("gui.elemenix.registrar.sort_by_mod"), mouseX, mouseY);
         } else if (showPotionlikeCheckbox.isHovered()) {
@@ -1139,8 +1141,8 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         boolean list = detailStack.isEmpty();
         searchBox.visible = list;
         keepSearchCheckbox.visible = list;
-        showUncollectedCheckbox.visible = list && !developerMode;
-        putUncollectedLastCheckbox.visible = list && !developerMode;
+        showUnregisteredCheckbox.visible = list && !developerMode;
+        putUnregisteredLastCheckbox.visible = list && !developerMode;
         sortByModCheckbox.visible = list && !developerMode;
         showPotionlikeCheckbox.visible = list && !developerMode;
         normalUnanalysableCheckbox.visible = list && developerMode;
@@ -1157,7 +1159,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         pose.pushPose();
         pose.translate(x, y, 0.0F);
         pose.scale(DETAIL_ITEM_SCALE, DETAIL_ITEM_SCALE, 1.0F);
-        ItemIconRenderer.render(graphics, stack, 0, 0);
+        ItemIconRenderer.renderShrunk(graphics, stack, 0, 0);
         graphics.pose().popPose();
     }
 
@@ -1193,7 +1195,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
         Elemenix[] order = {Elemenix.ORGANIX, Elemenix.TERRIX, Elemenix.FLUMIX, Elemenix.METALLIX, Elemenix.ENERGIX, Elemenix.ARCANIX};
         if (constituents.isUnanalysable()) {
-            String questionMarks = Component.translatable("gui.elemenix.uncollected").getString();
+            String questionMarks = Component.translatable("gui.elemenix.unregistered").getString();
             for (int i = 0; i < order.length; i++) {
                 ScaledText.Fit fit = ScaledText.Fit.of(this.font, questionMarks, CONSTITUENTS_MAX_WIDTH, CONSTITUENTS_MIN_SCALE);
                 ScaledText.render(graphics, this.font, fit, leftPos + CONSTITUENTS_X, topPos + CONSTITUENTS_START_Y + i * CONSTITUENTS_GAP + yOffset, Palette.WARN, false);
@@ -1307,12 +1309,12 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         PotionContents potionContents = stack.get(DataComponents.POTION_CONTENTS);
         if (potionContents != null) {
             for (MobEffectInstance effect : potionContents.getAllEffects()) {
-                effectLines.add(formatEffect(effect));
+                effectLines.add(PotionEffects.format(effect));
             }
         }
         if (food != null) {
             for (FoodProperties.PossibleEffect possible : food.effects()) {
-                effectLines.add(formatEffect(possible.effect()));
+                effectLines.add(PotionEffects.format(possible.effect()));
             }
         }
         if (!effectLines.isEmpty()) {
@@ -1423,21 +1425,6 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         return String.format(Locale.ROOT, "%+.1f", value);
     }
 
-    private static MutableComponent formatEffect(MobEffectInstance effect) {
-        MutableComponent line = Component.literal("");
-        line.append(Component.literal(Component.translatable(effect.getDescriptionId()).getString())
-                .withColor(Palette.MAGENTA));
-        if (effect.getAmplifier() > 0) {
-            line.append(Component.literal(" " + Component.translatable("potion.potency." + effect.getAmplifier()).getString()));
-        }
-        if (effect.isInfiniteDuration()) {
-            line.append(Component.literal(" ∞"));
-        } else if (effect.getDuration() > 20) {
-            line.append(Component.literal(" " + formatEffectDuration(effect.getDuration())));
-        }
-        return line;
-    }
-
     private static String formatBurnTime(int ticks) {
         int totalSeconds = ticks / 20;
         int remainingTicks = ticks % 20;
@@ -1460,13 +1447,6 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         }
 
         return String.join(Component.translatable("gui.elemenix.duration.separator").getString(), parts);
-    }
-
-    private static String formatEffectDuration(int ticks) {
-        int seconds = ticks / 20;
-        int minutes = seconds / 60;
-        int secs = seconds % 60;
-        return minutes + ":" + String.format(Locale.ROOT, "%02d", secs);
     }
 
     private static List<Holder.Reference<Enchantment>> getEnchantments(ItemStack stack) {
@@ -1618,9 +1598,9 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         return cachedTagTexts.getOrDefault(info, info.tag().toString());
     }
 
-    private ItemStack getCachedTagIcon(TagInfo info) {
+    private TagIcon getCachedTagIcon(TagInfo info) {
         ensureDetailCache();
-        return cachedTagIcons.getOrDefault(info, ItemStack.EMPTY);
+        return cachedTagIcons.getOrDefault(info, TagIcon.MISSING);
     }
 
     private void renderTagArea(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -1663,9 +1643,15 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                 hoveredTag = info;
             }
 
-            ItemStack icon = getCachedTagIcon(info);
-            if (!icon.isEmpty()) {
-                renderSmallItem(graphics, icon, listX + 2, rowY + 1);
+            TagIcon icon = getCachedTagIcon(info);
+            if (!icon.stack().isEmpty()) {
+                renderSmallItem(graphics, icon.stack(), listX + 2, rowY + 1);
+            } else if (icon.texture() != null) {
+                if (icon.sprite()) {
+                    renderSmallSprite(graphics, icon.texture(), listX + 2, rowY + 1);
+                } else {
+                    renderSmallTexture(graphics, icon.texture(), listX + 2, rowY + 1);
+                }
             } else {
                 renderSmallQuestionMark(graphics, listX + 2, rowY + 1);
             }
@@ -1695,7 +1681,21 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         pose.pushPose();
         pose.translate(x, y, 0.0F);
         pose.scale(scale, scale, 1.0F);
-        ItemIconRenderer.render(graphics, stack, 0, 0);
+        ItemIconRenderer.renderShrunk(graphics, stack, 0, 0);
+        graphics.pose().popPose();
+    }
+
+    private void renderSmallSprite(GuiGraphics graphics, ResourceLocation texture, int x, int y) {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
+        graphics.blit(x, y, 0, TAG_ICON_SIZE, TAG_ICON_SIZE, sprite);
+    }
+
+    private void renderSmallTexture(GuiGraphics graphics, ResourceLocation texture, int x, int y) {
+        float scale = TAG_ICON_SIZE / 16.0f;
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.blit(texture, 0, 0, 0, 0, 16, 16, 16, 16);
         graphics.pose().popPose();
     }
 
@@ -1892,6 +1892,22 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
     private record TagInfo(ResourceLocation tag, boolean entity) {}
 
+    private record TagIcon(ItemStack stack, ResourceLocation texture, boolean sprite) {
+        private static final TagIcon MISSING = new TagIcon(ItemStack.EMPTY, null, false);
+
+        private static TagIcon ofItem(ItemStack stack) {
+            return new TagIcon(stack, null, false);
+        }
+
+        private static TagIcon ofSprite(ResourceLocation texture) {
+            return new TagIcon(ItemStack.EMPTY, texture, true);
+        }
+
+        private static TagIcon ofShrunkIcon() {
+            return new TagIcon(ItemStack.EMPTY, RegistrarScreen.SHRUNK_ICON_TEXTURE, false);
+        }
+    }
+
     private static String computeTagName(TagInfo info) {
         String prefix = info.entity() ? "tag.entity_type." : "tag.item.";
         String namespace = info.tag().getNamespace();
@@ -1906,23 +1922,36 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
                 return I18n.get(key);
             }
         }
+        if (!info.entity() && CuriosApi.MODID.equals(namespace)) {
+            String identifierKey = "curios.identifier." + path;
+            if (I18n.exists(identifierKey)) {
+                return I18n.get(identifierKey);
+            }
+        }
         return info.tag().toString();
     }
 
-    private static ItemStack computeTagIcon(TagInfo info) {
+    private static TagIcon computeTagIcon(TagInfo info) {
         if (info.entity()) {
             ItemStack icon = getEntityTagRepresentatives().get(info.tag());
-            return icon != null ? icon : ItemStack.EMPTY;
+            return icon != null ? TagIcon.ofItem(icon) : TagIcon.MISSING;
         }
         Item item = getItemTagRepresentatives().get(info.tag());
-        return item != null ? new ItemStack(item) : ItemStack.EMPTY;
+        if (item != null) {
+            return TagIcon.ofItem(new ItemStack(item));
+        }
+        if (info.tag().equals(ModTags.SHRUNK_IN_UI.location())) {
+            return TagIcon.ofShrunkIcon();
+        }
+        ResourceLocation slotIcon = CuriosSlotIcons.findIcon(info.tag());
+        return slotIcon != null ? TagIcon.ofSprite(slotIcon) : TagIcon.MISSING;
     }
 
     private static Map<ResourceLocation, Item> itemTagRepresentatives;
 
     private static Map<ResourceLocation, Item> getItemTagRepresentatives() {
         if (itemTagRepresentatives == null) {
-            itemTagRepresentatives = loadItemTagRepresentatives();
+            itemTagRepresentatives = ClientRepresentatives.loadItemRepresentatives();
         }
         return itemTagRepresentatives;
     }
@@ -1931,110 +1960,9 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
 
     private static Map<ResourceLocation, ItemStack> getEntityTagRepresentatives() {
         if (entityTagRepresentatives == null) {
-            entityTagRepresentatives = loadEntityTagRepresentatives();
+            entityTagRepresentatives = ClientRepresentatives.loadEntityRepresentatives();
         }
         return entityTagRepresentatives;
-    }
-
-    private static Map<ResourceLocation, Item> loadItemTagRepresentatives() {
-        return loadItemRepresentatives();
-    }
-
-    private static Map<ResourceLocation, Item> loadItemRepresentatives() {
-        Map<ResourceLocation, Item> map = new HashMap<>();
-        for (Resource resource : getRepresentativeResources("item.json")) {
-            try (Reader reader = resource.openAsReader()) {
-                JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-                if (json.has("replace") && json.get("replace").getAsBoolean()) {
-                    map.clear();
-                }
-                for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
-                    if (entry.getKey().equals("replace")) continue;
-                    ResourceLocation tagId = ResourceLocation.tryParse(entry.getKey());
-                    if (tagId == null) continue;
-                    for (String candidate : parseCandidates(entry.getValue())) {
-                        ResourceLocation itemId = ResourceLocation.tryParse(candidate);
-                        if (itemId == null) continue;
-                        Item item = BuiltInRegistries.ITEM.get(itemId);
-                        if (item != Items.AIR) {
-                            map.put(tagId, item);
-                            break;
-                        }
-                    }
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        return map;
-    }
-
-    private static Map<ResourceLocation, ItemStack> loadEntityTagRepresentatives() {
-        Map<ResourceLocation, ItemStack> map = new HashMap<>();
-        for (Resource resource : getRepresentativeResources("entity.json")) {
-            try (Reader reader = resource.openAsReader()) {
-                JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-                if (json.has("replace") && json.get("replace").getAsBoolean()) {
-                    map.clear();
-                }
-                for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
-                    if (entry.getKey().equals("replace")) continue;
-                    ResourceLocation tagId = ResourceLocation.tryParse(entry.getKey());
-                    if (tagId == null) continue;
-                    for (String candidate : parseCandidates(entry.getValue())) {
-                        ItemStack icon = resolveEntityRepresentative(candidate);
-                        if (icon != null) {
-                            map.put(tagId, icon);
-                            break;
-                        }
-                    }
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        return map;
-    }
-
-    private static List<Resource> getRepresentativeResources(String fileName) {
-        List<Resource> resources = new ArrayList<>();
-        Minecraft minecraft = Minecraft.getInstance();
-        List<String> namespaces = new ArrayList<>(minecraft.getResourceManager().getNamespaces());
-        namespaces.sort(Comparator.naturalOrder());
-        for (String namespace : namespaces) {
-            ResourceLocation location = ResourceLocation.fromNamespaceAndPath(namespace, "representatives/" + fileName);
-            resources.addAll(minecraft.getResourceManager().getResourceStack(location));
-        }
-        return resources;
-    }
-
-    @Nullable
-    private static ItemStack resolveEntityRepresentative(String candidate) {
-        ResourceLocation id = ResourceLocation.tryParse(candidate);
-        if (id == null) return null;
-        EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(id);
-        SpawnEggItem egg = SpawnEggItem.byId(entityType);
-        if (egg != null) return new ItemStack(egg);
-        Item item = BuiltInRegistries.ITEM.get(id);
-        if (item != Items.AIR) return new ItemStack(item);
-        return null;
-    }
-
-    private static List<String> parseCandidates(JsonElement element) {
-        List<String> candidates = new ArrayList<>();
-        if (element.isJsonArray()) {
-            for (JsonElement e : element.getAsJsonArray()) {
-                if (e.isJsonPrimitive()) {
-                    candidates.add(e.getAsString());
-                }
-            }
-        } else if (element.isJsonPrimitive()) {
-            for (String part : element.getAsString().split(";")) {
-                String trimmed = part.trim();
-                if (!trimmed.isEmpty()) {
-                    candidates.add(trimmed);
-                }
-            }
-        }
-        return candidates;
     }
 
     private boolean isOverGrid(int mouseX, int mouseY) {

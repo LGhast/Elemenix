@@ -3,7 +3,7 @@ package net.lghast.elemenix.network.sync;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.lghast.elemenix.Elemenics;
-import net.lghast.elemenix.client.misc.ClientElemenixPrecompute;
+import net.lghast.elemenix.client.misc.ClientResolverWarmUp;
 import net.lghast.elemenix.core.data.ElemenixDataSource;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -101,7 +101,7 @@ public record SyncElemenixDataPayload(int index, int total, String chunk) implem
                         read(root.getAsJsonObject("p")));
                 BaseResolver.clearCaches();
                 if (Elemenics.started && FMLEnvironment.dist == Dist.CLIENT) {
-                    ClientElemenixPrecompute.start();
+                    ClientResolverWarmUp.start();
                 }
             } catch (Exception exception) {
                 LOGGER.error("Failed to apply synced elemenix data", exception);

@@ -32,7 +32,7 @@ public class ModRecipes {
     public static final Supplier<RecipeType<GerminatingRecipe>> GERMINATING =
             RECIPE_TYPES.register("germinating", () -> new RecipeType<>() {});
 
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MemorizerStylingRecipe>> MEMORIZER_STYLING =
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MemorizerStylingRecipe>> MEMORIZER_STYLING_SERIALIZER =
             RECIPE_SERIALIZERS.register("crafting_special_memorizer_styling",
                     () -> new SimpleCraftingRecipeSerializer<>(MemorizerStylingRecipe::new));
 

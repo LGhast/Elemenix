@@ -23,8 +23,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @SuppressWarnings("unused")
 @ParametersAreNonnullByDefault
 @EventBusSubscriber(modid = Elemenics.MOD_ID, value = Dist.CLIENT)
-public class ItemBlockRenders {
-    private ItemBlockRenders() {}
+public class CutoutBlockModels {
+    private CutoutBlockModels() {}
 
     @SubscribeEvent
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {

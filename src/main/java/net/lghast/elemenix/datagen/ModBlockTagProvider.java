@@ -25,7 +25,7 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 .add(ModBlocks.ELEMENIC_PRESSURIZED_OUTLET.get())
         ;
 
-        tag(ModTags.ELEMENIC_TRANSFORMING_BLOCKS)
+        tag(ModTags.ELEMENIC_TRANSFORMER_BLOCKS)
                 .add(ModBlocks.GEOLOGICAL_SIMULATOR.get())
                 .add(ModBlocks.METALLURGICAL_ACTIVATOR.get())
                 .add(ModBlocks.GERMINAL_ACCELERATOR.get())
@@ -38,7 +38,7 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 .add(ModBlocks.ELEMENIC_TANK.get())
                 .add(ModBlocks.ELEMENIC_EJECTOR.get())
                 .add(ModBlocks.ELEMENIC_SHUNT.get())
-                .addTag(ModTags.ELEMENIC_TRANSFORMING_BLOCKS)
+                .addTag(ModTags.ELEMENIC_TRANSFORMER_BLOCKS)
         ;
 
         tag(ModTags.PRINTER_BLOCKS)
@@ -54,7 +54,7 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 .add(ModBlocks.ELEMENIC_SHUNT.get())
                 .add(ModBlocks.MEMORIZER_REPLICATOR.get())
                 .addTag(ModTags.PRINTER_BLOCKS)
-                .addTag(ModTags.ELEMENIC_TRANSFORMING_BLOCKS)
+                .addTag(ModTags.ELEMENIC_TRANSFORMER_BLOCKS)
         ;
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)

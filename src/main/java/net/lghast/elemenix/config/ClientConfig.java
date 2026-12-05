@@ -36,6 +36,8 @@ public class ClientConfig {
 
     public static ModConfigSpec.DoubleValue REPLICATOR_ITEM_ROTATION_SPEED;
 
+    public static ModConfigSpec.DoubleValue SHRUNK_IN_UI_ICON_SCALE;
+
     static {
         BUILDER.push("分析扳手 Analytical Wrench");
 
@@ -164,13 +166,13 @@ public class ClientConfig {
         SHOW_UNCOLLECTED_ICON = BUILDER
                 .comment("是否显示未采录物品的图标（关闭后以问号代替）",
                         "Whether to show the icon of uncollected items (replaced by a question mark when disabled)")
-                .translation(CONFIG_PREFIX + "show_uncollected_icon")
+                .translation(CONFIG_PREFIX + "show_unregistered_icon")
                 .define("show_uncollected_icon", false);
 
         SHOW_UNCOLLECTED_NAME = BUILDER
                 .comment("是否显示未采录物品的名称（开启后显示“物品名称（未采录）”而非“？？？”）",
                         "Whether to show the name of uncollected items (shows \"Item Name (Uncollected)\" instead of \"???\" when enabled)")
-                .translation(CONFIG_PREFIX + "show_uncollected_name")
+                .translation(CONFIG_PREFIX + "show_unregistered_name")
                 .define("show_uncollected_name", false);
 
         REGISTRAR_ITEM_ROTATION_SPEED = BUILDER
@@ -184,6 +186,16 @@ public class ClientConfig {
                         "Whether to show the registration progress toast (every 100 registered items)")
                 .translation(CONFIG_PREFIX + "show_registration_stage_toast")
                 .define("show_registration_stage_toast", true);
+
+        BUILDER.pop();
+
+        BUILDER.push("杂项 Miscellaneous");
+
+        SHRUNK_IN_UI_ICON_SCALE = BUILDER
+                .comment("UI 中缩小物品（#elemenix:shrunk_in_ui 标签）图标的缩放比例",
+                        "Icon scale of items shrunk in the UI (#elemenix:shrunk_in_ui tag)")
+                .translation(CONFIG_PREFIX + "shrunk_in_ui_icon_scale")
+                .defineInRange("shrunk_in_ui_icon_scale", 0.8, 0.1, 1.0);
 
         BUILDER.pop();
 

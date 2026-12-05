@@ -179,7 +179,7 @@ public class AnalyzerScreen extends AbstractContainerScreen<AnalyzerMenu> {
 
         Optional<ItemStack> hoveredOptional = memoryListWidget.getHoveredItemStack(mouseX, mouseY);
         if (hoveredOptional.isPresent()) {
-            if (BaseResolver.isCalculating()) {
+            if (BaseResolver.isWarmingUp()) {
                 return;
             }
 
@@ -285,7 +285,7 @@ public class AnalyzerScreen extends AbstractContainerScreen<AnalyzerMenu> {
             }
         }
 
-        if (ClientInfuserCache.shouldRequest(globalPos)) {
+        if (ClientInfuserCache.tryRequest(globalPos)) {
             PacketDistributor.sendToServer(new RequestInfuserUpdatePayload(globalPos));
         }
     }

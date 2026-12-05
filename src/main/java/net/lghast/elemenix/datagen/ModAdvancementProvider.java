@@ -30,10 +30,10 @@ import java.util.function.Consumer;
 @SuppressWarnings("unused")
 public class ModAdvancementProvider extends AdvancementProvider {
     public ModAdvancementProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, existingFileHelper, List.of(new IdiomAdvancementGenerator()));
+        super(output, lookupProvider, existingFileHelper, List.of(new AdvancementGenerator()));
     }
 
-    private static class IdiomAdvancementGenerator implements AdvancementProvider.AdvancementGenerator {
+    private static class AdvancementGenerator implements AdvancementProvider.AdvancementGenerator {
         @Override
         public void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> saver, ExistingFileHelper existingFileHelper) {
             AdvancementHolder rootAdvancement = Advancement.Builder.advancement()

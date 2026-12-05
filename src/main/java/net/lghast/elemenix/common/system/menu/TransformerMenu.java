@@ -364,7 +364,7 @@ public class TransformerMenu extends AbstractContainerMenu {
                 return quickMoveForGerminating(player, index);
             }
             if (isImitforgingPage()) {
-                return quickMoveFroImitforging(player, index);
+                return quickMoveForImitforging(player, index);
             }
             if (index == SPECIAL_OUTPUT_SLOT) {
                 return quickMoveForMineralizing(player);
@@ -551,7 +551,7 @@ public class TransformerMenu extends AbstractContainerMenu {
 
             @Override
             public boolean mayPickup(Player player) {
-                if (BaseResolver.isCalculating()) return false;
+                if (BaseResolver.isWarmingUp()) return false;
 
                 MineralizingRecipe recipe = getCurrentMineralizingRecipe();
                 if (recipe == null || !hasItem()) return false;
@@ -624,7 +624,7 @@ public class TransformerMenu extends AbstractContainerMenu {
 
     @Nullable
     public int[] getGerminatingCost() {
-        if (BaseResolver.isCalculating()) return null;
+        if (BaseResolver.isWarmingUp()) return null;
         return blockEntity.getGerminatingCost();
     }
 
@@ -748,7 +748,7 @@ public class TransformerMenu extends AbstractContainerMenu {
     }
 
     public int getImitforgingCost() {
-        if (BaseResolver.isCalculating()) return 0;
+        if (BaseResolver.isWarmingUp()) return 0;
         return Math.max(imitforgingCost(), 0);
     }
 
@@ -765,7 +765,7 @@ public class TransformerMenu extends AbstractContainerMenu {
 
     @Nullable
     public Component getImitforgingError() {
-        if (BaseResolver.isCalculating()) return null;
+        if (BaseResolver.isWarmingUp()) return null;
         if (Imitforging.isDisabled()) {
             return Component.translatable("gui.elemenix.imitforging.error.disabled");
         }
@@ -869,7 +869,7 @@ public class TransformerMenu extends AbstractContainerMenu {
 
             @Override
             public boolean mayPickup(Player player) {
-                if (BaseResolver.isCalculating()) return false;
+                if (BaseResolver.isWarmingUp()) return false;
                 return hasItem() && TransformerMenu.this.canAffordImitforging();
             }
 
@@ -890,7 +890,7 @@ public class TransformerMenu extends AbstractContainerMenu {
         });
     }
 
-    private ItemStack quickMoveFroImitforging(Player player, int index) {
+    private ItemStack quickMoveForImitforging(Player player, int index) {
         ItemStack originalStack = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
         if (!slot.hasItem()) {

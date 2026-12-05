@@ -210,7 +210,7 @@ public class ModUtils {
         return String.format(extraFormat, formatNumber(value));
     }
 
-    public static boolean hasServerMod(String modId) {
+    public static boolean isModLoaded(String modId) {
         return ModList.get().isLoaded(modId);
     }
 
