@@ -1,0 +1,19 @@
+{
+  "type": "elemenix:crafting_shapeless_predecessors_bequest",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "elemenix:elemenic_analyzer"
+    },
+    {
+      "item": "elemenix:elemenic_memorizer"
+    },
+    {
+      "item": "elemenix:elemenic_memorizer"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "elemenix:predecessors_bequest"
+  }
+}

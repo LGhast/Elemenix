@@ -4,6 +4,7 @@ import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.blockentity.InfuserBlockEntity;
 import net.lghast.elemenix.common.content.item.AnalyzerItem;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
+import net.lghast.elemenix.common.content.item.PredecessorsBequestItem;
 import net.lghast.elemenix.common.content.item.RemoteStorageItem;
 import net.lghast.elemenix.common.content.item.StorageItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
@@ -211,7 +212,9 @@ public class AnalyzerMenu extends AbstractContainerMenu {
         if (stack.is(ModItems.ELEMENIC_MEMORIZER)) {
             return MemorizerItem.getOrCreateMemories(stack).memories().isEmpty();
         }
-        return !BaseResolver.isUndeconstructable(stack) && !(stack.getItem() instanceof AnalyzerItem);
+        return !BaseResolver.isUndeconstructable(stack)
+                && !(stack.getItem() instanceof AnalyzerItem)
+                && !(stack.getItem() instanceof PredecessorsBequestItem);
     }
 
     private void loadAnalyzerStorage() {
@@ -534,7 +537,7 @@ public class AnalyzerMenu extends AbstractContainerMenu {
     }
 
     public boolean canMemorizeInputItem(ItemStack inputStack, ItemStack memorizerStack) {
-        if (inputStack.isEmpty() || inputStack.is(ModTags.ANALYZER_UNRECORDABLE)) {
+        if (inputStack.isEmpty() || inputStack.is(ModTags.UNMEMORIZABLE)) {
             return false;
         }
 

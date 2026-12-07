@@ -17,9 +17,9 @@ public class ModTags {
             ResourceLocation.parse("elemenix:equilibrium")
     );
 
-    public static final TagKey<Item> ANALYZER_UNRECORDABLE = TagKey.create(
+    public static final TagKey<Item> UNMEMORIZABLE = TagKey.create(
             Registries.ITEM,
-            ResourceLocation.parse("elemenix:analyzer_unrecordable")
+            ResourceLocation.parse("elemenix:unmemorizable")
     );
 
     public static final TagKey<Item> REGISTRAR_HIDDEN = TagKey.create(

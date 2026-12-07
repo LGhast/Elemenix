@@ -1,5 +1,6 @@
 package net.lghast.elemenix.register.system;
 
+import com.mojang.serialization.Codec;
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.system.attachment.RegistrarCollection;
 import net.neoforged.bus.api.IEventBus;
@@ -17,6 +18,14 @@ public class ModAttachments {
             "registrar_collection",
             () -> AttachmentType.builder(RegistrarCollection::empty)
                     .serialize(RegistrarCollection.CODEC)
+                    .copyOnDeath()
+                    .build()
+    );
+
+    public static final Supplier<AttachmentType<Boolean>> PREDECESSORS_BEQUEST_GRANTED = ATTACHMENTS.register(
+            "predecessors_bequest_granted",
+            () -> AttachmentType.builder(() -> false)
+                    .serialize(Codec.BOOL)
                     .copyOnDeath()
                     .build()
     );

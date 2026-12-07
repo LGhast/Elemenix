@@ -666,7 +666,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (AnalyzerMenu.isMemorizingForbidden(player)) {
             return false;
         }
-        if (inputStack.is(ModTags.ANALYZER_UNRECORDABLE)) {
+        if (inputStack.is(ModTags.UNMEMORIZABLE)) {
             return false;
         }
         if (isPotion) {

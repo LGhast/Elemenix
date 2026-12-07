@@ -1,18 +1,28 @@
 # Changelog
 
+## 1.19.0 *
+
+- Added the Predecessors' Bequest, which can be right-clicked to unpack into one Elemenic Analyzer and two Elemenic Memorizers. A bequest crafted by the player keeps all the properties of the analyzer and memorizers used.
+- Added a 'Give Starting Items' config option, off by default; when enabled, new players receive a Predecessors' Bequest as a starting item, making it easier to experience the mod's content quickly.
+- Armor trims now add to an armor's Elemenix constituents, counting both the smithing template and the trim material.
+- Adjusted part of the logic that calculates item constituents, so Elemenix added by enchantments now also decreases with the item's durability.
+- The Elemenic Analysis Terminal now shows a barrier icon for invalid items in a memorizer's list, with the item's ID in the tooltip; the memory lists of the Elemenic Analyzer and the Memory Burner now also show the ID when hovering an invalid entry.
+- Changed the Elemenic Analysis Terminal's item rarity to Rare.
+- Renamed the `elemenix:analyzer_unrecordable` item tag to `elemenix:unmemorizable` to better match the mod's terminology.
+
 ## 1.18.9
 
 - Hovering a potion in the memory lists of the Elemenic Analyzer, the Memory Burner and similar screens now shows its effects, making potions easier to tell apart.
 - Some items now show a smaller icon in most of the mod's interfaces, so their originally larger artwork fits the UI better. Change which items are shrunk with the `elemenix:shrunk_in_ui` item tag, and adjust the scale in the config.
 - On the Memory Registrar page, Curios slot tags in the item tag list now show the slot's own icon and name unless a representative item is set. More item tags now also show a suitable icon in the Memory Registrar, including Twilight Forest and Cataclysm tags.
-- Fixed tags in the `c` namespace, such as slimeballs, showing a missing item's icon.
 - Adjusted the base Elemenix constituents of some Twilight Forest items.
+- Fixed tags in the `c` namespace, such as slimeballs, showing a missing item's icon.
 - Improved code readability and maintainability.
 
 ## 1.18.8
 
 - Added compatibility with The Graveyard: its items now have Elemenix constituents, and its ossuary carving recipes are supported. Also adjusted the Elemenix constituents of vanilla Coal and Charcoal.
-- Added config options for the maximum Channel length and the transfer interval of the Elemenic Outlet. The Channel length counts only Channels and does not include the Outlet or the target block.
+- Added config options for the maximum Elemenic Channel length and the transfer interval of the Elemenic Outlet. The Channel length counts only Channels and does not include the Outlet or the target block.
 - Added config options for a developer name list and for allowing the Memory Registrar's developer mode.
 - Hoppers and item transport blocks from other mods can now insert an Elemenic Storage into the Elemenic Infuser from any side except the bottom.
 - Added a compatibility interface so other mods can read and write Elemenix in blocks that store it.
@@ -23,7 +33,7 @@
 - Fixed the Elemenic Analysis Terminal being able to record items into a Memorizer when non-creative recording was disabled in the config.
 - Fixed the six Essence-to-Essenplex recipes not appearing in the recipe book until an Essenplex had already been crafted.
 - Fixed an issue where invalid entries sent to the Substance or Witchcraft Printer could make its saved disabled-item list grow without limit.
-- Improved performance by reducing unnecessary work in idle Printers, bound Shunt groups, and disconnected Outlets, and by making the Memory Registrar's search and several GUIs faster.
+- Improved performance by reducing unnecessary work in idle Printers, bound groups of Elemenic Shunts, and disconnected Outlets, and by making the Memory Registrar's search and several GUIs faster.
 - Improved code structure and internal data handling.
 
 ## 1.18.7
@@ -33,11 +43,13 @@
 - When pointing the Analytical Wrench at a Channel or Outlet, it now outlines the complete valid transfer path, including the upstream Outlet and the target input block.
 - When pointing the Analytical Wrench at an Elemenic Infuser, it now shows the infusion target.
 - Added namespace-wide rules to the config's unanalysable-items list: prefixing a namespace with `%` marks every item in that namespace as unanalysable; exact item IDs and `#tags` remain supported.
-- Fixed issues that could occur after reloads, datapack changes, or world changes, including stale tag and recipe-derived values, Outlet paths not refreshing, the Memory Registrar not refreshing the contents of a Memorizer Box before registering it, and an occasional Germinal Accelerator crash while germinating.
-- Fixed client synchronization issues that could leave custom Elemenix values, machine GUI values, or the Elemenic Comparator's threshold and unit out of date.
-- Reduced unnecessary machine updates when no player is nearby.
 - Added constituent support for newly added Eternal Starlight items.
+- Fixed stale tag and recipe-derived values and Outlet paths not refreshing after reloads, datapack changes, or world changes.
+- Fixed the Memory Registrar not refreshing the contents of a Memorizer Box before registering it.
+- Fixed an occasional Germinal Accelerator crash while germinating.
+- Fixed client synchronization issues that could leave custom Elemenix values, machine GUI values, or the Elemenic Comparator's threshold and unit out of date.
 - Fixed edge cases where recipes with unanalysable ingredients could produce incomplete Elemenix constituents.
+- Reduced unnecessary machine updates when no player is nearby.
 - Further completed the language files.
 
 ## 1.18.6
@@ -48,10 +60,10 @@
 - Fixed an issue where items in the Elemenic Deconstructor's input slots were lost when the block was broken.
 - Fixed an issue where swapping Memorizers in the Memory Registrar could skip some items during registration.
 - Fixed an issue where the remote storage preview in the Elemenic Analyzer did not update immediately after transferring Elemenix.
-- Fixed an issue where a Transformer could reset its mode or toggle state after leaving the area and coming back.
+- Fixed an issue where an Elemenic Transformer could reset its mode or toggle state after leaving the area and coming back.
 - Fixed an issue where pipes or hoppers could overfill some machine slots with items that have a lower stack limit.
-- Improved the performance of the Germinal Accelerator in Germinating Mode, several GUIs, and item tooltips.
 - Fixed several multiplayer issues related to the Elemenic Scanner, Remote Elemenic Storage, and machine menus.
+- Improved the performance of the Germinal Accelerator in Germinating Mode, several GUIs, and item tooltips.
 - Improved code structure and internal data handling.
 
 ## 1.18.5
@@ -76,8 +88,8 @@
 - Sneaking and right-clicking with the Elemenic Analyzer, Elemenic Analysis Terminal, Memorizer Box, or Memory Burner now equips it directly into its Curios slot.
 - Added Style Lock to the Memorizer Box.
 - Right-clicking the box icon in the instrument selection screen now moves all Memorizers into it at once.
+- Adjusted Memory Registrar page text colors and display.
 - Fixed the Scanning Storage outline color not updating immediately after deconstruction.
-- Adjusted Memory Registrar page text colors and display logic.
 
 ## 1.18.2
 
@@ -100,20 +112,21 @@
 - The Witchcraft Memorizer can now be styled like the Elemenic Memorizer, with a corresponding advancement.
 - Reworked most GUIs with improved text, icons, layout, and automatic text scaling.
 - The six Essences and the Witchcraft Trove can now be used as armor trim materials.
-- Fixed Curios and JEI being bundled incorrectly; they are now a required dependency and an optional compatibility mod respectively.
 - Bundles, Shulker Boxes, and Memorizer Boxes now include the Elemenix of their stored items in their constituents.
 - Added Re:Avaritia compatibility: six Essence Singularities, recipe support, Matter Cluster and Singularity constituents, and disabled halo and cosmic effects on Registrar pages.
-- Refactored core code for readability and maintainability.
+- Fixed Curios and JEI being bundled incorrectly; they are now a required dependency and an optional compatibility mod respectively.
 - Fixed and improved several other issues.
+- Refactored core code for readability and maintainability.
 
 ## 1.17.0 *
 
 - Added the Substance Printer and Witchcraft Printer, which automatically reconstruct items and potions from received Elemenix; the Printer Nozzle is their crafting material.
 - The Analytical Wrench now shows redstone signal strength and the current Transformer mode.
 - Holding a Remote Elemenic Storage now outlines the targeted Elemenic Infuser.
+- Added automatic text scaling to some GUI text.
 - Updated the Piston Pump texture and removed excess white fill from the Elemenic Infuser, Elemenic Ejector, and Elemenic Shunt GUIs.
-- Refactored translation keys and added automatic text scaling to some GUI text.
 - Fixed and improved several other issues.
+- Reworked translation keys, which may require updates to resource packs that change text.
 
 ## 1.16.1
 
@@ -135,12 +148,13 @@
 - Added the Piston Pump, used to craft the Pressurized Outlet and in new Elemenic Ejector recipes.
 - Reworked the Elemenic Ejector: it now acts as a type-filtering relay, an Outlet drawing from its front receives only the selected type, and front output is doubled for a single type and stacks with the Pressurized Outlet bonus.
 - Removed the original functions of the Throttle Valve and Flow Straightener; they remain crafting materials.
-- Fixed the Elemenic Comparator's threshold and unit not syncing to the client immediately after rejoining, and added automatic text scaling to long rule text.
+- Added automatic text scaling to long Comparator rule text.
+- Fixed the Elemenic Comparator's threshold and unit not updating immediately after rejoining.
 
 ## 1.15.3
 
-- Changed item constituent storage from int arrays to long arrays to support higher values from modded items.
-- Improved AnvilCraft compatibility.
+- Increased the maximum Elemenix values items can have (from int to long storage), supporting larger values from modded items.
+- Improved AnvilCraft compatibility through updated compatibility JSON.
 
 ## 1.15.2
 
@@ -152,15 +166,15 @@
 - Added the Elemenic Comparator, which outputs redstone based on customizable rules for stored Elemenix; chaining Comparators facing the same direction performs an AND operation.
 - Added the Wrench for adjusting Channel direction, checking Outlet connections, and copying and pasting Comparator rules.
 - Improved Channel auto-connection and cornering.
-- Holding Alt now shows full, unshortened stored Elemenix for Elemenic Storage, Analyzer, and Tank item tooltips, and for the Tank GUI.
+- Holding Alt now shows full, unshortened stored Elemenix for Elemenic Storage, Analyzer, and Elemenic Tank item tooltips, and for the Elemenic Tank GUI.
 - Fixed and improved several other issues.
 
 ## 1.15.0 *
 
-- Major automation update: the Elemenic Infuser and Elemenic Enricher no longer deconstruct items and lock when receiving a redstone signal.
 - Added the Elemenic Channel and Elemenic Outlet for directional Elemenix transfer between storage blocks.
 - Added the Elemenic Tank, a storage block and crafting base for other automation blocks.
-- Added the Elemenic Deconstructor, replacing the Infuser and Enricher deconstruction function.
+- Added the Elemenic Deconstructor, replacing the Elemenic Infuser and Elemenic Enricher deconstruction function.
+- Major automation update: the Elemenic Infuser and Elemenic Enricher no longer deconstruct items and lock when receiving a redstone signal.
 - Updated automation recipes, advancements, stats, and configs.
 - Added Jade compatibility for stored Elemenix and Outlet valve openness.
 
@@ -173,18 +187,18 @@
 
 ## 1.14.0 *
 
+- Added the Transforming Chip for new Transformer recipes.
 - Added Imitforging as the Metallurgical Activator's second function: it consumes Energix to replace an item's appearance without changing its function, and can be disabled in config.
 - Added advancements and stats for Mineralizing, Germinating, and Imitforging.
-- Added the Transforming Chip for new Transformer recipes.
 - Mineralizing now plays the rock medium's break sound as feedback.
 - Improved advancement name translations in language files.
 
 ## 1.13.4
 
-- Greatly optimized the recipe calculation algorithm, significantly reducing calculation time.
-- Improved constituent calculation logic, largely eliminating calculation failures caused by recipe recursion.
-- Improved language files for consistent terminology.
 - Fixed and improved several other issues.
+- Greatly reduced the time needed for recipe calculation.
+- Improved constituent calculation, largely eliminating calculation failures caused by recipe recursion.
+- Improved language files for consistent terminology.
 
 ## 1.13.3
 
@@ -196,15 +210,16 @@
 
 ## 1.13.2
 
+- Added constituents for several common fluid tags and slightly optimized Create-related technical recipes.
 - Improved item interaction between all eight machine blocks and Hoppers and modded pipes such as Create Chutes.
+- Added compatibility for Kaleidoscope Chinese Food and Create: Dragons Plus, including constituents and recipe calculation support for their items.
 - Fixed the `/memorizer` command permission level being too low.
-- Fixed several JSON issues and added new JSON files.
 
 ## 1.13.1
 
 - Added fluid elemenic constituents: fluids can now participate in recipe and technical recipe calculations and be defined in JSON like items; prefix fluid IDs with `&`, for example `&minecraft:water`.
-- Added fluid support for Create mixing, compacting, and filling recipes.
 - Improved several constituent definitions and technical recipes using fluids.
+- Added fluid support for Create mixing, compacting, and filling recipes.
 - Optimized technical recipe and overall recipe calculation to reduce calculation time.
 
 ## 1.13.0
@@ -212,13 +227,14 @@
 - Added Mineralizing as the Geological Simulator's second function: combine an ore and a rock medium to produce the corresponding ore, consuming Flumix.
 - Added Germinating as the Germinal Accelerator's second function: insert a plant item as a Gene Template and consume Flumix and Terrix to produce all natural derivatives of that plant.
 - Added checkboxes for enabling or disabling transformation and enrichment to all Transformers.
+- Improved compatibility for AnvilCraft, Ars Nouveau, and Create.
 - Fixed Create compatibility JSON files being missing.
-- Improved compatibility JSON files for several mods.
 
 ## 1.12.2
 
 - Elemenic Memorizers can now be restyled through crafting.
 - The Elemenic Analysis Terminal's Memorizer tooltip now shows remaining capacity.
+- Added Elemenix constituents for Twilight's Flavors & Delight's new items and adjusted the constituents of some Twilight Forest items.
 - Improved French and Russian language files.
 
 ## 1.12.0 *
@@ -228,11 +244,11 @@
 - Added dedicated Curios slots for the Memorizer Box and Analyzer; X and Ctrl+X open the Memorizer Box and Analyzer in those slots.
 - Improved Memorizer read-only behavior: only the player who set read-only can remove it, and a Memorizer whose owner is missing becomes permanently read-only.
 - Added `/elemenix readonly` for applying a read-only or permanent read-only state to the held Memorizer.
-- Improved constituent calculation to reduce the initial lag after joining a world.
 - Item lists in the Analyzer and Memory Burner now automatically shrink long names.
 - The Memorizer Box can no longer be deconstructed by the Scanning Storage.
 - Fixed the Elemenic Scanner not showing container totals correctly in multiplayer.
 - Fixed several advancements being incorrectly marked as hidden.
+- Improved constituent calculation to reduce the initial lag after joining a world.
 
 ## 1.11.5
 
@@ -242,7 +258,7 @@
 ## 1.11.3
 
 - Expanded the materials usable in the Analyzer recipe, including mod items.
-- Optimized Analyzer and Memorizer Box code to reduce the risk of item loss.
+- Further fixed cases where items could be lost in the Analyzer and Memorizer Box.
 - Fixed concurrency and other stability issues.
 
 ## 1.11.2
@@ -252,7 +268,7 @@
 
 ## 1.11.0
 
-- Moved technical recipes from hardcoded data to JSON data packs under `data/elemenix/technical_recipes`, allowing customization.
+- Technical recipes are now defined in JSON data packs under `data/elemenix/technical_recipes`, allowing customization.
 - Added compatibility for Untitled Duck and new content from Deeper and Darker and Eternal Starlight.
 - Added defensive technical recipes to prevent potential calculation failures.
 - Added compatibility for the new Minecraft version "Chaos Cubed" through Vanilla Backport.
@@ -260,35 +276,35 @@
 
 ## 1.10.1
 
-- Optimized Memorizer Box storage logic to reduce the risk of item loss.
+- Fixed cases where the Memorizer Box could lose items.
 - Added a config option to prevent non-creative players from recording items on Memorizers.
 
 ## 1.10.0
 
-- Reworked base item constituents from hardcoded data to JSON files under `data/elemenix/mod_constituents`, allowing data pack customization.
+- Base item constituents are now defined in JSON files under `data/elemenix/mod_constituents`, allowing data pack customization.
 - Added FTB Quests compatibility: task types for deconstructing, reconstructing, and memorizing items with the Analyzer.
 - Added Lootr compatibility for the Elemenic Scanner and Scanning Storage.
 - Added constituent compatibility for Miner's Delight, YUNG's Cave Biomes, and Eternal Nether.
 - Fixed Farmer's Delight cutting board recipe calculation.
-- Fixed a thread-blocking issue when using the Elemenic Scanner and Scanning Storage on servers.
+- Fixed the Elemenic Scanner and Scanning Storage freezing servers in some cases.
 - Improved code readability and maintainability.
 
 ## 1.9.1
 
-- Improved recipe processing performance to reduce lag.
-- Added compatibility for Confluence: Otherworld and its add-ons such as Terra Curio.
 - Balanced some item constituents.
+- Added compatibility for Confluence: Otherworld and its add-ons such as Terra Curio.
+- Improved recipe processing performance to reduce lag.
 
 ## 1.9.0
 
-- Reworked recipe calculation with virtual recipes for items without crafting recipes; for example, the Bucket of Cod now uses Raw Cod + Water Bucket.
 - Added the `/elemenix` command for querying item constituents and listing unanalysable items.
-- Cleaned up and expanded base constituents for vanilla and compatible mods.
 - Added the `elemenix:strictly_unanalysable` item tag to distinguish intentionally unanalysable items from calculation failures.
+- Reworked recipe calculation with virtual recipes for items without crafting recipes; for example, the Bucket of Cod now uses Raw Cod + Water Bucket.
+- Cleaned up and expanded base constituents for Farmer's Delight, Twilight Forest, Eternal Starlight, and other mods.
 
 ## 1.8.1
 
-- Added missing constituents for vanilla copper doors, trapdoors, and similar blocks.
+- Added missing constituents for some vanilla blocks, such as copper doors and trapdoors.
 - Improved smithing recipe calculation.
 - Added compatibility for Ars Nouveau glyph recipes.
 
@@ -297,13 +313,15 @@
 - Added the Elemenic Scanner for totaling the Elemenix in a container and the Scanning Storage for deconstructing all items in a container at once; both can be disabled in config.
 - Added the Analyzing Chip, used to craft the Analyzer and Infuser, replacing the old recipes.
 - Adjusted textures for some Memorizer styles.
-- Rebalanced and completed constituents for several mods, and added ProjectE and Deeper and Darker support.
+- Rebalanced and completed constituents for Twilight Forest, Eternal Starlight, and the Aether.
+- Added item constituents for ProjectE and Deeper and Darker.
 
 ## 1.7.3
 
+- Reworked the config and fixed config errors; the config now supports Configured.
+- Added an unanalysable item list to the config.
 - Added compatibility for the Aether, Deep Aether, and Mowzie's Mobs.
 - Completed missing language entries.
-- Reworked the config structure and fixed config errors; the config now supports Configured and adds an unanalysable item list.
 
 ## 1.7.1
 
@@ -325,47 +343,49 @@
 
 ## 1.6.1
 
-- Added compatibility for updated Delight o' Flight content.
 - Added the `elemenix:undeconstructable` and `elemenix:unreconstructable` item tags for precise control over which items can be deconstructed or reconstructed.
+- Added compatibility for updated Delight o' Flight content.
 
 ## 1.6.0 *
 
 - Added the Elemenic Storage, usable in the Elemenic Infuser and transferable to the Analyzer.
 - Added the Remote Elemenic Storage, which binds to a Storage inside an Infuser for remote viewing and withdrawal.
-- Improved recipe handling and some item values.
-- Added compatibility for L_Ender's Cataclysm Delight and Applied Energistics 2.
+- Adjusted item constituents for AnvilCraft, Nature's Spirit, Twilight Forest, and other mods.
+- Added recipe support for Twilight Forest's new drying recipes.
+- Added compatibility for L_Ender's Cataclysm Delight and Applied Energistics 2, including their item constituents and support for calculating some of their recipes.
 
 ## 1.5.1
 
 - Item constituent tooltips are now shown only while holding Shift by default, configurable to avoid overly long tooltips.
+- Balanced some mod item constituents.
 - Added compatibility for L_Ender's Cataclysm.
-- Further optimized core logic and balanced some mod item constituents.
+- Improved code structure and internal data handling.
 
 ## 1.5.0 *
 
 - Added the Elemenic Equiliplex, completing the Elemenic Equilibrium line.
 - Memorizers now hold at most 147 items, encouraging the use of multiple Memorizers.
-- Increased the Analyzer's per-type storage limit from the int maximum to the long maximum.
-- Improved recipe handling and fixed several mod item values.
-- Added compatibility for Youkai's Homecoming.
+- Increased the Analyzer's per-type storage limit (from int to long).
+- Adjusted the constituents of Ice and Fire and other mods.
+- Added compatibility for Cobblemon and Youkai's Homecoming, including their item constituents and recipe calculation support.
 
 ## 1.4.2
 
+- Adjusted and completed some item values.
 - Added compatibility for Cobblemon items and recipes.
 - Fixed constituent calculation errors after returning to the title screen and re-entering a world while machines were working.
-- Adjusted and completed some item values.
 
 ## 1.4.0
 
-- Added compatibility for Ars Nouveau, Delight o' Flight, Nature's Spirit, and several other mods.
 - Adjusted some item values.
+- Added compatibility for Ars Nouveau, Delight o' Flight, Nature's Spirit, Ars Nouveau's Flavors & Delight, and Vanilla Backport.
 - Added the Deconstruction Discount and Reconstruction Premium config options.
 - Optimized recipe-based constituent calculation.
 
 ## 1.3.1
 
+- Improved shift-moving behavior.
 - Fixed a crash when shift-moving non-Memorizer items in the Memory Burner GUI.
-- Improved shift-moving logic.
 
 ## 1.3.0 *
 
@@ -378,13 +398,13 @@
 ## 1.2.0
 
 - Added compatibility for Ice and Fire.
-- Further optimized core code to improve stability when running alongside certain other mods.
+- Improved code structure and internal data handling.
 
 ## 1.1.0
 
-- Optimized recipe-based constituent calculation to prevent lag or crashes caused by large numbers of unanalysable items from other mods.
 - Added compatibility for Create, Dungeon's Delight, and Eternal Starlight.
 - Added JEI support for enrichment and transformation recipes.
+- Optimized recipe-based constituent calculation to prevent lag or crashes caused by large numbers of unanalysable items from other mods.
 
 ## 1.0.0 *
 

@@ -25,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.armortrim.ArmorTrim;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
@@ -114,7 +115,7 @@ public class ItemStackResolver {
     }
 
     private static StackResult computeResult(ItemStack stack, @Nullable Level level) {
-        Constituents result = resolveBase(stack, level);
+        Constituents result = BaseResolver.getConstituents(stack.getItem(), level);
         if (result.isUnanalysable()) {
             return new StackResult(result, StackState.UNANALYSABLE);
         }
@@ -126,6 +127,7 @@ public class ItemStackResolver {
         result = content.constituents();
 
         result = modifyEnchantedStack(stack, result);
+        result = modifyDurability(stack, result);
 
         return modifyContainerContents(stack, result, level);
     }
@@ -170,21 +172,23 @@ public class ItemStackResolver {
     }
 
     /**
-     * Damaged stacks are scaled by their remaining-durability ratio (remaining / max).
+     * Scales the stack's item-level constituents by its remaining-durability ratio (remaining / max).
+     * <p>Applied after every item-level addition (content, trim, enchantments) and before stored container
+     * contents, so only the items carried inside are exempt.
      */
-    private static Constituents resolveBase(ItemStack stack, @Nullable Level level) {
-        Constituents constituents = BaseResolver.getConstituents(stack.getItem(), level);
-        if (!stack.isDamaged()) {
+    private static Constituents modifyDurability(ItemStack stack, Constituents constituents) {
+        if (constituents == null || constituents.isUnanalysable() || !stack.isDamaged()) {
             return constituents;
         }
 
-        constituents = constituents.copy();
-        int damage = stack.getDamageValue();
         int maxDamage = stack.getMaxDamage();
-        double damageMultiple = (maxDamage - damage) / (double) maxDamage;
+        if (maxDamage <= 0) {
+            return constituents;
+        }
 
-        constituents.multiply(damageMultiple);
-        return constituents;
+        Constituents result = constituents.copy();
+        result.multiply((maxDamage - stack.getDamageValue()) / (double) maxDamage);
+        return result;
     }
 
     /**
@@ -256,6 +260,10 @@ public class ItemStackResolver {
         result = step.constituents();
 
         step = modifyMemorizerStyle(stack, result, level);
+        if (step.state() != StackState.OK) return step;
+        result = step.constituents();
+
+        step = modifyArmorTrim(stack, result, level);
         if (step.state() != StackState.OK) return step;
         result = step.constituents();
 
@@ -377,6 +385,45 @@ public class ItemStackResolver {
         Constituents result = constituents.copy();
         result.add(styleConstituents);
         return new StackResult(result, StackState.OK);
+    }
+
+    /**
+     * Adds the constituents of the smithing template and the trim material consumed by an armor trim.
+     * <p>An {@code air} or unresolvable part makes the whole stack unanalysable.
+     */
+    private static StackResult modifyArmorTrim(ItemStack stack, Constituents constituents, @Nullable Level level) {
+        if (constituents == null || constituents.isUnanalysable()) {
+            return new StackResult(constituents, StackState.OK);
+        }
+
+        ArmorTrim trim = stack.get(DataComponents.TRIM);
+        if (trim == null) {
+            return new StackResult(constituents, StackState.OK);
+        }
+
+        Item template = trim.pattern().value().templateItem().value();
+        Item material = trim.material().value().ingredient().value();
+
+        Constituents result = constituents.copy();
+        if (addTrimPart(template, result, level) && addTrimPart(material, result, level)) {
+            return new StackResult(result, StackState.OK);
+        }
+
+        return new StackResult(new Constituents(true), StackState.UNANALYSABLE_TRIM);
+    }
+
+    private static boolean addTrimPart(Item item, Constituents result, @Nullable Level level) {
+        if (item == Items.AIR) {
+            return false;
+        }
+
+        Constituents part = BaseResolver.getConstituents(item, level);
+        if (part.isUnanalysable()) {
+            return false;
+        }
+
+        result.add(part);
+        return true;
     }
 
     /**
@@ -585,7 +632,7 @@ public class ItemStackResolver {
      */
     private static StackState contentState(StackState state) {
         return switch (state) {
-            case UNANALYSABLE, UNANALYSABLE_COLOR, UNANALYSABLE_POTION -> StackState.UNANALYSABLE_CONTENT;
+            case UNANALYSABLE, UNANALYSABLE_COLOR, UNANALYSABLE_POTION, UNANALYSABLE_TRIM -> StackState.UNANALYSABLE_CONTENT;
             default -> state;
         };
     }
@@ -623,6 +670,10 @@ public class ItemStackResolver {
          * A potion effect cannot be resolved.
          */
         UNANALYSABLE_POTION,
+        /**
+         * An armor trim template or trim material cannot be resolved.
+         */
+        UNANALYSABLE_TRIM,
         /**
          * At least one stored item cannot be resolved.
          */

@@ -13,13 +13,14 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 public class AnalysisTerminalItem extends Item implements ICurioItem {
     public AnalysisTerminalItem(Properties properties) {
-        super(properties.stacksTo(1));
+        super(properties.stacksTo(1).rarity(Rarity.RARE));
     }
 
     @Override
@@ -31,6 +32,7 @@ public class AnalysisTerminalItem extends Item implements ICurioItem {
         if (player.isShiftKeyDown() && ModUtils.tryEquipToCurios(player, stack, "analysis_terminal")) {
             return InteractionResultHolder.success(stack);
         }
+
         ItemStack analyzerStack = ModUtils.findItemInCuriosSlot(player, "analyzer", ModItems.ELEMENIC_ANALYZER.asItem());
         ItemStack boxStack = ModUtils.findItemInCuriosSlot(player, "memorizer_box", ModItems.MEMORIZER_BOX.asItem());
         if (analyzerStack.isEmpty() || boxStack.isEmpty()) {

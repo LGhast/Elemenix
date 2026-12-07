@@ -36,6 +36,10 @@ public class ModRecipes {
             RECIPE_SERIALIZERS.register("crafting_special_memorizer_styling",
                     () -> new SimpleCraftingRecipeSerializer<>(MemorizerStylingRecipe::new));
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PredecessorsBequestRecipe>> PREDECESSORS_BEQUEST_SERIALIZER =
+            RECIPE_SERIALIZERS.register("crafting_shapeless_predecessors_bequest",
+                    PredecessorsBequestRecipeSerializer::new);
+
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MineralizingRecipe>> MINERALIZING_SERIALIZER =
             RECIPE_SERIALIZERS.register("mineralizing", MineralizingRecipeSerializer::new);
 

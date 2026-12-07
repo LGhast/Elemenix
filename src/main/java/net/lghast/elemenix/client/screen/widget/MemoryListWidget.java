@@ -167,6 +167,15 @@ public class MemoryListWidget extends AbstractWidget {
 
         ItemStack hoveredStack = hoveredIndex >= 0 && hoveredIndex < displayStacks.size()
                 ? displayStacks.get(hoveredIndex) : ItemStack.EMPTY;
+        if (hoveredIndex >= 0 && hoveredIndex < displayStacks.size() && hoveredStack.isEmpty()) {
+            List<Component> lines = new ArrayList<>(2);
+            lines.add(Component.translatable("gui.elemenix.invalid_item").withColor(Palette.WARN));
+            if (hoveredIndex < itemIds.size()) {
+                lines.add(Component.literal(itemIds.get(hoveredIndex).toString()).withColor(Palette.GRAY_DARK));
+            }
+            graphics.renderComponentTooltip(minecraft.font, lines, mouseX, mouseY);
+            return;
+        }
         List<Component> effectLines = PotionEffects.describe(hoveredStack);
         if (!effectLines.isEmpty()) {
             List<Component> lines = new ArrayList<>(effectLines.size() + 1);

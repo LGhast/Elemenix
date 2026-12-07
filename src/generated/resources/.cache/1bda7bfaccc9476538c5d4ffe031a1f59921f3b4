@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-22T12:06:36.0892603	Tags for minecraft:item mod id elemenix
+// 1.21.1	2026-12-07T20:51:38.3182352	Tags for minecraft:item mod id elemenix
 f7b43a0e65b5ec15ec774e496bbf212f01925581 data/c/tags/item/tools/wrench.json
 466b746fdd40aed230d474732ee6a5dbdc8a6602 data/elemenix/tags/item/elemenic_instruments.json
 69edad118c511872dd1ccd1937f3e047eae418e2 data/elemenix/tags/item/elemenic_instruments/portable.json
@@ -10,8 +10,8 @@ a831d85b1c9849e6813b58ef3b0b182c48fc3b13 data/elemenix/tags/item/elemenix_output
 0e92935401f1543bddde5ddb8c7c9427a1f79a4e data/elemenix/tags/item/elemenix_transferable.json
 ffb3c9a2182075e6ca072c435f4d1b178c3830cb data/elemenix/tags/item/equilibrium.json
 f87f77226de93815712346dc3d0667caadf84128 data/elemenix/tags/item/essences.json
-7423ca7902eb3df1e2f11fd747a6af1de56ac572 data/elemenix/tags/item/ignored_by_deconstructor_input.json
-32e2bcf3dc0245b009243d734dccd5e2338a6316 data/elemenix/tags/item/ignored_by_scanning.json
+1e85e915c362b223945bdff23f1b53dab50bab50 data/elemenix/tags/item/ignored_by_deconstructor_input.json
+fd9fa1b8ae67f26a93fe0ab040117c006d497bed data/elemenix/tags/item/ignored_by_scanning.json
 a0e706c410e093675b07001a2857a7f535cc0de0 data/elemenix/tags/item/memorizer_slot_placeable.json
 c0a0b79ed2186c517de6c6974e1ba023d63f07ab data/elemenix/tags/item/memorizer_style_materials.json
 2bafa7051bba0a920c27ba214b75cd0d5cc74120 data/elemenix/tags/item/printers.json

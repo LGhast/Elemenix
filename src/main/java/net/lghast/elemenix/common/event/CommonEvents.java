@@ -3,12 +3,15 @@ package net.lghast.elemenix.common.event;
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.client.misc.ClientResolverWarmUp;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
+import net.lghast.elemenix.common.content.item.PredecessorsBequestItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
 import net.lghast.elemenix.common.system.advancement.StyleTrigger;
+import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.core.data.ElemenixDataReloadListener;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.network.sync.SyncElemenixConfigPayload;
 import net.lghast.elemenix.network.sync.SyncElemenixDataHashPayload;
+import net.lghast.elemenix.register.system.ModAttachments;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -71,5 +74,18 @@ public class CommonEvents {
         if (!(crafted.getItem() instanceof MemorizerItem) && !(crafted.getItem() instanceof WitchcraftMemorizerItem)) return;
         if (MemorizerItem.getOrCreateStyle(crafted).style() == 0) return;
         StyleTrigger.TRIGGER.get().trigger(player);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!CommonConfig.GIVE_PREDECESSORS_BEQUEST.get()) return;
+        if (player.getData(ModAttachments.PREDECESSORS_BEQUEST_GRANTED)) return;
+
+        ItemStack remaining = PredecessorsBequestItem.createDefault();
+        if (!player.getInventory().add(remaining)) {
+            player.drop(remaining, false);
+        }
+        player.setData(ModAttachments.PREDECESSORS_BEQUEST_GRANTED, true);
     }
 }

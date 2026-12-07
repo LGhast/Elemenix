@@ -1,6 +1,7 @@
 package net.lghast.elemenix.register.system;
 
 import net.lghast.elemenix.Elemenics;
+import net.lghast.elemenix.common.content.item.PredecessorsBequestItem;
 import net.lghast.elemenix.register.content.ModBlocks;
 import net.lghast.elemenix.register.content.ModItems;
 import net.minecraft.core.registries.Registries;
@@ -25,6 +26,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ELEMENIC_MEMORIZER);
                         output.accept(ModItems.WITCHCRAFT_MEMORIZER);
                         output.accept(ModItems.FONDANT_CAKE);
+                        output.accept(PredecessorsBequestItem.createDefault());
                         output.accept(ModItems.ELEMENIC_SCANNER);
                         output.accept(ModItems.ELEMENIC_STORAGE);
                         output.accept(ModItems.REMOTE_ELEMENIC_STORAGE);

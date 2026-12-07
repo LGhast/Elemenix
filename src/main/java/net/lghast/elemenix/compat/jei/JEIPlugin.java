@@ -131,6 +131,8 @@ public class JEIPlugin implements IModPlugin {
 
         registration.addItemStackInfo(new ItemStack(ModItems.ELEMENIC_ANALYZER.get()),
                 Component.translatable("description.elemenix.elemenic_analyzer"));
+        registration.addItemStackInfo(new ItemStack(ModItems.PREDECESSORS_BEQUEST.get()),
+                Component.translatable("description.elemenix.predecessors_bequest"));
         registration.addItemStackInfo(new ItemStack(ModItems.ORGANIX_ESSENCE.get()),
                 Component.translatable("description.elemenix.organix_essence"));
         registration.addItemStackInfo(new ItemStack(ModItems.TERRIX_ESSENCE.get()),

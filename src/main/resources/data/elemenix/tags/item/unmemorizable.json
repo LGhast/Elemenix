@@ -5,6 +5,7 @@
     "minecraft:enchanted_book",
     "elemenix:elemenic_analyzer",
     "elemenix:analysis_terminal",
+    "elemenix:predecessors_bequest",
     {
       "id": "anvilcraft:capacitor",
       "required": false

@@ -94,6 +94,7 @@ public class ModItemTagProvider extends ItemTagsProvider {
                 .add(ModItems.ELEMENIC_MEMORIZER.asItem())
                 .add(ModItems.WITCHCRAFT_MEMORIZER.asItem())
                 .add(ModItems.MEMORIZER_BOX.asItem())
+                .add(ModItems.PREDECESSORS_BEQUEST.asItem())
                 .add(ModItems.ANALYSIS_TERMINAL.asItem())
         ;
 
@@ -102,6 +103,7 @@ public class ModItemTagProvider extends ItemTagsProvider {
                 .add(ModItems.ELEMENIC_MEMORIZER.asItem())
                 .add(ModItems.WITCHCRAFT_MEMORIZER.asItem())
                 .add(ModItems.MEMORIZER_BOX.asItem())
+                .add(ModItems.PREDECESSORS_BEQUEST.asItem())
         ;
 
         tag(ModTags.REGISTRAR_HIDDEN)

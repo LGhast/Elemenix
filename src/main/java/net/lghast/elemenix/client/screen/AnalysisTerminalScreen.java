@@ -38,6 +38,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -569,29 +570,29 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
                     continue;
                 }
                 ItemStack stack = getVisibleStack(index);
-                if (stack.isEmpty()) {
-                    continue;
-                }
+                ItemStack renderStack = stack.isEmpty() ? new ItemStack(Items.BARRIER) : stack;
 
                 if (index == hoveredIndex) {
                     graphics.fill(x + 1, y + 1, x + 1 + 16, y + 1 + 16, Palette.HIGHLIGHT);
                 }
 
-                ItemIconRenderer.renderShrunk(graphics, stack, x + 1, y + 1);
+                ItemIconRenderer.renderShrunk(graphics, renderStack, x + 1, y + 1);
 
-                String countText = countTextFor(index);
-                int color = countText.equals("0") ? Palette.GRAY_LIGHT : Palette.WHITE;
-                int textWidth = (int) (this.font.width(countText) * COUNT_SCALE);
-                int textHeight = (int) (this.font.lineHeight * COUNT_SCALE);
-                int textX = x + SLOT_SIZE - COUNT_MARGIN_RIGHT - textWidth;
-                int textY = y + SLOT_SIZE - COUNT_MARGIN_BOTTOM - textHeight;
+                if (!stack.isEmpty()) {
+                    String countText = countTextFor(index);
+                    int color = countText.equals("0") ? Palette.GRAY_LIGHT : Palette.WHITE;
+                    int textWidth = (int) (this.font.width(countText) * COUNT_SCALE);
+                    int textHeight = (int) (this.font.lineHeight * COUNT_SCALE);
+                    int textX = x + SLOT_SIZE - COUNT_MARGIN_RIGHT - textWidth;
+                    int textY = y + SLOT_SIZE - COUNT_MARGIN_BOTTOM - textHeight;
 
-                graphics.pose().pushPose();
-                graphics.pose().translate(0.0F, 0.0F, 200.0F);
-                graphics.pose().translate(textX, textY, 0.0F);
-                graphics.pose().scale(COUNT_SCALE, COUNT_SCALE, 1.0F);
-                graphics.drawString(this.font, countText, 0, 0, color, true);
-                graphics.pose().popPose();
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0.0F, 0.0F, 200.0F);
+                    graphics.pose().translate(textX, textY, 0.0F);
+                    graphics.pose().scale(COUNT_SCALE, COUNT_SCALE, 1.0F);
+                    graphics.drawString(this.font, countText, 0, 0, color, true);
+                    graphics.pose().popPose();
+                }
             }
         }
     }
@@ -689,7 +690,13 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         }
 
         ItemStack stack = getVisibleStack(hovered);
-        if (stack.isEmpty()) return;
+        if (stack.isEmpty()) {
+            graphics.renderComponentTooltip(this.font, List.of(
+                    Component.translatable("gui.elemenix.invalid_item").withColor(Palette.WARN),
+                    Component.literal(visibleItems.get(hovered).toString()).withColor(Palette.GRAY_DARK)
+            ), mouseX, mouseY);
+            return;
+        }
 
         graphics.renderTooltip(
                 this.font,

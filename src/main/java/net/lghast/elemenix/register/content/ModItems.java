@@ -20,6 +20,9 @@ public class ModItems {
     public static final DeferredItem<Item> ELEMENIC_MEMORIZER = ITEMS.register("elemenic_memorizer",
             ()-> new MemorizerItem(new Item.Properties()));
 
+    public static final DeferredItem<Item> PREDECESSORS_BEQUEST = ITEMS.register("predecessors_bequest",
+            ()-> new PredecessorsBequestItem(new Item.Properties()));
+
     public static final DeferredItem<Item> WITCHCRAFT_MEMORIZER = ITEMS.register("witchcraft_memorizer",
             ()-> new WitchcraftMemorizerItem(new Item.Properties()));
 

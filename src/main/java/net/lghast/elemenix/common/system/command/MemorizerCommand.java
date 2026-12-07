@@ -151,7 +151,7 @@ public class MemorizerCommand {
             return 0;
         }
         ItemStack itemStack = new ItemStack(item);
-        if (itemStack.is(ModTags.ANALYZER_UNRECORDABLE)) {
+        if (itemStack.is(ModTags.UNMEMORIZABLE)) {
             context.getSource().sendFailure(Component.translatable("command.elemenix.memorizer.add.unmemorizable"));
             return 0;
         }

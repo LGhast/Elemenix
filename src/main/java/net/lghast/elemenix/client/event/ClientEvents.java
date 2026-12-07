@@ -67,7 +67,7 @@ public class ClientEvents {
         }
 
         int insertIndex = findInsertIndex(tooltip);
-        if(ClientConfig.SHOW_CONSTITUENT_TOOLTIPS.get() && !stack.is(ModItems.ELEMENIC_ANALYZER)) {
+        if(ClientConfig.SHOW_CONSTITUENT_TOOLTIPS.get() && !stack.is(ModItems.ELEMENIC_ANALYZER) && !stack.is(ModItems.PREDECESSORS_BEQUEST)) {
             if (BaseResolver.isWarmingUp()) {
                 tooltip.add(insertIndex, Component.translatable("tooltip.elemenix.calculating").withColor(Palette.GRAY_LIGHT));
                 insertIndex++;
@@ -84,7 +84,8 @@ public class ClientEvents {
                         || result.state() == ItemStackResolver.StackState.EXCEEDS_LIMIT
                         || result.state() == ItemStackResolver.StackState.NESTED_CONTAINER
                         || result.state() == ItemStackResolver.StackState.UNANALYSABLE_COLOR
-                        || result.state() == ItemStackResolver.StackState.UNANALYSABLE_POTION) {
+                        || result.state() == ItemStackResolver.StackState.UNANALYSABLE_POTION
+                        || result.state() == ItemStackResolver.StackState.UNANALYSABLE_TRIM) {
                     tooltip.add(insertIndex, stateComponent(result.state()));
                 } else if(Screen.hasAltDown()){
                     tooltip.add(insertIndex, constituents.toComponentFormerWhole());
@@ -120,6 +121,7 @@ public class ClientEvents {
             case NESTED_CONTAINER -> "tooltip.elemenix.nested_container";
             case UNANALYSABLE_COLOR -> "tooltip.elemenix.unanalysable_color";
             case UNANALYSABLE_POTION -> "tooltip.elemenix.unanalysable_potion";
+            case UNANALYSABLE_TRIM -> "tooltip.elemenix.unanalysable_trim";
             default -> "tooltip.elemenix.unanalysable";
         };
         return Component.translatable(key).withColor(Palette.GRAY_DARK);

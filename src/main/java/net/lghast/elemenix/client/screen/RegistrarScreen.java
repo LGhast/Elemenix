@@ -840,7 +840,7 @@ public class RegistrarScreen extends AbstractContainerScreen<RegistrarMenu> {
         if (item == Items.AIR) return true;
         if (MemoryRegistrarBlockEntity.isBuiltInMemoryItem(item)) return false;
         ItemStack stack = new ItemStack(item);
-        if (stack.is(ModTags.ANALYZER_UNRECORDABLE)) return true;
+        if (stack.is(ModTags.UNMEMORIZABLE)) return true;
         if (stack.is(ModTags.REGISTRAR_HIDDEN)) return true;
         return BaseResolver.isUnanalysable(item);
     }

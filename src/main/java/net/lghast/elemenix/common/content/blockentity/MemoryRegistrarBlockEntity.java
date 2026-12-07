@@ -75,6 +75,12 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
             id("elemenic_equilibrium"), id("elemenic_equiliplex"), id("elemenic_chaos")
     );
 
+    private static final List<ResourceLocation> BEQUEST_BUILT_IN_MEMORIES = List.of(
+            id("predecessors_bequest"),
+            id("elemenic_analyzer"),
+            id("elemenic_memorizer")
+    );
+
     private ItemStack memorizer = ItemStack.EMPTY;
     private List<ItemStack> boxStacks = List.of();
     @Nullable
@@ -419,17 +425,21 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
 
     public static boolean isBuiltInMemorySource(ItemStack stack) {
         return stack.getItem() == ModItems.ELEMENIC_ANALYZER.get()
-                || stack.getItem() == ModItems.ANALYSIS_TERMINAL.get();
+                || stack.getItem() == ModItems.ANALYSIS_TERMINAL.get()
+                || stack.getItem() == ModItems.PREDECESSORS_BEQUEST.get();
     }
 
     public static boolean isBuiltInMemoryItem(Item item) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-        return ANALYZER_BUILT_IN_MEMORIES.contains(id) || TERMINAL_BUILT_IN_MEMORIES.contains(id);
+        return ANALYZER_BUILT_IN_MEMORIES.contains(id)
+                || TERMINAL_BUILT_IN_MEMORIES.contains(id)
+                || BEQUEST_BUILT_IN_MEMORIES.contains(id);
     }
 
     private static List<ResourceLocation> getBuiltInMemories(ItemStack stack) {
         if (stack.getItem() == ModItems.ELEMENIC_ANALYZER.get()) return ANALYZER_BUILT_IN_MEMORIES;
         if (stack.getItem() == ModItems.ANALYSIS_TERMINAL.get()) return TERMINAL_BUILT_IN_MEMORIES;
+        if (stack.getItem() == ModItems.PREDECESSORS_BEQUEST.get()) return BEQUEST_BUILT_IN_MEMORIES;
         return List.of();
     }
 

@@ -14,6 +14,7 @@ public class ModItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         basicItem(ModItems.ELEMENIC_ANALYZER.get());
+        basicItem(ModItems.PREDECESSORS_BEQUEST.get());
         basicItem(ModItems.FONDANT_CAKE.get());
         basicItem(ModItems.THROTTLE_VALVE.get());
         basicItem(ModItems.FLOW_STRAIGHTENER.get());
