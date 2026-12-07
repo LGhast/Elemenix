@@ -166,7 +166,7 @@ public class CommonConfig {
         GIVE_PREDECESSORS_BEQUEST = BUILDER
                 .comment("是否在玩家首次进入世界时给予一套前辈的遗赠（元质解析器 ×1、元质记忆碟 ×2）。",
                         "每位玩家只会获得一次，重新登录或死亡重生都不会重复给予。",
-                        "Whether to give each player a Predecessors' Bequest (1 Elemenic Analyzer and 2 Elemenic Memorizers) when they first join a world.",
+                        "Whether to give each player a Predecessor's Bequest (1 Elemenic Analyzer and 2 Elemenic Memorizers) when they first join a world.",
                         "Each player receives it only once; rejoining or respawning does not grant it again.")
                 .translation(CONFIG_PREFIX + "give_predecessors_bequest")
                 .define("give_predecessors_bequest", false);

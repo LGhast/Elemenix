@@ -2,8 +2,8 @@
 
 ## 1.19.0 *
 
-- Added the Predecessors' Bequest, which can be right-clicked to unpack into one Elemenic Analyzer and two Elemenic Memorizers. A bequest crafted by the player keeps all the properties of the analyzer and memorizers used.
-- Added a 'Give Starting Items' config option, off by default; when enabled, new players receive a Predecessors' Bequest as a starting item, making it easier to experience the mod's content quickly.
+- Added the Predecessor's Bequest, which can be right-clicked to unpack into one Elemenic Analyzer and two Elemenic Memorizers. A bequest crafted by the player keeps all the properties of the analyzer and memorizers used.
+- Added a 'Give Starting Items' config option, off by default; when enabled, new players receive a Predecessor's Bequest as a starting item, making it easier to experience the mod's content quickly.
 - Armor trims now add to an armor's Elemenix constituents, counting both the smithing template and the trim material.
 - Adjusted part of the logic that calculates item constituents, so Elemenix added by enchantments now also decreases with the item's durability.
 - The Elemenic Analysis Terminal now shows a barrier icon for invalid items in a memorizer's list, with the item's ID in the tooltip; the memory lists of the Elemenic Analyzer and the Memory Burner now also show the ID when hovering an invalid entry.
