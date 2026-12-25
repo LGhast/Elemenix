@@ -18,7 +18,6 @@ public class JechCompat {
 
     private static final String JECH_MOD_ID = "jecharacters";
 
-    private static final String TREE_SEARCHER_CLASS_NAME = "me.towdium.pinin.searchers.TreeSearcher";
     private static final String MATCH_CLASS_NAME = "me.towdium.jecharacters.utils.Match";
 
     private static boolean resolved = false;
@@ -42,12 +41,12 @@ public class JechCompat {
         }
 
         try {
-            Class<?> treeSearcherClass = Class.forName(TREE_SEARCHER_CLASS_NAME);
             Class<?> matchClass = Class.forName(MATCH_CLASS_NAME);
 
             createSearcherMethod = matchClass.getMethod("searcher");
-            putMethod = treeSearcherClass.getMethod("put", String.class, Object.class);
-            searchMethod = treeSearcherClass.getMethod("search", String.class);
+            Class<?> searcherClass = createSearcherMethod.getReturnType();
+            putMethod = searcherClass.getMethod("put", String.class, Object.class);
+            searchMethod = searcherClass.getMethod("search", String.class);
 
             available = true;
         } catch (ReflectiveOperationException e) {

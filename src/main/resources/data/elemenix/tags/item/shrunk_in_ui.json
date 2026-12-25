@@ -87,6 +87,18 @@
     {
       "id": "cataclysm:wrath_of_the_desert",
       "required": false
+    },
+    {
+      "id": "goety:storm_staff",
+      "required": false
+    },
+    {
+      "id": "goety:wild_staff",
+      "required": false
+    },
+    {
+      "id": "goety:void_staff",
+      "required": false
     }
   ]
 }

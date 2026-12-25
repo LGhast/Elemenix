@@ -89,10 +89,6 @@
       "required": false
     },
     {
-      "id": "goetydelight:ectoplasmic_melon_salad",
-      "required": false
-    },
-    {
       "id": "goetydelight:jungle_marble",
       "required": false
     },
@@ -158,10 +154,6 @@
     },
     {
       "id": "goetydelight:promotion_hard_candy",
-      "required": false
-    },
-    {
-      "id": "goetydelight:roast_laowang",
       "required": false
     },
     {

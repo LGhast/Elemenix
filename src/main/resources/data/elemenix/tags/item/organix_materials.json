@@ -109,6 +109,10 @@
       "required": false
     },
     {
+      "id": "untitledduckmod:goose_feather",
+      "required": false
+    },
+    {
       "id": "youkaishomecoming:soybean",
       "required": false
     },

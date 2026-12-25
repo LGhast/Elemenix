@@ -142,6 +142,9 @@ public class RecipeHelper {
             RECIPE_TYPES_NORMAL.add("goety:brazier");
             RECIPE_TYPES_WITH_CONTAINER.add("goety:cauldron");
         }
+        if(ModUtils.isModLoaded("goetydelight")){
+            RECIPE_TYPES_WITH_CONTAINER.add("goetydelight:workstation_cooking");
+        }
         if(CONFLUENCE_LOADED){
             RECIPE_TYPES_NORMAL.add("confluence:heavy_work_bench");
             RECIPE_TYPES_NORMAL.add("confluence:fletching_table");

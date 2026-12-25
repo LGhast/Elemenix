@@ -619,7 +619,7 @@
       "required": false
     },
     {
-      "id": "waystones:attuned_shard",
+      "id": "waystones:deepslate_shard",
       "required": false
     },
     {
@@ -632,6 +632,10 @@
     },
     {
       "id": "sophisticatedbackpacks:survival_infinity_upgrade",
+      "required": false
+    },
+    {
+      "id": "sophisticatedbackpacks:sleeping_bag_preview",
       "required": false
     },
     {

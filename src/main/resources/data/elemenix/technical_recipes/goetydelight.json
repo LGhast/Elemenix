@@ -109,6 +109,61 @@
         { "id": "goety:tall_skull", "count": 1 }
       ],
       "container": "minecraft:bowl"
+    },
+    {
+      "output": "goetydelight:strawberry_cake_slice",
+      "count": 7,
+      "inputs": [
+        { "id": "goetydelight:strawberry_cake", "count": 1 }
+      ]
+    },
+    {
+      "output": "goetydelight:ghost_cake_slice",
+      "count": 7,
+      "inputs": [
+        { "id": "goetydelight:ghost_cake", "count": 1 }
+      ]
+    },
+    {
+      "output": "goetydelight:ectoplasmic_melon_salad",
+      "count": 1,
+      "inputs": [
+        { "id": "goetydelight:ectoplasmic_melon_block", "count": 1 },
+        { "id": "minecraft:bowl", "count": 1 },
+        { "id": "minecraft:beetroot", "count": 1 },
+        { "id": "minecraft:apple", "count": 1 }
+      ]
+    },
+    {
+      "output": "goetydelight:roast_laowang",
+      "count": 1,
+      "inputs": [
+        { "id": "minecraft:cooked_porkchop", "count": 5 },
+        { "id": "minecraft:bone", "count": 2 }
+      ],
+      "additions": [
+        { "type": "arcanix", "value": 50 }
+      ]
+    },
+    {
+      "output": "goetydelight:sky_cake",
+      "count": 1,
+      "inputs": [
+        { "id": "minecraft:cake", "count": 1 }
+      ],
+      "additions": [
+        { "type": "arcanix", "value": 7 }
+      ]
+    },
+    {
+      "preset": "same",
+      "output": "goetydelight:sky_cake_b",
+      "input": "goetydelight:sky_cake"
+    },
+    {
+      "preset": "same",
+      "output": "goetydelight:laowang_focus_servant",
+      "input": "goetydelight:laowang_focus"
     }
   ]
 }

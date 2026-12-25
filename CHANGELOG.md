@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.1
+
+- Updated compatibility with Goety, GoetyDelight and Untitled Duck Mod: more items and recipes are now supported, and some Goety staffs use smaller icons in the mod's interfaces.
+- Fixed pinyin search in the Elemenic Analysis Terminal and Memory Registrar with newer versions of Just Enough Characters.
+- Fixed a few incorrect item analysis results.
+
 ## 1.19.0 *
 
 - Added the Predecessor's Bequest, which can be right-clicked to unpack into one Elemenic Analyzer and two Elemenic Memorizers. A bequest crafted by the player keeps all the properties of the analyzer and memorizers used.

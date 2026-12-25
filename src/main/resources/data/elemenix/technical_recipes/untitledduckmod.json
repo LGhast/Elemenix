@@ -6,8 +6,16 @@
       "output": "untitledduckmod:duck_sack",
       "count": 1,
       "inputs": [
-        { "id": "untitledduckmod:empty_duck_sack", "count": 1 },
+        { "id": "untitledduckmod:empty_sack", "count": 1 },
         { "id": "untitledduckmod:raw_duck", "count": 1 }
+      ]
+    },
+    {
+      "output": "untitledduckmod:goose_sack",
+      "count": 1,
+      "inputs": [
+        { "id": "untitledduckmod:empty_sack", "count": 1 },
+        { "id": "untitledduckmod:raw_goose", "count": 1 }
       ]
     }
   ]
