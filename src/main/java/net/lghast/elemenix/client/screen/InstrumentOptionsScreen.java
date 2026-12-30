@@ -1,6 +1,6 @@
 package net.lghast.elemenix.client.screen;
 
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.network.memorizerbox.CollectMemorizersPayload;
 import net.lghast.elemenix.network.open.OpenAnalysisTerminalPayload;

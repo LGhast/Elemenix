@@ -1,4 +1,4 @@
-package net.lghast.elemenix.common.system.menu;
+package net.lghast.elemenix.core.data;
 
 import net.minecraft.world.inventory.ContainerData;
 

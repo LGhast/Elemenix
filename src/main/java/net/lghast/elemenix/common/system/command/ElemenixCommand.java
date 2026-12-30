@@ -10,6 +10,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.lghast.elemenix.core.resolver.BaseResolver;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.common.util.ModUtils;
@@ -28,7 +29,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -373,7 +373,7 @@ public class ElemenixCommand {
 
     private static String getPotionDisplayName(Holder<Potion> holder) {
         try {
-            ItemStack stack = PotionContents.createItemStack(Items.POTION, holder);
+            ItemStack stack = PotionStackHelper.create(Items.POTION, holder);
             String name = stack.getHoverName().getString();
             if (!name.isEmpty()) {
                 return name;

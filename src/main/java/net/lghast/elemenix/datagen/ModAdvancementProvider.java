@@ -133,7 +133,7 @@ public class ModAdvancementProvider extends AdvancementProvider {
                     .save(saver, ResourceLocation.parse("elemenix:elemenics/obtain_infuser"), existingFileHelper);
 
             AdvancementHolder obtainEnricher = display(Advancement.Builder.advancement()
-                            .parent(enrichEssence),
+                            .parent(enrichEquilibrium),
                     new ItemStack(ModBlocks.ELEMENIC_ENRICHER.asItem()), "obtain_enricher", AdvancementType.TASK, false)
                     .addCriterion("get_enricher", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModBlocks.ELEMENIC_ENRICHER).build()
@@ -208,7 +208,7 @@ public class ModAdvancementProvider extends AdvancementProvider {
 
             AdvancementHolder obtainBurner = display(Advancement.Builder.advancement()
                             .parent(rootAdvancement),
-                    new ItemStack(ModItems.MEMORY_BURNER.asItem()), "obtain_burner", AdvancementType.TASK, false)
+                    new ItemStack(ModItems.MEMORY_BURNER.asItem()), "obtain_memory_burner", AdvancementType.TASK, false)
                     .addCriterion("get_burner", InventoryChangeTrigger.TriggerInstance.hasItems(
                             ItemPredicate.Builder.item().of(ModItems.MEMORY_BURNER).build()
                     ))

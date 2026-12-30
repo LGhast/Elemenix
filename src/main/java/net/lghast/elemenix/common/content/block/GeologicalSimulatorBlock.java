@@ -2,6 +2,8 @@ package net.lghast.elemenix.common.content.block;
 
 import com.mojang.serialization.MapCodec;
 import net.lghast.elemenix.common.content.blockentity.TransformerBlockEntity;
+import net.lghast.elemenix.common.system.transformer.MineralizingPage;
+import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.content.ModItems;
@@ -21,6 +23,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 public class GeologicalSimulatorBlock extends AbstractTransformerBlock {
     public static final MapCodec<GeologicalSimulatorBlock> CODEC = simpleCodec(GeologicalSimulatorBlock::new);
+    private static final MineralizingPage MINERALIZING_PAGE = new MineralizingPage();
 
     public GeologicalSimulatorBlock(Properties properties) {
         super(properties);
@@ -98,12 +101,7 @@ public class GeologicalSimulatorBlock extends AbstractTransformerBlock {
     }
 
     @Override
-    public int getPageCount() {
-        return 2;
-    }
-
-    @Override
-    public ResourceLocation getSecondaryGuiTexture() {
-        return ResourceLocation.fromNamespaceAndPath("elemenix", "textures/gui/geological_simulator_mineralizing.png");
+    public TransformerSpecialPage getSpecialPage() {
+        return MINERALIZING_PAGE;
     }
 }

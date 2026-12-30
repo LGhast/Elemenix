@@ -1,18 +1,16 @@
 package net.lghast.elemenix.common.system.menu;
 
-import net.lghast.elemenix.client.screen.MemoryBurnerMode;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
 import net.lghast.elemenix.common.system.datacomponent.ItemMemories;
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.register.system.ModMenus;
 import net.lghast.elemenix.register.system.ModStats;
 import net.lghast.elemenix.register.system.ModTags;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -22,9 +20,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -157,7 +153,7 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
         if (isPrimaryPotionMemorizer()) {
             List<PotionMemories.Entry> entries = getPrimaryPotionMemories();
             if (index >= 0 && index < entries.size()) {
-                return createPotionStack(entries.get(index));
+                return PotionStackHelper.createOrPlain(entries.get(index));
             }
             return ItemStack.EMPTY;
         }
@@ -166,12 +162,6 @@ public class MemoryBurnerMenu extends AbstractContainerMenu {
             return new ItemStack(BuiltInRegistries.ITEM.get(memories.get(index)));
         }
         return ItemStack.EMPTY;
-    }
-
-    private static ItemStack createPotionStack(PotionMemories.Entry entry) {
-        Item item = BuiltInRegistries.ITEM.get(entry.itemId());
-        var holder = BuiltInRegistries.POTION.getHolder(ResourceKey.create(Registries.POTION, entry.potionId()));
-        return holder.map(p -> PotionContents.createItemStack(item, p)).orElseGet(() -> new ItemStack(item));
     }
 
     public boolean isMemorizerMismatched() {

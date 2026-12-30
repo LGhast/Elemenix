@@ -2,12 +2,13 @@ package net.lghast.elemenix.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.lghast.elemenix.client.misc.ModKeyBindings;
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.client.screen.widget.MemoryBurnerListWidget;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
 import net.lghast.elemenix.common.system.menu.MemoryBurnerMenu;
+import net.lghast.elemenix.common.system.menu.MemoryBurnerMode;
 import net.lghast.elemenix.network.burner.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;

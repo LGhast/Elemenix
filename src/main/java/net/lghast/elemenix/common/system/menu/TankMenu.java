@@ -2,6 +2,7 @@ package net.lghast.elemenix.common.system.menu;
 
 import net.lghast.elemenix.common.content.blockentity.TankBlockEntity;
 import net.lghast.elemenix.common.util.ModUtils;
+import net.lghast.elemenix.core.data.LongContainerData;
 import net.lghast.elemenix.register.system.ModMenus;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;

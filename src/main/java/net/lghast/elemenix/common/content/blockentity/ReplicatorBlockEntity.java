@@ -15,31 +15,26 @@ import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.register.system.ModTags;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.lghast.elemenix.core.Elemenix;
 import net.lghast.elemenix.common.system.transfer.ElemenixHolder;
-import net.lghast.elemenix.common.system.menu.LongContainerData;
+import net.lghast.elemenix.core.data.LongContainerData;
 import net.lghast.elemenix.common.system.transfer.SidedInvHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
@@ -51,7 +46,6 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @ParametersAreNonnullByDefault
 public class ReplicatorBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, ElemenixHolder {
@@ -162,10 +156,7 @@ public class ReplicatorBlockEntity extends BaseContainerBlockEntity implements W
             ResourceLocation itemId = ResourceLocation.tryParse(key.substring(0, separator));
             ResourceLocation potionId = ResourceLocation.tryParse(key.substring(separator + 1));
             if (itemId == null || potionId == null) return ItemStack.EMPTY;
-            Item item = BuiltInRegistries.ITEM.get(itemId);
-            Optional<Holder.Reference<Potion>> potion = BuiltInRegistries.POTION
-                    .getHolder(ResourceKey.create(Registries.POTION, potionId));
-            return potion.map(p -> PotionContents.createItemStack(item, p)).orElse(ItemStack.EMPTY);
+            return PotionStackHelper.createOrEmpty(itemId, potionId);
         }
         ResourceLocation id = ResourceLocation.tryParse(key);
         if (id == null) return ItemStack.EMPTY;

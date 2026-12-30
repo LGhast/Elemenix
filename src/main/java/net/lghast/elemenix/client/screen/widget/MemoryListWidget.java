@@ -1,7 +1,7 @@
 package net.lghast.elemenix.client.screen.widget;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.client.misc.PotionEffects;
 import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.client.render.ScaledText;
@@ -11,6 +11,7 @@ import net.lghast.elemenix.network.analyzer.PotionReconstructionPayload;
 import net.lghast.elemenix.network.analyzer.ReconstructionPayload;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModDataComponents;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -18,9 +19,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -302,7 +301,7 @@ public class MemoryListWidget extends AbstractWidget {
                 for (PotionMemories.Entry entry : entries) {
                     newItemIds.add(entry.itemId());
                     newPotionIds.add(entry.potionId());
-                    newStacks.add(createPotionStack(entry.itemId(), entry.potionId()));
+                    newStacks.add(PotionStackHelper.createOrPlain(entry.itemId(), entry.potionId()));
                 }
             }
         } else {
@@ -357,13 +356,6 @@ public class MemoryListWidget extends AbstractWidget {
             signatures.add(potion == null ? "i:" + items.get(i) : "p:" + items.get(i) + "|" + potion);
         }
         return signatures;
-    }
-
-    protected static ItemStack createPotionStack(ResourceLocation itemId, ResourceLocation potionId) {
-        Item item = BuiltInRegistries.ITEM.get(itemId);
-
-        var potionHolder = BuiltInRegistries.POTION.getHolder(ResourceKey.create(Registries.POTION, potionId));
-        return potionHolder.map(potionReference -> net.minecraft.world.item.alchemy.PotionContents.createItemStack(item, potionReference)).orElseGet(() -> new ItemStack(item));
     }
 
     @Override

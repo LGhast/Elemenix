@@ -1,7 +1,6 @@
 package net.lghast.elemenix.common.event;
 
 import net.lghast.elemenix.Elemenics;
-import net.lghast.elemenix.client.misc.ClientResolverWarmUp;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
 import net.lghast.elemenix.common.content.item.PredecessorsBequestItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
@@ -16,10 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
@@ -29,21 +26,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 @SuppressWarnings("unused")
 @EventBusSubscriber(modid = Elemenics.MOD_ID)
 public class CommonEvents {
-    @SubscribeEvent
-    public static void onRecipesUpdated(RecipesUpdatedEvent event) {
-        BaseResolver.clearCaches();
-        if (!Elemenics.started) return;
-
-        Level level = Elemenics.getCurrentLevel();
-        if (level == null) return;
-
-        if (level.isClientSide()) {
-            ClientResolverWarmUp.start();
-        } else {
-            BaseResolver.initialize();
-        }
-    }
-
     @SubscribeEvent
     public static void onAddReloadListener(AddReloadListenerEvent event) {
         event.addListener(new ElemenixDataReloadListener());

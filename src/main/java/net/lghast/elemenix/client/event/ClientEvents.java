@@ -2,7 +2,7 @@ package net.lghast.elemenix.client.event;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.client.misc.ClientResolverWarmUp;
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.client.misc.ModKeyBindings;
 import net.lghast.elemenix.client.screen.*;
 import net.lghast.elemenix.config.ClientConfig;
@@ -24,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.EventPriority;
@@ -32,6 +33,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -41,6 +43,21 @@ import java.util.List;
 @SuppressWarnings("unused")
 @EventBusSubscriber(modid = Elemenics.MOD_ID, value = Dist.CLIENT)
 public class ClientEvents {
+    @SubscribeEvent
+    public static void onRecipesUpdated(RecipesUpdatedEvent event) {
+        BaseResolver.clearCaches();
+        if (!Elemenics.started) return;
+
+        Level level = Elemenics.getCurrentLevel();
+        if (level == null) return;
+
+        if (level.isClientSide()) {
+            ClientResolverWarmUp.start();
+        } else {
+            BaseResolver.initialize();
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onCommonConfigReloaded(ModConfigEvent.Reloading event) {
         if (event.getConfig().getSpec() == CommonConfig.SPEC) {

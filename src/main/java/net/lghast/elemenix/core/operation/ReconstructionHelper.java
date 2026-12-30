@@ -1,9 +1,12 @@
-package net.lghast.elemenix.common.system.misc;
+package net.lghast.elemenix.core.operation;
 
-import net.lghast.elemenix.common.system.menu.LongContainerData;
+import net.lghast.elemenix.core.data.LongContainerData;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.core.Elemenix;
+import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.minecraft.world.item.ItemStack;
+
+import javax.annotation.Nullable;
 
 public class ReconstructionHelper {
     private ReconstructionHelper() {}
@@ -57,5 +60,40 @@ public class ReconstructionHelper {
             return 0;
         }
         return Math.min(amount, room);
+    }
+
+    @Nullable
+    public static ReconstructionResult reconstruct(ItemStack resultStack, LongContainerData storage,
+                                                   ItemStack carried, boolean shiftClick) {
+        if (resultStack.isEmpty() || BaseResolver.isUnreconstructable(resultStack)) {
+            return null;
+        }
+        if (conflictsWithCarried(carried, resultStack)) {
+            return null;
+        }
+
+        Constituents required = BaseResolver.getPremiumAppliedConstituents(resultStack);
+        if (required.isUnanalysable()) {
+            return null;
+        }
+
+        int maxStackSize = resultStack.getMaxStackSize();
+        int maxAmount = shiftClick ? maxStackSize : 1;
+        maxAmount = maxCraftable(required, storage, maxAmount);
+        maxAmount = clampToCarriedRoom(carried, maxStackSize, maxAmount);
+        if (maxAmount <= 0) {
+            return null;
+        }
+
+        consume(required, storage, maxAmount);
+        resultStack.setCount(maxAmount);
+        boolean setsCarried = carried.isEmpty();
+        if (!setsCarried) {
+            carried.grow(maxAmount);
+        }
+        return new ReconstructionResult(resultStack, maxAmount, setsCarried);
+    }
+
+    public record ReconstructionResult(ItemStack stack, int amount, boolean setsCarried) {
     }
 }

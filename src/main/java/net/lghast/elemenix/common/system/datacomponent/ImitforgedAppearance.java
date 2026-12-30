@@ -1,4 +1,4 @@
-package net.lghast.elemenix.common.system.imitforge;
+package net.lghast.elemenix.common.system.datacomponent;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

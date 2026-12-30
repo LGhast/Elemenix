@@ -1,6 +1,7 @@
 package net.lghast.elemenix.common.system.menu;
 
 import net.lghast.elemenix.common.content.blockentity.DeconstructorBlockEntity;
+import net.lghast.elemenix.core.data.LongContainerData;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.system.ModMenus;
 import net.lghast.elemenix.register.system.ModTags;

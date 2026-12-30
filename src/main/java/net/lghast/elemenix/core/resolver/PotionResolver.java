@@ -2,9 +2,9 @@ package net.lghast.elemenix.core.resolver;
 
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.core.Constituents;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
@@ -95,21 +95,9 @@ public class PotionResolver {
      * Value of the potion behind the holder; unanalysable when it has no registry id.
      */
     public static Constituents getConstituents(Holder<Potion> potion) {
-        ResourceLocation id = getPotionId(potion);
+        ResourceLocation id = PotionStackHelper.getPotionId(potion);
         if (id == null) return new Constituents(true);
         return getConstituents(id);
-    }
-
-    /**
-     * Registry id of the potion holder; null when it is not registered.
-     */
-    @Nullable
-    private static ResourceLocation getPotionId(Holder<Potion> holder) {
-        ResourceLocation id = holder.unwrapKey().map(ResourceKey::location).orElse(null);
-        if (id == null) {
-            id = BuiltInRegistries.POTION.getKey(holder.value());
-        }
-        return id;
     }
 
     /**
@@ -149,9 +137,9 @@ public class PotionResolver {
             if (!(ingredient instanceof Ingredient ing)) continue;
 
             @SuppressWarnings("unchecked")
-            ResourceLocation fromId = getPotionId((Holder<Potion>) fromHolder);
+            ResourceLocation fromId = PotionStackHelper.getPotionId((Holder<Potion>) fromHolder);
             @SuppressWarnings("unchecked")
-            ResourceLocation toId = getPotionId((Holder<Potion>) toHolder);
+            ResourceLocation toId = PotionStackHelper.getPotionId((Holder<Potion>) toHolder);
 
             ItemStack[] items = ing.getItems();
             if (fromId == null || toId == null || items.length == 0) continue;

@@ -1,5 +1,5 @@
 {
-  "parent": "elemenix:elemenics/enrich_essence",
+  "parent": "elemenix:elemenics/enrich_equilibrium",
   "criteria": {
     "get_enricher": {
       "conditions": {

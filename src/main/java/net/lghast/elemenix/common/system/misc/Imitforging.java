@@ -1,5 +1,6 @@
-package net.lghast.elemenix.common.system.imitforge;
+package net.lghast.elemenix.common.system.misc;
 
+import net.lghast.elemenix.common.system.datacomponent.ImitforgedAppearance;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.system.ModDataComponents;

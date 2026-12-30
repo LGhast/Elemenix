@@ -1,5 +1,6 @@
 package net.lghast.elemenix.client.misc;
 
+import net.lghast.elemenix.common.util.Palette;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

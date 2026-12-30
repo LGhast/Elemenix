@@ -2,7 +2,7 @@ package net.lghast.elemenix.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.lghast.elemenix.client.misc.ModKeyBindings;
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.client.screen.widget.SmallCheckbox;
 import net.lghast.elemenix.common.content.item.MemorizerItem;
@@ -12,22 +12,20 @@ import net.lghast.elemenix.common.system.datacomponent.MemorizerSlotLock;
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.common.system.datacomponent.Style;
 import net.lghast.elemenix.common.system.menu.MemorizerBoxMenu;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.lghast.elemenix.network.memorizerbox.ToggleMemorizerSlotLockPayload;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -174,9 +172,7 @@ public class MemorizerBoxScreen extends AbstractContainerScreen<MemorizerBoxMenu
             return ItemStack.EMPTY;
         }
         PotionMemories.Entry entry = data.entries().getFirst();
-        Item item = BuiltInRegistries.ITEM.get(entry.itemId());
-        var holder = BuiltInRegistries.POTION.getHolder(ResourceKey.create(Registries.POTION, entry.potionId()));
-        return holder.map(potionReference -> PotionContents.createItemStack(item, potionReference)).orElseGet(() -> new ItemStack(item));
+        return PotionStackHelper.createOrPlain(entry);
     }
 
     @Override

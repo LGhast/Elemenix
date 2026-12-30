@@ -2,7 +2,7 @@ package net.lghast.elemenix.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.lghast.elemenix.client.misc.ModKeyBindings;
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.client.render.ItemIconRenderer;
 import net.lghast.elemenix.client.render.ScaledText;
 import net.lghast.elemenix.client.search.SearchQuery;
@@ -13,6 +13,7 @@ import net.lghast.elemenix.common.system.datacomponent.ItemMemories;
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.common.system.menu.AnalysisTerminalMenu;
 import net.lghast.elemenix.compat.jech.JechCompat;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.network.terminal.TerminalCarriedDeconstructPayload;
 import net.lghast.elemenix.network.terminal.TerminalMemorizerSelectPayload;
@@ -21,7 +22,7 @@ import net.lghast.elemenix.network.terminal.TerminalPotionReconstructPayload;
 import net.lghast.elemenix.network.terminal.TerminalReconstructPayload;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.core.Constituents;
-import net.lghast.elemenix.common.system.menu.LongContainerData;
+import net.lghast.elemenix.core.data.LongContainerData;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.core.Elemenix;
 import net.minecraft.ChatFormatting;
@@ -31,15 +32,11 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -299,9 +296,9 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         visibleStacks.clear();
         for (int i = 0; i < visibleItems.size(); i++) {
             ResourceLocation potionId = visiblePotions.get(i);
-            ItemStack stack = potionId != null
-                    ? createPotionStack(visibleItems.get(i), potionId)
-                    : new ItemStack(BuiltInRegistries.ITEM.get(visibleItems.get(i)));
+                ItemStack stack = potionId != null
+                        ? PotionStackHelper.createOrPlain(visibleItems.get(i), potionId)
+                        : new ItemStack(BuiltInRegistries.ITEM.get(visibleItems.get(i)));
             visibleStacks.add(stack);
         }
     }
@@ -340,7 +337,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
                 for (PotionMemories.Entry entry : WitchcraftMemorizerItem.getOrCreateMemories(memorizer).entries()) {
                     itemIds.add(entry.itemId());
                     potionIds.add(entry.potionId());
-                    stacks.add(createPotionStack(entry.itemId(), entry.potionId()));
+                stacks.add(PotionStackHelper.createOrPlain(entry.itemId(), entry.potionId()));
                 }
             } else {
                 for (ResourceLocation id : MemorizerItem.getOrCreateMemories(memorizer).memories()) {
@@ -371,7 +368,7 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
         for (PotionMemories.Entry entry : mergedPotions) {
             itemIds.add(entry.itemId());
             potionIds.add(entry.potionId());
-            stacks.add(createPotionStack(entry.itemId(), entry.potionId()));
+                stacks.add(PotionStackHelper.createOrPlain(entry.itemId(), entry.potionId()));
         }
     }
 
@@ -402,12 +399,6 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
             }
         }
         return true;
-    }
-
-    private static ItemStack createPotionStack(ResourceLocation itemId, ResourceLocation potionId) {
-        Item item = BuiltInRegistries.ITEM.get(itemId);
-        var holder = BuiltInRegistries.POTION.getHolder(ResourceKey.create(Registries.POTION, potionId));
-        return holder.map(p -> PotionContents.createItemStack(item, p)).orElseGet(() -> new ItemStack(item));
     }
 
     private ItemStack getVisibleStack(int index) {

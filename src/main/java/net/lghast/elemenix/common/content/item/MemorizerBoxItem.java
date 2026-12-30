@@ -1,6 +1,6 @@
 package net.lghast.elemenix.common.content.item;
 
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.common.system.datacomponent.MemorizerSlotLock;
 import net.lghast.elemenix.common.system.datacomponent.Style;
 import net.lghast.elemenix.common.system.datacomponent.UuidData;

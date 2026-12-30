@@ -1,4 +1,4 @@
-package net.lghast.elemenix.client.screen;
+package net.lghast.elemenix.common.system.menu;
 
 public enum MemoryBurnerMode {
     MOVE_UP,

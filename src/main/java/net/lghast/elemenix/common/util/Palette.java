@@ -1,4 +1,4 @@
-package net.lghast.elemenix.client.misc;
+package net.lghast.elemenix.common.util;
 
 /** Central palette of named colors used across the client UI. */
 public final class Palette {

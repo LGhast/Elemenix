@@ -1,6 +1,6 @@
 package net.lghast.elemenix.network.burner;
 
-import net.lghast.elemenix.client.screen.MemoryBurnerMode;
+import net.lghast.elemenix.common.system.menu.MemoryBurnerMode;
 import net.lghast.elemenix.common.system.menu.MemoryBurnerMenu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;

@@ -13,6 +13,7 @@ import net.lghast.elemenix.common.content.blockentity.ReplicatorBlockEntity;
 import net.lghast.elemenix.common.content.blockentity.TankBlockEntity;
 import net.lghast.elemenix.common.content.blockentity.TransformerBlockEntity;
 import net.lghast.elemenix.common.system.menu.*;
+import net.lghast.elemenix.common.system.menu.transformer.TransformerMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;

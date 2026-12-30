@@ -1,8 +1,9 @@
 package net.lghast.elemenix.client.screen.widget;
 
-import net.lghast.elemenix.client.screen.MemoryBurnerMode;
+import net.lghast.elemenix.common.system.menu.MemoryBurnerMode;
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.common.system.menu.MemoryBurnerMenu;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -72,7 +73,7 @@ public class MemoryBurnerListWidget extends MemoryListWidget {
             for (PotionMemories.Entry entry : menu.getPrimaryPotionMemories()) {
                 newItemIds.add(entry.itemId());
                 newPotionIds.add(entry.potionId());
-                newStacks.add(createPotionStack(entry.itemId(), entry.potionId()));
+                newStacks.add(PotionStackHelper.createOrPlain(entry.itemId(), entry.potionId()));
             }
         } else {
             for (ResourceLocation id : menu.getPrimaryMemories()) {

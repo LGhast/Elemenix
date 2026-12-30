@@ -2,6 +2,8 @@ package net.lghast.elemenix.common.content.block;
 
 import com.mojang.serialization.MapCodec;
 import net.lghast.elemenix.common.content.blockentity.TransformerBlockEntity;
+import net.lghast.elemenix.common.system.transformer.ImitforgingPage;
+import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.content.ModItems;
@@ -21,6 +23,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 public class MetallurgicalActivatorBlock extends AbstractTransformerBlock {
     public static final MapCodec<MetallurgicalActivatorBlock> CODEC = simpleCodec(MetallurgicalActivatorBlock::new);
+    private static final ImitforgingPage IMITFORGING_PAGE = new ImitforgingPage();
 
     public MetallurgicalActivatorBlock(Properties properties) {
         super(properties);
@@ -98,12 +101,7 @@ public class MetallurgicalActivatorBlock extends AbstractTransformerBlock {
     }
 
     @Override
-    public int getPageCount() {
-        return 2;
-    }
-
-    @Override
-    public ResourceLocation getSecondaryGuiTexture() {
-        return ResourceLocation.fromNamespaceAndPath("elemenix", "textures/gui/metallurgical_activator_imitforging.png");
+    public TransformerSpecialPage getSpecialPage() {
+        return IMITFORGING_PAGE;
     }
 }

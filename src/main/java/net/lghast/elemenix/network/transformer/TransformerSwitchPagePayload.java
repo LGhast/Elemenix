@@ -1,6 +1,6 @@
 package net.lghast.elemenix.network.transformer;
 
-import net.lghast.elemenix.common.system.menu.TransformerMenu;
+import net.lghast.elemenix.common.system.menu.transformer.TransformerMenu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

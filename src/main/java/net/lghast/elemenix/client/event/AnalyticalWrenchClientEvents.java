@@ -1,16 +1,13 @@
 package net.lghast.elemenix.client.event;
 
 import net.lghast.elemenix.Elemenics;
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.client.render.BlockOutlineRenderer;
 import net.lghast.elemenix.config.ClientConfig;
 import net.lghast.elemenix.common.content.block.ChannelBlock;
 import net.lghast.elemenix.common.content.block.ElemenicComparatorBlock;
-import net.lghast.elemenix.common.content.block.GerminalAcceleratorBlock;
-import net.lghast.elemenix.common.content.block.MetallurgicalActivatorBlock;
 import net.lghast.elemenix.common.content.block.MemoryRegistrarBlock;
 import net.lghast.elemenix.common.content.block.OutletBlock;
-import net.lghast.elemenix.common.content.block.AbstractTransformerBlock;
 import net.lghast.elemenix.common.content.blockentity.AbstractPrinterBlockEntity;
 import net.lghast.elemenix.common.content.blockentity.EjectorBlockEntity;
 import net.lghast.elemenix.common.content.blockentity.ElemenicComparatorBlockEntity;
@@ -26,6 +23,7 @@ import net.lghast.elemenix.common.content.item.ScannerItem;
 import net.lghast.elemenix.common.content.item.ScanningStorageItem;
 import net.lghast.elemenix.common.system.datacomponent.ElemenicStorage;
 import net.lghast.elemenix.common.system.datacomponent.Style;
+import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Elemenix;
@@ -373,12 +371,9 @@ public class AnalyticalWrenchClientEvents {
         if (transformer.getMode() != TransformerBlockEntity.MODE_SPECIAL) {
             return Component.translatable("mode.elemenix.transformer.transform").getString();
         }
-        AbstractTransformerBlock block = transformer.getTransformerBlock();
-        if (block instanceof GerminalAcceleratorBlock) {
-            return Component.translatable("mode.elemenix.transformer.germinate").getString();
-        }
-        if (block instanceof MetallurgicalActivatorBlock) {
-            return Component.translatable("mode.elemenix.transformer.imitforge").getString();
+        TransformerSpecialPage page = transformer.getSpecialPage();
+        if (page != null) {
+            return page.getDisplayName().getString();
         }
         return Component.translatable("mode.elemenix.transformer.mineralize").getString();
     }
@@ -392,9 +387,11 @@ public class AnalyticalWrenchClientEvents {
         if (transformer.isTransformEnabled()) {
             works.add(Component.translatable("status.elemenix.work.transform").getString());
         }
-        if (transformer.getMode() == TransformerBlockEntity.MODE_SPECIAL
-                && transformer.getTransformerBlock() instanceof GerminalAcceleratorBlock) {
-            works.add(Component.translatable("status.elemenix.work.germinate").getString());
+        if (transformer.getMode() == TransformerBlockEntity.MODE_SPECIAL) {
+            TransformerSpecialPage page = transformer.getSpecialPage();
+            if (page != null && page.getWorkName() != null) {
+                works.add(page.getWorkName().getString());
+            }
         }
         return String.join("/", works);
     }

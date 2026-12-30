@@ -2,7 +2,8 @@ package net.lghast.elemenix.common.content.block;
 
 import com.mojang.serialization.MapCodec;
 import net.lghast.elemenix.common.content.blockentity.TransformerBlockEntity;
-import net.lghast.elemenix.common.system.recipe.GerminatingRecipe;
+import net.lghast.elemenix.common.system.transformer.GerminatingPage;
+import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.content.ModItems;
@@ -11,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +23,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 public class GerminalAcceleratorBlock extends AbstractTransformerBlock {
     public static final MapCodec<GerminalAcceleratorBlock> CODEC = simpleCodec(GerminalAcceleratorBlock::new);
+    private static final GerminatingPage GERMINATING_PAGE = new GerminatingPage();
 
     public GerminalAcceleratorBlock(Properties properties) {
         super(properties);
@@ -84,11 +85,6 @@ public class GerminalAcceleratorBlock extends AbstractTransformerBlock {
     }
 
     @Override
-    public ResourceLocation getSecondaryGuiTexture() {
-        return ResourceLocation.fromNamespaceAndPath("elemenix", "textures/gui/germinal_accelerator_germinating.png");
-    }
-
-    @Override
     public Component getGuiTitle() {
         return Component.translatable("container.elemenix.germinal_accelerator");
     }
@@ -105,53 +101,7 @@ public class GerminalAcceleratorBlock extends AbstractTransformerBlock {
     }
 
     @Override
-    public int getPageCount() {
-        return 2;
-    }
-
-    public int getGerminationInterval() {
-        return Math.max(1, CommonConfig.GA_GERMINATION_INTERVAL.get());
-    }
-
-    @Override
-    public boolean shouldSuppressTransformingConsumption(TransformerBlockEntity blockEntity) {
-        return blockEntity.getGerminatingProgress() > 0;
-    }
-
-    @Override
-    public void tickSecondPage(Level level, BlockPos pos, BlockState state, TransformerBlockEntity blockEntity) {
-        if (BaseResolver.isWarmingUp()) return;
-
-        GerminatingRecipe recipe = blockEntity.getGerminatingRecipe();
-
-        if (recipe == null) {
-            if (blockEntity.getGerminatingProgress() != 0) {
-                blockEntity.setGerminatingProgress(0);
-                blockEntity.setChangedWithoutSync();
-            }
-            return;
-        }
-
-        int[] cost = blockEntity.getGerminatingCost();
-        if (cost == null) return;
-        if (blockEntity.getInputA() < cost[0] || blockEntity.getInputB() < cost[1]
-                || !blockEntity.canGenerateProducts(recipe)) {
-            if (blockEntity.getGerminatingProgress() != 0) {
-                blockEntity.setGerminatingProgress(0);
-                blockEntity.setChangedWithoutSync();
-            }
-            return;
-        }
-
-        int progress = blockEntity.getGerminatingProgress() + 1;
-        if (progress >= getGerminationInterval()) {
-            blockEntity.setInputA(blockEntity.getInputA() - cost[0]);
-            blockEntity.setInputB(blockEntity.getInputB() - cost[1]);
-            blockEntity.generateProducts(recipe);
-            blockEntity.setGerminatingProgress(0);
-        } else {
-            blockEntity.setGerminatingProgress(progress);
-        }
-        blockEntity.setChangedWithoutSync();
+    public TransformerSpecialPage getSpecialPage() {
+        return GERMINATING_PAGE;
     }
 }

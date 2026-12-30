@@ -308,7 +308,14 @@ public class ModUtils {
         result.append(Component.literal(label).withColor(labelColor));
         if (!valueFormat.isEmpty()) {
             if (args.length == 1 && args[0] instanceof Component component) {
-                result.append(component);
+                int placeholder = valueFormat.indexOf("%s");
+                if (placeholder < 0) {
+                    result.append(component);
+                } else {
+                    result.append(Component.literal(valueFormat.substring(0, placeholder)));
+                    result.append(component);
+                    result.append(Component.literal(valueFormat.substring(placeholder + 2)));
+                }
             } else {
                 result.append(Component.literal(String.format(valueFormat, args)));
             }

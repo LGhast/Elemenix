@@ -1,19 +1,17 @@
 package net.lghast.elemenix.client.screen;
 
-import net.lghast.elemenix.client.misc.Palette;
-import net.lghast.elemenix.client.render.ScaledText;
+import net.lghast.elemenix.common.util.Palette;
+import net.lghast.elemenix.client.screen.transformer.TransformerPageRenderer;
+import net.lghast.elemenix.client.screen.transformer.TransformerPageRenderers;
 import net.lghast.elemenix.client.screen.widget.SmallCheckbox;
-import net.lghast.elemenix.common.content.block.GerminalAcceleratorBlock;
-import net.lghast.elemenix.common.content.block.MetallurgicalActivatorBlock;
 import net.lghast.elemenix.common.content.block.AbstractTransformerBlock;
 import net.lghast.elemenix.common.content.blockentity.TransformerBlockEntity;
-import net.lghast.elemenix.common.system.menu.TransformerMenu;
+import net.lghast.elemenix.common.system.menu.transformer.TransformerMenu;
 import net.lghast.elemenix.common.system.menu.HintSlot;
-import net.lghast.elemenix.common.system.recipe.MineralizingRecipe;
+import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
+import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.network.transformer.TransformerSwitchPagePayload;
 import net.lghast.elemenix.network.transformer.TransformerTogglePayload;
-import net.lghast.elemenix.common.util.ModUtils;
-import net.lghast.elemenix.core.Elemenix;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -21,14 +19,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @OnlyIn(Dist.CLIENT)
@@ -43,24 +39,6 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
     private static final int TOGGLE_X = 156;
     private static final int TOGGLE_TRANSFORM_Y = 62;
     private static final int TOGGLE_ENRICH_Y = 74;
-
-    private static final int ELEMENIX_VALUE_X = 62;
-    private static final int ELEMENIX_VALUE_Y = 21;
-
-    private static final int MINERAL_LABEL_X = 26;
-    private static final int MEDIUM_LABEL_X = 134;
-    private static final int MINERALIZING_LABEL_Y = 36;
-
-    private static final int GERM_FLUMIX_X = 90;
-    private static final int GERM_FLUMIX_Y = 29;
-    private static final int GERM_TERRIX_X = 90;
-    private static final int GERM_TERRIX_Y = 39;
-    private static final int PROGRESS_X1 = 49;
-    private static final int PROGRESS_X2 = 155;
-    private static final int PROGRESS_Y = 56;
-
-    private static final int IMITFORGING_ERROR_Y = 34;
-    private static final int IMITFORGING_ERROR_MAX_WIDTH = GUI_WIDTH - 16;
 
     private static final ResourceLocation DEFAULT_SECOND_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("elemenix", "textures/gui/geological_simulator_mineralizing.png");
@@ -120,20 +98,15 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
         int y = (this.height - this.imageHeight) / 2;
 
         if (menu.getMode() == TransformerBlockEntity.MODE_SPECIAL) {
-            AbstractTransformerBlock block = menu.getBlockEntity().getTransformerBlock();
-            ResourceLocation secondTexture = block != null ? block.getSecondaryGuiTexture() : null;
+            TransformerSpecialPage page = menu.getSpecialPage();
+            ResourceLocation secondTexture = page != null ? page.getBackgroundTexture() : null;
             if (secondTexture == null) secondTexture = DEFAULT_SECOND_TEXTURE;
 
             graphics.blit(secondTexture, x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 
-            if (block instanceof GerminalAcceleratorBlock) {
-                renderGerminatingPage(graphics, x, y);
-            } else if (block instanceof MetallurgicalActivatorBlock) {
-                renderImitforgingEnergix(graphics, x, y);
-                renderImitforgingError(graphics, x, y);
-            } else {
-                renderFlumix(graphics, x, y);
-                renderMineralizingLabels(graphics, x, y);
+            TransformerPageRenderer renderer = page != null ? TransformerPageRenderers.get(page.getId()) : null;
+            if (renderer != null) {
+                renderer.renderBackground(graphics, this, menu, x, y);
             }
         } else {
             graphics.blit(guiTexture, x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
@@ -171,118 +144,22 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
         int titleWidth = this.font.width(this.title);
         int centeredX = (this.imageWidth - titleWidth) / 2;
         graphics.drawString(this.font, this.title, centeredX, TITLE_Y, Palette.TEXT_COMMON, false);
-        if (menu.getMode() == TransformerBlockEntity.MODE_SPECIAL
-                && (menu.isMineralizingPage() || menu.isImitforgingPage())) {
-            graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX,
-                    INVENTORY_LABEL_Y_SPECIAL, Palette.TEXT_COMMON, false);
+        if (menu.getMode() == TransformerBlockEntity.MODE_SPECIAL) {
+            TransformerSpecialPage page = menu.getSpecialPage();
+            TransformerPageRenderer renderer = page != null ? TransformerPageRenderers.get(page.getId()) : null;
+            if (renderer != null && renderer.showsInventoryLabel()) {
+                graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX,
+                        INVENTORY_LABEL_Y_SPECIAL, Palette.TEXT_COMMON, false);
+            }
         }
-    }
-
-    private void renderGerminatingPage(GuiGraphics graphics, int x, int y) {
-        int[] cost = menu.getGerminatingCost();
-        renderGerminatingElemenix(graphics, x + GERM_FLUMIX_X, y + GERM_FLUMIX_Y, menu.getInputB(), cost, 1, Elemenix.FLUMIX);
-        renderGerminatingElemenix(graphics, x + GERM_TERRIX_X, y + GERM_TERRIX_Y, menu.getInputA(), cost, 0, Elemenix.TERRIX);
-
-        int organixColor = Elemenix.ORGANIX.getColor();
-        graphics.fill(x + PROGRESS_X1, y + PROGRESS_Y, x + PROGRESS_X2, y + PROGRESS_Y + 3,
-                Palette.darken(organixColor, 0.35f));
-        int progress = menu.getGerminatingProgress();
-        if (progress > 0) {
-            int interval = getGerminationInterval();
-            int width = (int) Math.min(PROGRESS_X2 - PROGRESS_X1,
-                   1 + (long) (PROGRESS_X2 - PROGRESS_X1) * progress / Math.max(1, interval));
-            graphics.fill(x + PROGRESS_X1, y + PROGRESS_Y, x + PROGRESS_X1 + width, y + PROGRESS_Y + 3,
-                    organixColor);
-        }
-    }
-
-    private int getGerminationInterval() {
-        AbstractTransformerBlock block = menu.getBlockEntity().getTransformerBlock();
-        return block instanceof GerminalAcceleratorBlock germinal ? germinal.getGerminationInterval() : 100;
-    }
-
-    private void renderGerminatingElemenix(GuiGraphics graphics, int textX, int textY,
-                                           long reserve, @Nullable int[] cost, int costIndex, Elemenix elemenix) {
-        String valueText = ModUtils.formatNumber(reserve);
-        graphics.drawString(this.font, valueText, textX, textY, elemenix.getColor(), false);
-        if (cost == null || costIndex < 0 || costIndex >= cost.length) {
-            return;
-        }
-        int deduction = cost[costIndex];
-        if (deduction > 0) {
-            String preview = ModUtils.formatNumber(deduction, "-%s");
-            graphics.drawString(this.font, preview, textX + this.font.width(valueText) + 4, textY, Palette.WARN, false);
-        }
-    }
-
-    private void renderFlumix(GuiGraphics graphics, int x, int y) {
-        String valueText = ModUtils.formatNumber(menu.getInputB());
-        graphics.drawString(this.font, valueText, x + ELEMENIX_VALUE_X, y + ELEMENIX_VALUE_Y,
-                Elemenix.FLUMIX.getColor(), false);
-        MineralizingRecipe recipe = menu.getCurrentMineralizingRecipe();
-        if (recipe == null) return;
-        ItemStack mineral = menu.getBlockEntity().getItem(TransformerMenu.MINERAL_SLOT);
-        ItemStack medium = menu.getBlockEntity().getItem(TransformerMenu.MEDIUM_SLOT);
-        int cost = recipe.getFlumixCost(mineral);
-        if (cost <= 0) return;
-        int possibleCrafts = Math.min(mineral.getCount(), medium.getCount());
-        long totalCost = (long) cost * possibleCrafts;
-        if (totalCost > 0) {
-            String previewText = ModUtils.formatNumber(totalCost, "-%s");
-            graphics.drawString(this.font, previewText,
-                    x + ELEMENIX_VALUE_X + this.font.width(valueText) + 4,
-                    y + ELEMENIX_VALUE_Y, Palette.WARN, false);
-        }
-    }
-
-    private void renderMineralizingLabels(GuiGraphics graphics, int x, int y) {
-        drawCenteredLabel(graphics,
-                Component.translatable("gui.elemenix.mineralizing.mineral"),
-                x + MINERAL_LABEL_X + 8, y + MINERALIZING_LABEL_Y);
-        drawCenteredLabel(graphics,
-                Component.translatable("gui.elemenix.mineralizing.medium"),
-                x + MEDIUM_LABEL_X + 8, y + MINERALIZING_LABEL_Y);
-    }
-
-    private void renderImitforgingEnergix(GuiGraphics graphics, int x, int y) {
-        String valueText = ModUtils.formatNumber(menu.getInputB());
-        graphics.drawString(this.font, valueText, x + ELEMENIX_VALUE_X, y + ELEMENIX_VALUE_Y,
-                Elemenix.ENERGIX.getColor(), false);
-
-        int cost = menu.getImitforgingCost();
-        if (cost <= 0) return;
-        String previewText = ModUtils.formatNumber(cost, "-%s");
-        graphics.drawString(this.font, previewText,
-                x + ELEMENIX_VALUE_X + this.font.width(valueText) + 4,
-                y + ELEMENIX_VALUE_Y, Palette.WARN, false);
-    }
-
-    private void renderImitforgingError(GuiGraphics graphics, int x, int y) {
-        Component error = menu.getImitforgingError();
-        if (error == null) return;
-
-        drawFitCenteredLabel(graphics, error, x + GUI_WIDTH / 2, y + IMITFORGING_ERROR_Y
-        );
-    }
-
-    private void drawFitCenteredLabel(GuiGraphics graphics, Component label, int centerX, int textY) {
-        String text = label.getString();
-        ScaledText.Fit fit = ScaledText.Fit.of(this.font, text, TransformerScreen.IMITFORGING_ERROR_MAX_WIDTH, 0);
-        ScaledText.renderCentered(graphics, this.font, fit, centerX, textY, Palette.WARN, false);
-    }
-
-    private void drawCenteredLabel(GuiGraphics graphics, Component label, int centerX, int textY) {
-        String text = label.getString();
-        int textWidth = this.font.width(text);
-        graphics.drawString(this.font, text, centerX - textWidth / 2, textY, Palette.TEXT_COMMON, false);
     }
 
     private void renderElemenixValues(GuiGraphics graphics, int x, int y) {
         TransformerBlockEntity blockEntity = menu.getBlockEntity();
         if (blockEntity == null) return;
 
-        BlockState state = blockEntity.getBlockState();
-        if (!(state.getBlock() instanceof AbstractTransformerBlock block)) return;
+        BlockState blockState = blockEntity.getBlockState();
+        if (!(blockState.getBlock() instanceof AbstractTransformerBlock block)) return;
 
         long inputA = menu.getInputA();
         long inputB = menu.getInputB();
@@ -300,21 +177,14 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
 
     @NotNull
     private Component getModeSwitchTooltips() {
-        Component tip;
-        if (menu.isGerminatingPage()) {
-            tip = menu.getMode() == TransformerBlockEntity.MODE_SPECIAL
-                    ? Component.translatable("mode.elemenix.transformer.transform")
-                    : Component.translatable("mode.elemenix.transformer.germinate");
-        } else if (menu.isImitforgingPage()) {
-            tip = menu.getMode() == TransformerBlockEntity.MODE_SPECIAL
-                    ? Component.translatable("mode.elemenix.transformer.transform")
-                    : Component.translatable("mode.elemenix.transformer.imitforge");
-        } else {
-            tip = menu.getMode() == TransformerBlockEntity.MODE_SPECIAL
-                    ? Component.translatable("mode.elemenix.transformer.transform")
-                    : Component.translatable("mode.elemenix.transformer.mineralize");
+        TransformerSpecialPage page = menu.getSpecialPage();
+        if (menu.getMode() == TransformerBlockEntity.MODE_SPECIAL) {
+            return Component.translatable("mode.elemenix.transformer.transform");
         }
-        return tip;
+        if (page != null) {
+            return page.getDisplayName();
+        }
+        return Component.translatable("mode.elemenix.transformer.transform");
     }
 
     private void updateCheckboxVisibility() {

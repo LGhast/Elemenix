@@ -7,6 +7,7 @@ import net.lghast.elemenix.common.content.item.MemorizerItem;
 import net.lghast.elemenix.common.content.item.WitchcraftMemorizerItem;
 import net.lghast.elemenix.common.system.advancement.MemoriesRegisteredTrigger;
 import net.lghast.elemenix.common.system.misc.RegistrationStageNotifier;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.lghast.elemenix.common.system.attachment.RegistrarCollection;
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.config.CommonConfig;
@@ -16,7 +17,6 @@ import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModAttachments;
 import net.lghast.elemenix.register.system.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,8 +31,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -42,7 +40,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @ParametersAreNonnullByDefault
@@ -361,7 +358,7 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
 
         PotionMemories.Entry entry = entries.get(cursor);
         if (currentRegisteringStack.isEmpty()) {
-            currentRegisteringStack = createPotionStack(entry);
+            currentRegisteringStack = PotionStackHelper.createOrEmpty(entry);
             setChanged();
         }
 
@@ -466,19 +463,6 @@ public class MemoryRegistrarBlockEntity extends BlockEntity {
         } catch (Exception e) {
             return true;
         }
-    }
-
-    private static ItemStack createPotionStack(PotionMemories.Entry entry) {
-        try {
-            Item item = BuiltInRegistries.ITEM.get(entry.itemId());
-            Optional<Holder.Reference<Potion>> potion = BuiltInRegistries.POTION
-                    .getHolder(ResourceKey.create(Registries.POTION, entry.potionId()));
-            if (potion.isPresent()) {
-                return PotionContents.createItemStack(item, potion.get());
-            }
-        } catch (Exception ignored) {
-        }
-        return ItemStack.EMPTY;
     }
 
     @Override

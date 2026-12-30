@@ -1,13 +1,13 @@
 package net.lghast.elemenix.client.screen;
 
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.client.render.ScaledText;
 import net.lghast.elemenix.client.screen.widget.ReplicatorMemoryListWidget;
 import net.lghast.elemenix.common.system.menu.HintSlot;
 import net.lghast.elemenix.common.system.menu.ReplicatorMenu;
 import net.lghast.elemenix.config.SyncedServerConfig;
 import net.lghast.elemenix.core.Elemenix;
-import net.lghast.elemenix.common.system.menu.LongContainerData;
+import net.lghast.elemenix.core.data.LongContainerData;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;

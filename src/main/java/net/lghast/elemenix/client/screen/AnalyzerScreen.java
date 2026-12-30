@@ -2,7 +2,7 @@ package net.lghast.elemenix.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.lghast.elemenix.client.misc.ModKeyBindings;
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.client.cache.ClientInfuserCache;
 import net.lghast.elemenix.client.render.ScaledText;
 import net.lghast.elemenix.client.screen.widget.MemoryListWidget;
@@ -20,7 +20,7 @@ import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.core.Elemenix;
 import net.lghast.elemenix.common.system.transfer.ReceptacleHelper;
-import net.lghast.elemenix.common.system.menu.LongContainerData;
+import net.lghast.elemenix.core.data.LongContainerData;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;

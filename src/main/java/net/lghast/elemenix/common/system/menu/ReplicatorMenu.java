@@ -1,6 +1,7 @@
 package net.lghast.elemenix.common.system.menu;
 
 import net.lghast.elemenix.common.content.blockentity.ReplicatorBlockEntity;
+import net.lghast.elemenix.core.data.LongContainerData;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModMenus;
 import net.lghast.elemenix.register.system.ModTags;

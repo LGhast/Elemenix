@@ -1,6 +1,7 @@
 package net.lghast.elemenix.common.content.block;
 
 import net.lghast.elemenix.common.content.blockentity.TransformerBlockEntity;
+import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.system.ModStats;
 import net.lghast.elemenix.core.Elemenix;
@@ -135,16 +136,12 @@ public abstract class AbstractTransformerBlock extends BaseEntityBlock {
     }
 
     public int getPageCount() {
-        return 1;
+        return getSpecialPage() != null ? 2 : 1;
     }
 
     @Nullable
-    public ResourceLocation getSecondaryGuiTexture() {
+    public TransformerSpecialPage getSpecialPage() {
         return null;
-    }
-
-    public boolean shouldSuppressTransformingConsumption(TransformerBlockEntity blockEntity) {
-        return false;
     }
 
     public abstract Elemenix getInputElemenixA();
@@ -159,5 +156,4 @@ public abstract class AbstractTransformerBlock extends BaseEntityBlock {
     public abstract int getRcInterval();
     public abstract ResourceLocation getGuiTexture();
     public abstract Component getGuiTitle();
-    public void tickSecondPage(Level level, BlockPos pos, BlockState state, TransformerBlockEntity blockEntity) {}
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.2
+
+- Binding a Remote Elemenic Storage now plays a sound effect as feedback.
+- Updated descriptions for many items to make them clearer, more accurate, and more complete, and added some lore text.
+- In the Memory Registrar's tag list, the ID shown in the hover tooltip for an overlong tag name is now light gray, making it easier to distinguish from the name.
+- Fixed some text in the Memory Registrar missing the space after the colon in certain languages.
+- Fixed the 'Just a CD Burner' advancement showing a translation key instead of its title, and adjusted the placement of 'The Enrichment of Nations' in the advancement tree.
+- Improved code structure and maintainability.
+
 ## 1.19.1
 
 - Updated compatibility with Goety, GoetyDelight and Untitled Duck Mod: more items and recipes are now supported, and some Goety staffs use smaller icons in the mod's interfaces.

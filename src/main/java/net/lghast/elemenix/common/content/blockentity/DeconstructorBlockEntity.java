@@ -11,7 +11,7 @@ import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.common.system.transfer.ElemenixHolder;
 import net.lghast.elemenix.common.system.transfer.SidedInvHandler;
-import net.lghast.elemenix.common.system.menu.LongContainerData;
+import net.lghast.elemenix.core.data.LongContainerData;
 import net.lghast.elemenix.core.Elemenix;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

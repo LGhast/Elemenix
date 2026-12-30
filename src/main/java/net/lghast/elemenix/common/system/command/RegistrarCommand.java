@@ -13,6 +13,7 @@ import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.register.system.ModAttachments;
 import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.resolver.BaseResolver;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -31,7 +32,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -336,7 +336,7 @@ public class RegistrarCommand {
             Optional<Holder.Reference<Potion>> potion = BuiltInRegistries.POTION
                     .getHolder(ResourceKey.create(Registries.POTION, entry.potionId()));
             if (item != Items.AIR && potion.isPresent()) {
-                ItemStack stack = PotionContents.createItemStack(item, potion.get());
+                ItemStack stack = PotionStackHelper.create(item, potion.get());
                 String name = stack.getHoverName().getString();
                 if (!name.isEmpty()) {
                     return name;

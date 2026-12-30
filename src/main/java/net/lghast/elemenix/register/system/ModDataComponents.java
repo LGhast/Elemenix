@@ -3,7 +3,7 @@ package net.lghast.elemenix.register.system;
 import com.mojang.serialization.Codec;
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.system.datacomponent.*;
-import net.lghast.elemenix.common.system.imitforge.ImitforgedAppearance;
+import net.lghast.elemenix.common.system.datacomponent.ImitforgedAppearance;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;

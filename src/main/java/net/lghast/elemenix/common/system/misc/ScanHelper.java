@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
@@ -81,10 +82,13 @@ public class ScanHelper {
                 .append(organix).append(terrix).append(flumix).append(metallix).append(energix).append(arcanix);
     }
 
-    private static void showScanningEffects(ServerLevel level, BlockPos pos){
+    public static void playScanningSound(Level level, BlockPos pos) {
         level.playSound(null, pos.getX(), pos.getY(), pos.getZ(),
                 ModSounds.SCANNING.get(), SoundSource.PLAYERS, 1.1F, 1.5F);
+    }
 
+    private static void showScanningEffects(ServerLevel level, BlockPos pos){
+        playScanningSound(level, pos);
         if(CommonConfig.SHOW_SCANNING_PARTICLES.get()) {
             ModUtils.spawnParticles(level, ParticleTypes.ENCHANT,
                     pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 0.4, 0.2, 0.4, 50, 0.01);

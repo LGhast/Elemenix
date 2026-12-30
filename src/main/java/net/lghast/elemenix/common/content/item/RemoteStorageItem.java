@@ -1,11 +1,12 @@
 package net.lghast.elemenix.common.content.item;
 
-import net.lghast.elemenix.client.misc.Palette;
+import net.lghast.elemenix.common.util.Palette;
 import net.lghast.elemenix.client.cache.ClientInfuserCache;
 import net.lghast.elemenix.common.content.block.InfuserBlock;
 import net.lghast.elemenix.common.content.blockentity.InfuserBlockEntity;
 import net.lghast.elemenix.common.system.datacomponent.ElemenicStorage;
 import net.lghast.elemenix.common.system.datacomponent.RemoteStorageBinding;
+import net.lghast.elemenix.common.system.misc.ScanHelper;
 import net.lghast.elemenix.config.ClientConfig;
 import net.lghast.elemenix.network.infuser.InfuserDataUpdatePayload;
 import net.lghast.elemenix.network.infuser.RequestInfuserUpdatePayload;
@@ -115,6 +116,7 @@ public class RemoteStorageItem extends Item {
 
             GlobalPos globalPos = GlobalPos.of(level.dimension(), pos);
             stack.set(ModDataComponents.REMOTE_STORAGE_BINDING.get(), RemoteStorageBinding.of(globalPos));
+            ScanHelper.playScanningSound(level, pos);
 
             player.displayClientMessage(
                     Component.translatable("message.elemenix.remote_storage.bound", pos.getX(), pos.getY(), pos.getZ())

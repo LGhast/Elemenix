@@ -1,10 +1,10 @@
 package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.Elemenics;
-import net.lghast.elemenix.common.content.block.GerminalAcceleratorBlock;
 import net.lghast.elemenix.common.content.block.AbstractTransformerBlock;
-import net.lghast.elemenix.common.system.menu.TransformerMenu;
-import net.lghast.elemenix.common.system.recipe.GerminatingRecipe;
+import net.lghast.elemenix.common.system.menu.transformer.TransformerMenu;
+import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
+import net.lghast.elemenix.common.system.transformer.TransformerSpecialPageState;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.common.system.misc.BlockEntitySync;
 import net.lghast.elemenix.register.content.ModBlockEntities;
@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import javax.annotation.Nullable;
 
 public class TransformerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, ElemenixHolder {
     public static final int TRANSFORM_IN_A = 0;
@@ -42,9 +42,8 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     public static final int TRANSFORM_OUT = 2;
     public static final int MODE_TRANSFORMING = 0;
     public static final int MODE_SPECIAL = 1;
-    public static final int TEMPLATE_SLOT = 3;
-    public static final int PRODUCT_SLOT_FIRST = 4;
-    public static final int PRODUCT_SLOT_COUNT = 6;
+    private static final int SPECIAL_SLOT_A = 3;
+    private static final int SPECIAL_SLOT_B = 4;
 
     private long inputA = 0;
     private long inputB = 0;
@@ -52,16 +51,11 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     private int dcTimer = 0;
     private int rcTimer = 0;
     private int mode = MODE_TRANSFORMING;
-    private int germinatingProgress = 0;
     private int workGrace = 0;
-
-    private ItemStack germinatingCacheTemplate = ItemStack.EMPTY;
-    private long germinatingCacheGeneration = Long.MIN_VALUE;
-    private GerminatingRecipe germinatingRecipe = null;
-    private int[] germinatingCost = null;
 
     private boolean transformEnabled = false;
     private boolean enrichEnabled = false;
+    private TransformerSpecialPageState pageState;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(10, ItemStack.EMPTY);
 
@@ -91,39 +85,6 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         }
         this.mode = mode;
         setChanged();
-    }
-
-    public int getGerminatingProgress() {
-        return germinatingProgress;
-    }
-
-    public void setGerminatingProgress(int germinatingProgress) {
-        this.germinatingProgress = germinatingProgress;
-    }
-
-    public GerminatingRecipe getGerminatingRecipe() {
-        if (level == null || !BaseResolver.isReady()) {
-            return null;
-        }
-
-        ItemStack template = getItem(TEMPLATE_SLOT);
-        long generation = BaseResolver.getGeneration();
-        if (generation == germinatingCacheGeneration && ItemStack.matches(template, germinatingCacheTemplate)) {
-            return germinatingRecipe;
-        }
-
-        germinatingCacheGeneration = generation;
-        germinatingCacheTemplate = template.copy();
-        germinatingRecipe = GerminatingRecipe.findRecipe(level, template);
-        germinatingCost = germinatingRecipe == null ? null : germinatingRecipe.getCost();
-        return germinatingRecipe;
-    }
-
-    public int[] getGerminatingCost() {
-        if (getGerminatingRecipe() == null) {
-            return null;
-        }
-        return germinatingCost;
     }
 
     public boolean isTransformEnabled() {
@@ -164,12 +125,13 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         if (level.isClientSide) return;
         if (!Elemenics.started) return;
         AbstractTransformerBlock block = (AbstractTransformerBlock) state.getBlock();
+        TransformerSpecialPageState pageState = blockEntity.getPageState();
         if (blockEntity.mode != MODE_TRANSFORMING && block.getPageCount() > 1) {
-            block.tickSecondPage(level, pos, state, blockEntity);
-        } else if (blockEntity.germinatingProgress != 0) {
-            blockEntity.setGerminatingProgress(0);
+            pageState.tick(level, pos, state, blockEntity);
+        } else {
+            pageState.onInactive(blockEntity);
         }
-        boolean suppressConsumption = block.shouldSuppressTransformingConsumption(blockEntity);
+        boolean suppressConsumption = pageState.shouldSuppressTransformingConsumption(blockEntity);
         boolean isWorking = blockEntity.tickTransforming(block, suppressConsumption);
         if (isWorking) {
             blockEntity.workGrace = 20;
@@ -253,32 +215,6 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         return outputSlot.isEmpty() || (outputSlot.getCount() < outputSlot.getMaxStackSize() && outputSlot.getItem() == block.getOutputItem());
     }
 
-    public boolean canGenerateProducts(GerminatingRecipe recipe) {
-        List<ItemStack> products = recipe.products();
-        for (int i = 0; i < products.size(); i++) {
-            ItemStack product = products.get(i);
-            ItemStack slotStack = items.get(PRODUCT_SLOT_FIRST + i);
-            if (slotStack.isEmpty()) continue;
-            if (!ItemStack.isSameItemSameComponents(slotStack, product)) return false;
-            if (slotStack.getCount() + product.getCount() > slotStack.getMaxStackSize()) return false;
-        }
-        return true;
-    }
-
-    public void generateProducts(GerminatingRecipe recipe) {
-        List<ItemStack> products = recipe.products();
-        for (int i = 0; i < Math.min(products.size(), PRODUCT_SLOT_COUNT); i++) {
-            ItemStack product = products.get(i).copy();
-            ItemStack slotStack = items.get(PRODUCT_SLOT_FIRST + i);
-            if (slotStack.isEmpty()) {
-                items.set(PRODUCT_SLOT_FIRST + i, product);
-            } else {
-                slotStack.grow(product.getCount());
-            }
-        }
-        setChanged();
-    }
-
     public long getInputA() { return inputA; }
 
     public long getInputB() { return inputB; }
@@ -297,6 +233,24 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
             return block;
         }
         return null;
+    }
+
+    @Nullable
+    public TransformerSpecialPage getSpecialPage() {
+        AbstractTransformerBlock block = getTransformerBlock();
+        return block != null ? block.getSpecialPage() : null;
+    }
+
+    public TransformerSpecialPageState getPageState() {
+        if (pageState == null) {
+            AbstractTransformerBlock block = getTransformerBlock();
+            if (block == null) {
+                return TransformerSpecialPageState.NONE;
+            }
+            TransformerSpecialPage page = block.getSpecialPage();
+            pageState = page != null ? page.createState() : TransformerSpecialPageState.NONE;
+        }
+        return pageState;
     }
 
     @Override
@@ -358,6 +312,10 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         setChanged();
     }
 
+    public void setItemWithoutSync(int slot, ItemStack stack) {
+        items.set(slot, stack);
+    }
+
     @Override
     public boolean stillValid(@NotNull Player player) {
         if (level == null || level.getBlockEntity(worldPosition) != this) {
@@ -400,7 +358,7 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         tag.putInt("InputTimer", dcTimer);
         tag.putInt("OutputTimer", rcTimer);
         tag.putInt("Mode", mode);
-        tag.putInt("GerminatingProgress", germinatingProgress);
+        getPageState().writeUpdateTag(tag);
         tag.putBoolean("TransformEnabled", transformEnabled);
         tag.putBoolean("EnrichEnabled", enrichEnabled);
         return tag;
@@ -415,7 +373,7 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         tag.putInt("InputTimer", dcTimer);
         tag.putInt("OutputTimer", rcTimer);
         tag.putInt("Mode", mode);
-        tag.putInt("GerminatingProgress", germinatingProgress);
+        getPageState().save(tag);
         tag.putBoolean("TransformEnabled", transformEnabled);
         tag.putBoolean("EnrichEnabled", enrichEnabled);
         ContainerHelper.saveAllItems(tag, items, provider);
@@ -430,7 +388,7 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         dcTimer = tag.getInt("InputTimer");
         rcTimer = tag.getInt("OutputTimer");
         mode = tag.getInt("Mode");
-        germinatingProgress = tag.getInt("GerminatingProgress");
+        getPageState().load(tag);
         transformEnabled = tag.getBoolean("TransformEnabled");
         enrichEnabled = tag.getBoolean("EnrichEnabled");
         ContainerHelper.loadAllItems(tag, items, provider);
@@ -446,23 +404,17 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
             Constituents constituents = BaseResolver.getConstituents(stack);
             return constituents.isPure(requiredType);
         }
-        if (slot == TEMPLATE_SLOT) {
+        if (slot == SPECIAL_SLOT_A) {
             return !BaseResolver.isUndeconstructable(stack) && !stack.is(ModTags.IGNORED_BY_DECONSTRUCTOR_INPUT);
         }
-        return slot == 4 && !BaseResolver.isUndeconstructable(stack) && !stack.is(ModTags.IGNORED_BY_DECONSTRUCTOR_INPUT);
+        return slot == SPECIAL_SLOT_B && !BaseResolver.isUndeconstructable(stack) && !stack.is(ModTags.IGNORED_BY_DECONSTRUCTOR_INPUT);
     }
 
     @Override
     public boolean canTakeItem(@NotNull Container target, int slot, @NotNull ItemStack stack) {
-        AbstractTransformerBlock block = getTransformerBlock();
-        if (block == null) return false;
         if (slot == TRANSFORM_OUT) return true;
-
-        if (block instanceof GerminalAcceleratorBlock) {
-            return slot >= PRODUCT_SLOT_FIRST && slot < PRODUCT_SLOT_FIRST + PRODUCT_SLOT_COUNT;
-        }
-
-        return false;
+        TransformerSpecialPage page = getSpecialPage();
+        return page != null && page.canTakeFromSpecialSlot(slot);
     }
 
     @Override
@@ -472,22 +424,16 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
 
     private static final int[] OUTPUT_SLOTS = new int[]{TRANSFORM_OUT};
     private static final int[] INPUT_SLOTS = new int[]{TRANSFORM_IN_A, TRANSFORM_IN_B};
-    private static final int[] PRODUCT_SLOTS = createProductSlots();
-
-    private static int[] createProductSlots() {
-        int[] products = new int[PRODUCT_SLOT_COUNT];
-        for (int i = 0; i < PRODUCT_SLOT_COUNT; i++) {
-            products[i] = PRODUCT_SLOT_FIRST + i;
-        }
-        return products;
-    }
 
     @Override
     public int @NotNull [] getSlotsForFace(@NotNull Direction side) {
         if (side == Direction.DOWN) {
-            AbstractTransformerBlock block = getTransformerBlock();
-            if (block instanceof GerminalAcceleratorBlock && getMode() != MODE_TRANSFORMING) {
-                return PRODUCT_SLOTS;
+            if (getMode() != MODE_TRANSFORMING) {
+                TransformerSpecialPage page = getSpecialPage();
+                int[] specialSlots = page != null ? page.getSpecialOutputSlots() : null;
+                if (specialSlots != null) {
+                    return specialSlots;
+                }
             }
             return OUTPUT_SLOTS;
         }
@@ -505,14 +451,11 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     public boolean canTakeItemThroughFace(int index, @NotNull ItemStack stack, @NotNull Direction direction) {
         if (direction != Direction.DOWN) return false;
 
-        AbstractTransformerBlock block = getTransformerBlock();
-        if (block == null) return false;
-
-        if (block instanceof GerminalAcceleratorBlock) {
-            if (getMode() == MODE_TRANSFORMING) {
-                return index == TRANSFORM_OUT;
+        if (getMode() != MODE_TRANSFORMING) {
+            TransformerSpecialPage page = getSpecialPage();
+            if (page != null && page.getSpecialOutputSlots() != null) {
+                return page.canTakeFromSpecialSlot(index);
             }
-            return index >= PRODUCT_SLOT_FIRST && index < PRODUCT_SLOT_FIRST + PRODUCT_SLOT_COUNT;
         }
 
         return index == TRANSFORM_OUT;

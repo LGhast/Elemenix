@@ -2,20 +2,15 @@ package net.lghast.elemenix.common.content.blockentity;
 
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
 import net.lghast.elemenix.config.CommonConfig;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.lghast.elemenix.register.content.ModBlockEntities;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,7 +18,6 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @ParametersAreNonnullByDefault
 public class WitchcraftPrinterBlockEntity extends AbstractPrinterBlockEntity {
@@ -78,9 +72,6 @@ public class WitchcraftPrinterBlockEntity extends AbstractPrinterBlockEntity {
         ResourceLocation potionId = ResourceLocation.tryParse(key.substring(separator + 1));
         if (itemId == null || potionId == null) return ItemStack.EMPTY;
 
-        Item item = BuiltInRegistries.ITEM.get(itemId);
-        Optional<Holder.Reference<Potion>> potionHolder =
-                BuiltInRegistries.POTION.getHolder(ResourceKey.create(Registries.POTION, potionId));
-        return potionHolder.map(potionReference -> PotionContents.createItemStack(item, potionReference)).orElse(ItemStack.EMPTY);
+        return PotionStackHelper.createOrEmpty(itemId, potionId);
     }
 }

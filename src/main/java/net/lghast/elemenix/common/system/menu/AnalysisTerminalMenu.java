@@ -1,16 +1,17 @@
 package net.lghast.elemenix.common.system.menu;
 
 import net.lghast.elemenix.Elemenics;
-import net.lghast.elemenix.common.content.blockentity.InfuserBlockEntity;
 import net.lghast.elemenix.common.content.item.*;
 import net.lghast.elemenix.common.system.datacomponent.ElemenicStorage;
-import net.lghast.elemenix.common.system.datacomponent.ItemMemories;
 import net.lghast.elemenix.common.system.datacomponent.PotionMemories;
-import net.lghast.elemenix.common.system.datacomponent.RemoteStorageBinding;
 import net.lghast.elemenix.common.system.datacomponent.UuidData;
-import net.lghast.elemenix.common.system.misc.ReconstructionHelper;
+import net.lghast.elemenix.core.data.LongContainerData;
+import net.lghast.elemenix.core.operation.DeconstructionHelper;
+import net.lghast.elemenix.core.operation.MemorizationHelper;
+import net.lghast.elemenix.core.operation.ReconstructionHelper;
 import net.lghast.elemenix.compat.ftbquests.util.TaskHelper;
 import net.lghast.elemenix.core.resolver.BaseResolver;
+import net.lghast.elemenix.core.operation.PotionStackHelper;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.register.system.ModMenus;
 import net.lghast.elemenix.register.system.ModStats;
@@ -19,7 +20,7 @@ import net.lghast.elemenix.register.system.ModTags;
 import net.lghast.elemenix.core.Constituents;
 import net.lghast.elemenix.core.Elemenix;
 import net.lghast.elemenix.common.system.transfer.ReceptacleHelper;
-import net.minecraft.core.GlobalPos;
+import net.lghast.elemenix.core.operation.StorageTransferHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,9 +39,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
@@ -414,12 +413,9 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (failToAddEssences(constituents, count)) {
             return;
         }
-        addEssences(constituents, count);
+        DeconstructionHelper.addConstituents(constituents, count, data);
         tryMemorizeItem(inputStack);
-        player.awardStat(ModStats.DECONSTRUCTED_ITEMS.get(), count);
-        if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            TaskHelper.handleDeconstructProgress(serverPlayer, inputStack.copy(), count);
-        }
+        DeconstructionHelper.awardDeconstruction(player, inputStack, count);
         slot.set(ItemStack.EMPTY);
         saveAnalyzerStorage();
         saveBoxContainer();
@@ -462,14 +458,11 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (failToAddEssences(constituents, 1)) {
             return;
         }
-        addEssences(constituents, 1);
+        DeconstructionHelper.addConstituents(constituents, 1, data);
         tryMemorizeItem(carried);
-        player.awardStat(ModStats.DECONSTRUCTED_ITEMS.get(), 1);
-        if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            ItemStack single = carried.copy();
-            single.setCount(1);
-            TaskHelper.handleDeconstructProgress(serverPlayer, single, 1);
-        }
+        ItemStack single = carried.copy();
+        single.setCount(1);
+        DeconstructionHelper.awardDeconstruction(player, single, 1);
         if (carried.getCount() > 1) {
             carried.shrink(1);
         } else {
@@ -494,46 +487,8 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         return false;
     }
 
-    private void addEssences(Constituents constituents, int count) {
-        for (Elemenix type : Elemenix.values()) {
-            long amount = constituents.get(type) * count;
-            if (amount > 0) {
-                data.setLong(type.getIndex(), data.getLong(type.getIndex()) + amount);
-            }
-        }
-    }
-
-    private boolean transferIntoAnalyzer(long[] sourceElemenix) {
-        boolean anyTransferred = false;
-        for (int i = 0; i < 6; i++) {
-            long amount = sourceElemenix[i];
-            if (amount <= 0) {
-                continue;
-            }
-            long current = data.getLong(i);
-            long maxTransfer = Long.MAX_VALUE - current;
-            if (maxTransfer <= 0) {
-                continue;
-            }
-            long transferAmount = Math.min(amount, maxTransfer);
-            data.setLong(i, current + transferAmount);
-            sourceElemenix[i] -= transferAmount;
-            anyTransferred = true;
-        }
-        return anyTransferred;
-    }
-
     private void transferStorageFromSlot(Slot slot, ElemenicStorage storageData) {
-        long[] elemenix = storageData.elemenix().clone();
-        int count = Math.max(1, slot.getItem().getCount());
-        for (int i = 0; i < 6; i++) {
-            elemenix[i] = ReceptacleHelper.multiplySaturated(elemenix[i], count);
-        }
-        if (transferIntoAnalyzer(elemenix)) {
-            for (int i = 0; i < 6; i++) {
-                elemenix[i] /= count;
-            }
-            ReceptacleHelper.setStored(slot.getItem(), elemenix);
+        if (StorageTransferHelper.transferFromReceptacle(slot.getItem(), storageData, data)) {
             slot.setChanged();
             player.awardStat(ModStats.STORAGE_TRANSFERS.get());
             saveAnalyzerStorage();
@@ -542,16 +497,7 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
     }
 
     private void transferStorageFromCarried(ItemStack carried, ElemenicStorage storageData) {
-        long[] elemenix = storageData.elemenix().clone();
-        int count = Math.max(1, carried.getCount());
-        for (int i = 0; i < 6; i++) {
-            elemenix[i] = ReceptacleHelper.multiplySaturated(elemenix[i], count);
-        }
-        if (transferIntoAnalyzer(elemenix)) {
-            for (int i = 0; i < 6; i++) {
-                elemenix[i] /= count;
-            }
-            ReceptacleHelper.setStored(carried, elemenix);
+        if (StorageTransferHelper.transferFromReceptacle(carried, storageData, data)) {
             setCarried(carried);
             player.awardStat(ModStats.STORAGE_TRANSFERS.get());
             saveAnalyzerStorage();
@@ -569,11 +515,11 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         }
         long[] elemenix = remoteStorage.elemenix().clone();
         long[] before = elemenix.clone();
-        if (transferIntoAnalyzer(elemenix)) {
+        if (StorageTransferHelper.transferIntoStorage(elemenix, data)) {
             for (int i = 0; i < 6; i++) {
                 long delta = before[i] - elemenix[i];
                 if (delta > 0) {
-                    long deducted = updateRemoteStorage(remoteStack, i, delta);
+                    long deducted = StorageTransferHelper.deductFromRemote(remoteStack, i, delta, player);
                     if (deducted < delta) {
                         data.setLong(i, Math.max(0L, data.getLong(i) - (delta - deducted)));
                     }
@@ -586,39 +532,6 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
                 RemoteStorageItem.sendStorageUpdate(serverPlayer, remoteStack);
             }
         }
-    }
-
-    private long updateRemoteStorage(ItemStack remoteStack, int index, long amount) {
-        RemoteStorageBinding binding = remoteStack.get(ModDataComponents.REMOTE_STORAGE_BINDING.get());
-        if (binding == null || !binding.isBound() || !(player.level() instanceof ServerLevel serverLevel)) {
-            return 0L;
-        }
-        Optional<GlobalPos> globalPosOptional = binding.boundPos();
-        if (globalPosOptional.isEmpty()) {
-            return 0L;
-        }
-        GlobalPos globalPos = globalPosOptional.get();
-        if (serverLevel.dimension() != globalPos.dimension()) {
-            return 0L;
-        }
-        BlockEntity blockEntity = serverLevel.getBlockEntity(globalPos.pos());
-        if (!(blockEntity instanceof InfuserBlockEntity infuser)) {
-            return 0L;
-        }
-        ItemStack storageStack = infuser.getItem(0);
-        if (!(storageStack.getItem() instanceof StorageItem)) {
-            return 0L;
-        }
-        ElemenicStorage currentStorage = StorageItem.getOrCreateData(storageStack);
-        long[] newElemenix = currentStorage.elemenix().clone();
-        long deducted = Math.min(amount, newElemenix[index]);
-        if (deducted <= 0) {
-            return 0L;
-        }
-        newElemenix[index] -= deducted;
-        storageStack.set(ModDataComponents.ELEMENIC_STORAGE.get(), new ElemenicStorage(newElemenix));
-        infuser.setChanged();
-        return deducted;
     }
 
     private void tryMemorizeItem(ItemStack inputStack) {
@@ -663,74 +576,16 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (memorizer.isEmpty() || inputStack.isEmpty()) {
             return false;
         }
-        if (AnalyzerMenu.isMemorizingForbidden(player)) {
-            return false;
-        }
         if (inputStack.is(ModTags.UNMEMORIZABLE)) {
             return false;
         }
-        if (isPotion) {
-            if (!(memorizer.getItem() instanceof WitchcraftMemorizerItem)) {
-                return false;
-            }
-            if (WitchcraftMemorizerItem.isReadonly(memorizer) || !WitchcraftMemorizerItem.hasRoom(memorizer)) {
-                return false;
-            }
-            ResourceLocation potionId = getPotionId(inputStack.get(DataComponents.POTION_CONTENTS));
-            if (potionId == null) {
-                return false;
-            }
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(inputStack.getItem());
-            return !WitchcraftMemorizerItem.getOrCreateMemories(memorizer).entries()
-                    .contains(new PotionMemories.Entry(itemId, potionId));
-        }
-        if (!(memorizer.getItem() instanceof MemorizerItem)) {
-            return false;
-        }
-        if (MemorizerItem.isReadonly(memorizer) || !MemorizerItem.hasRoom(memorizer)) {
-            return false;
-        }
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(inputStack.getItem());
-        return !MemorizerItem.getOrCreateMemories(memorizer).memories().contains(itemId);
+        return MemorizationHelper.canMemorize(inputStack, memorizer, isPotion, player);
     }
 
     private void memorizeInto(int slotIndex, ItemStack memorizer, ItemStack inputStack, boolean isPotion) {
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(inputStack.getItem());
-
-        if (isPotion) {
-            ResourceLocation potionId = getPotionId(inputStack.get(DataComponents.POTION_CONTENTS));
-            PotionMemories current = WitchcraftMemorizerItem.getOrCreateMemories(memorizer);
-            List<PotionMemories.Entry> newEntries = new ArrayList<>(current.entries());
-            newEntries.add(new PotionMemories.Entry(itemId, potionId));
-            memorizer.set(ModDataComponents.POTION_MEMORIES.get(), current.withEntries(newEntries));
-        } else {
-            ItemMemories current = MemorizerItem.getOrCreateMemories(memorizer);
-            List<ResourceLocation> newMemories = new ArrayList<>(current.memories());
-            newMemories.add(itemId);
-            memorizer.set(ModDataComponents.ITEM_MEMORIES.get(), current.withMemories(newMemories));
+        if (MemorizationHelper.memorize(inputStack, memorizer, isPotion, player)) {
+            slots.get(slotIndex).setChanged();
         }
-
-        player.awardStat(ModStats.MEMORIZER_RECORDS_ADDED.get());
-        if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            TaskHelper.handleMemorizeProgress(serverPlayer, inputStack.copy());
-        }
-        slots.get(slotIndex).setChanged();
-    }
-
-    @Nullable
-    private static ResourceLocation getPotionId(PotionContents contents) {
-        if (contents == null) {
-            return null;
-        }
-        Optional<Holder<Potion>> potion = contents.potion();
-        if (potion.isEmpty()) {
-            return null;
-        }
-        ResourceLocation id = potion.get().unwrapKey().map(ResourceKey::location).orElse(null);
-        if (id == null) {
-            id = BuiltInRegistries.POTION.getKey(potion.get().value());
-        }
-        return id;
     }
 
     public void reconstructItem(ResourceLocation itemId, boolean shiftClick) {
@@ -739,41 +594,17 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
             return;
         }
         ItemStack resultStack = new ItemStack(BuiltInRegistries.ITEM.get(itemId));
-        if (resultStack.isEmpty() || BaseResolver.isUnreconstructable(resultStack)) {
-            return;
-        }
-        if (ReconstructionHelper.conflictsWithCarried(getCarried(), resultStack)) {
-            return;
-        }
-        Constituents required = BaseResolver.getPremiumAppliedConstituents(resultStack);
-        if (required.isUnanalysable()) {
-            return;
-        }
-        int maxStackSize = resultStack.getMaxStackSize();
+        ReconstructionHelper.ReconstructionResult result = ReconstructionHelper.reconstruct(resultStack, data, getCarried(), shiftClick);
+        if (result == null) return;
+        if (result.setsCarried()) setCarried(result.stack());
 
-        int maxAmount = shiftClick ? maxStackSize : 1;
-        maxAmount = ReconstructionHelper.maxCraftable(required, data, maxAmount);
-        maxAmount = ReconstructionHelper.clampToCarriedRoom(getCarried(), maxStackSize, maxAmount);
-        if (maxAmount <= 0) {
-            return;
-        }
-
-        ReconstructionHelper.consume(required, data, maxAmount);
-
-        resultStack.setCount(maxAmount);
-        if (!getCarried().isEmpty()) {
-            getCarried().grow(maxAmount);
-            setCarried(getCarried());
-        } else {
-            setCarried(resultStack);
-        }
-
+        int maxAmount = result.amount();
         player.awardStat(ModStats.RECONSTRUCTED_ITEMS.get(), maxAmount);
-        if (resultStack.is(ModTags.ESSENCES) && player instanceof ServerPlayer enrichPlayer) {
+        if (result.stack().is(ModTags.ESSENCES) && player instanceof ServerPlayer enrichPlayer) {
             EnrichTrigger.TRIGGER.get().trigger(enrichPlayer);
         }
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            TaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
+            TaskHelper.handleReconstructProgress(serverPlayer, result.stack().copy(), maxAmount);
         }
         saveAnalyzerStorage();
         broadcastChanges();
@@ -789,39 +620,15 @@ public class AnalysisTerminalMenu extends AbstractContainerMenu {
         if (potionHolder.isEmpty()) {
             return;
         }
-        ItemStack resultStack = PotionContents.createItemStack(item, potionHolder.get());
-        if (resultStack.isEmpty() || BaseResolver.isUnreconstructable(resultStack)) {
-            return;
-        }
-        if (ReconstructionHelper.conflictsWithCarried(getCarried(), resultStack)) {
-            return;
-        }
-        Constituents required = BaseResolver.getPremiumAppliedConstituents(resultStack);
-        if (required.isUnanalysable()) {
-            return;
-        }
-        int maxStackSize = resultStack.getMaxStackSize();
+        ItemStack resultStack = PotionStackHelper.create(item, potionHolder.get());
+        ReconstructionHelper.ReconstructionResult result = ReconstructionHelper.reconstruct(resultStack, data, getCarried(), shiftClick);
+        if (result == null) return;
+        if (result.setsCarried()) setCarried(result.stack());
 
-        int maxAmount = shiftClick ? maxStackSize : 1;
-        maxAmount = ReconstructionHelper.maxCraftable(required, data, maxAmount);
-        maxAmount = ReconstructionHelper.clampToCarriedRoom(getCarried(), maxStackSize, maxAmount);
-        if (maxAmount <= 0) {
-            return;
-        }
-
-        ReconstructionHelper.consume(required, data, maxAmount);
-
-        resultStack.setCount(maxAmount);
-        if (!getCarried().isEmpty()) {
-            getCarried().grow(maxAmount);
-            setCarried(getCarried());
-        } else {
-            setCarried(resultStack);
-        }
-
+        int maxAmount = result.amount();
         player.awardStat(ModStats.RECONSTRUCTED_ITEMS.get(), maxAmount);
         if (Elemenics.isFtbQuestsLoaded() && player instanceof ServerPlayer serverPlayer) {
-            TaskHelper.handleReconstructProgress(serverPlayer, resultStack.copy(), maxAmount);
+            TaskHelper.handleReconstructProgress(serverPlayer, result.stack().copy(), maxAmount);
         }
         saveAnalyzerStorage();
         broadcastChanges();
