@@ -63,12 +63,14 @@ public class ModBlockTagProvider extends BlockTagsProvider {
                 .addTag(ModTags.ELEMENIC_OUTLET_BLOCKS)
                 .add(ModBlocks.ELEMENIC_CHANNEL.get())
                 .add(ModBlocks.MEMORY_REGISTRAR.get())
+                .add(ModBlocks.SOUL_RESHAPER.get())
         ;
 
         tag(BlockTags.NEEDS_IRON_TOOL)
                 .addTag(ModTags.ELEMENIX_OUTPUT_BLOCKS)
                 .addTag(ModTags.ELEMENIX_INPUT_BLOCKS)
                 .addTag(ModTags.ELEMENIC_OUTLET_BLOCKS)
+                .add(ModBlocks.SOUL_RESHAPER.get())
         ;
     }
 }

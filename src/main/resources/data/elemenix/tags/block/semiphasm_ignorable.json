@@ -1,0 +1,52 @@
+{
+  "values": [
+    "#minecraft:doors",
+    "#minecraft:fences",
+    "#minecraft:trapdoors",
+    "#minecraft:fence_gates",
+    "#minecraft:leaves",
+    "#c:fences",
+    "#c:fence_gates",
+    "#c:glass_panes",
+    "#c:skulls",
+    "#elemenix:elemenic_outlets",
+    "minecraft:iron_bars",
+    "minecraft:chain",
+    "minecraft:azalea",
+    "minecraft:flowering_azalea",
+    "minecraft:bamboo",
+    "minecraft:big_dripleaf",
+    "minecraft:end_rod",
+    "minecraft:lightning_rod",
+    "minecraft:spawner",
+    "minecraft:trial_spawner",
+    "minecraft:vault",
+    "minecraft:mangrove_roots",
+    "minecraft:hopper",
+    "elemenix:elemenic_channel",
+    {
+      "id": "#minecraft:bars",
+      "required": false
+    },
+    {
+      "id": "#minecraft:chains",
+      "required": false
+    },
+    {
+      "id": "#minecraft:lightning_rods",
+      "required": false
+    },
+    {
+      "id": "#minecraft:all_signs",
+      "required": false
+    },
+    {
+      "id": "#farmersdelight:straw_blocks",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:crab_trap",
+      "required": false
+    }
+  ]
+}

@@ -102,7 +102,8 @@ public class AnalyzerScreen extends AbstractContainerScreen<AnalyzerMenu> {
                 leftPos + LIST_X,
                 topPos + LIST_Y,
                 LIST_WIDTH,
-                LIST_HEIGHT
+                LIST_HEIGHT,
+                true
         );
         this.addRenderableWidget(memoryListWidget);
 
@@ -315,4 +316,3 @@ public class AnalyzerScreen extends AbstractContainerScreen<AnalyzerMenu> {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 }
-

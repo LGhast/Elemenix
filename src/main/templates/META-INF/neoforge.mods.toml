@@ -69,3 +69,6 @@ side="BOTH"
 [[mixins]]
 config="elemenix.client.mixins.json"
 client=true
+
+[[mixins]]
+config="elemenix.mixins.json"

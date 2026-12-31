@@ -1,0 +1,7 @@
+{
+  "type": "elemenix:soultracting",
+  "input": { "item": "minecraft:soul_campfire" },
+  "input_count": 1,
+  "exuvia": { "id": "minecraft:charcoal", "count": 1 },
+  "soul": 1
+}

@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-02T20:23:43.2489658	Recipes
+// 1.21.1	2026-12-30T20:48:09.4319334	Recipes
 a5972f5f16b8d08a054c46ca513dcaaf6dbf21ea data/elemenix/advancement/recipes/food/fondant_cake.json
 15593e0138eb4aed9fd0b227ee0733cd0b0d6289 data/elemenix/advancement/recipes/misc/analysis_terminal.json
 782c26e0a22e206f8e5fea06bbfe48e4dc6807f2 data/elemenix/advancement/recipes/misc/analytical_wrench.json
@@ -37,6 +37,7 @@ bb9831f87117f0acb71a78a649f5fabcdef60996 data/elemenix/advancement/recipes/misc/
 063d03639f7c275d00a03e3328e5c66b21518068 data/elemenix/advancement/recipes/misc/printer_nozzle.json
 7a52145cf07c9d51a07171a131b7a7ca05b1a7ad data/elemenix/advancement/recipes/misc/remote_elemenic_storage.json
 7107bb5f3b43c1ab1e1a6da0a3558f1cd4fdf373 data/elemenix/advancement/recipes/misc/scanning_storage.json
+2380fcaccbd37111abda6230018b87e72a8f7122 data/elemenix/advancement/recipes/misc/soul_reshaper.json
 66c946e4f1b5765a538e4383b1d30c494a16159f data/elemenix/advancement/recipes/misc/substance_printer.json
 5abaef73560c53765e33ee682608acb9c1864748 data/elemenix/advancement/recipes/misc/terrix_essenplex.json
 ec9878fe92f446d049bdbb37652ef72a7cdf3a89 data/elemenix/advancement/recipes/misc/throttle_valve.json
@@ -83,6 +84,7 @@ ac8afed889cd53503b97c334c62ee06f0aa592f9 data/elemenix/recipe/piston_pump.json
 abb4df28bdb7a972249b137336c579480791681d data/elemenix/recipe/printer_nozzle.json
 79da6637fab563b29ff503109f9893ec1fdabdf6 data/elemenix/recipe/remote_elemenic_storage.json
 ffb8c4c73dfcd49832f593da912cd42af60f14ca data/elemenix/recipe/scanning_storage.json
+26841b939e9ff9663c4552cac9f302f4981139e1 data/elemenix/recipe/soul_reshaper.json
 033f11a6aa8ee2d110f6bc2bfd8325f6d61ef736 data/elemenix/recipe/substance_printer.json
 9dc0d47bbb2f589c4b9a5975200f34296c314094 data/elemenix/recipe/terrix_essenplex.json
 1aed89553cdea1f4b9ade83dd74aa97e732533c6 data/elemenix/recipe/throttle_valve.json

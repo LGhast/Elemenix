@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "disabled=true": { "model": "elemenix:block/soul_reshaper/soul_reshaper_disabled" },
+    "disabled=false,working=true": { "model": "elemenix:block/soul_reshaper/soul_reshaper_working" },
+    "disabled=false,working=false": { "model": "elemenix:block/soul_reshaper/soul_reshaper" }
+  }
+}

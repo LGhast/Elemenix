@@ -14,6 +14,8 @@ import org.jetbrains.annotations.NotNull;
 public record TransformerTogglePayload(int option) implements CustomPacketPayload {
     public static final int OPTION_TRANSFORM = 0;
     public static final int OPTION_ENRICH = 1;
+    public static final int OPTION_SOUL_ASSEMBLY = 2;
+    public static final int OPTION_PRIORITIZE_EXUVIA = 3;
 
     public static final CustomPacketPayload.Type<TransformerTogglePayload> TYPE =
             new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("elemenix", "transformer_toggle"));
@@ -35,6 +37,8 @@ public record TransformerTogglePayload(int option) implements CustomPacketPayloa
                 switch (payload.option()) {
                     case OPTION_TRANSFORM -> menu.toggleTransform();
                     case OPTION_ENRICH -> menu.toggleEnrich();
+                    case OPTION_SOUL_ASSEMBLY -> menu.toggleSoulAssembly();
+                    case OPTION_PRIORITIZE_EXUVIA -> menu.togglePrioritizeExuvia();
                     default -> { }
                 }
             }

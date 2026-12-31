@@ -11,6 +11,8 @@ import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.network.sync.SyncElemenixConfigPayload;
 import net.lghast.elemenix.network.sync.SyncElemenixDataHashPayload;
 import net.lghast.elemenix.register.system.ModAttachments;
+import net.lghast.elemenix.register.content.ModItems;
+import net.lghast.elemenix.register.content.ModPotions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -47,6 +49,8 @@ public class CommonEvents {
     @SubscribeEvent
     public static void onRegisterBrewingRecipes(RegisterBrewingRecipesEvent event) {
         event.getBuilder().addMix(Potions.THICK, Items.RABBIT_FOOT, Potions.LUCK);
+        event.getBuilder().addMix(Potions.AWKWARD, ModItems.SOUL_WISP.get(), ModPotions.PHASMA);
+        event.getBuilder().addMix(ModPotions.PHASMA, Items.REDSTONE, ModPotions.PHASMA_LONG);
     }
 
     @SubscribeEvent

@@ -1,0 +1,6 @@
+{
+  "type": "elemenix:soultracting",
+  "input": { "item": "crabbersdelight:worm" },
+  "input_count": 16,
+  "soul": 1
+}

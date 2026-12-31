@@ -9,6 +9,7 @@ import net.lghast.elemenix.config.ClientConfig;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.config.SyncedServerConfig;
 import net.lghast.elemenix.core.resolver.BaseResolver;
+import net.lghast.elemenix.register.content.ModBlocks;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModDataComponents;
 import net.lghast.elemenix.register.system.ModMenus;
@@ -69,6 +70,11 @@ public class ClientEvents {
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         List<Component> tooltip = event.getToolTip();
+
+        if (stack.is(ModBlocks.SOUL_RESHAPER.get().asItem())) {
+            tooltip.add(Math.min(1, tooltip.size()),
+                    Component.translatable("tooltip.elemenix.coming_soon").withColor(Palette.GRAY_DARK));
+        }
 
         ResourceLocation imitforgedOrigin = stack.get(ModDataComponents.IMITFORGED_ORIGIN.get());
         if (imitforgedOrigin != null) {

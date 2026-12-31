@@ -54,6 +54,7 @@ public class MemoryListWidget extends AbstractWidget {
     protected final List<ResourceLocation> itemIds = new ArrayList<>();
     protected final List<ResourceLocation> potionIds = new ArrayList<>();
     protected final float itemScale;
+    private final boolean showUnreconstructableTooltip;
     protected int currentPage = 0;
     protected Runnable onPageChange;
     protected boolean needsUpdate = true;
@@ -61,8 +62,13 @@ public class MemoryListWidget extends AbstractWidget {
     private final Map<Integer, String> truncatedNames = new HashMap<>();
 
     public MemoryListWidget(int x, int y, int width, int height) {
+        this(x, y, width, height, false);
+    }
+
+    public MemoryListWidget(int x, int y, int width, int height, boolean showUnreconstructableTooltip) {
         super(x, y, width, height, Component.empty());
         this.itemScale = 0.7f;
+        this.showUnreconstructableTooltip = showUnreconstructableTooltip;
     }
 
     public void forceUpdate() {
@@ -175,18 +181,32 @@ public class MemoryListWidget extends AbstractWidget {
             graphics.renderComponentTooltip(minecraft.font, lines, mouseX, mouseY);
             return;
         }
-        List<Component> effectLines = PotionEffects.describe(hoveredStack);
-        if (!effectLines.isEmpty()) {
-            List<Component> lines = new ArrayList<>(effectLines.size() + 1);
-            lines.add(hoveredStack.getHoverName());
-            lines.addAll(effectLines);
-            graphics.renderComponentTooltip(minecraft.font, lines, mouseX, mouseY);
-        } else {
-            String truncatedName = truncatedNames.get(hoveredIndex);
-            if (truncatedName != null) {
-                graphics.renderTooltip(minecraft.font, Component.literal(truncatedName), mouseX, mouseY);
+        List<Component> lines = new ArrayList<>();
+        if (hoveredIndex >= 0 && hoveredIndex < displayStacks.size()) {
+            List<Component> effectLines = PotionEffects.describe(hoveredStack);
+            if (!effectLines.isEmpty()) {
+                lines.add(hoveredStack.getHoverName());
+                lines.addAll(effectLines);
+            } else {
+                String truncatedName = truncatedNames.get(hoveredIndex);
+                if (truncatedName != null) {
+                    lines.add(Component.literal(truncatedName));
+                }
+            }
+            if (shouldShowUnreconstructableTooltip(hoveredStack)) {
+                lines.add(Component.translatable("tooltip.elemenix.unreconstructable").withColor(Palette.WARN));
             }
         }
+        if (!lines.isEmpty()) {
+            graphics.renderComponentTooltip(minecraft.font, lines, mouseX, mouseY);
+        }
+    }
+
+    private boolean shouldShowUnreconstructableTooltip(ItemStack stack) {
+        return showUnreconstructableTooltip
+                && !stack.isEmpty()
+                && !BaseResolver.isWarmingUp()
+                && BaseResolver.isUnreconstructable(stack);
     }
 
     protected int getItemNameColor(int index, ItemStack stack) {

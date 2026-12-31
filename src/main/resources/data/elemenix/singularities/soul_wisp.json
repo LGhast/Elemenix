@@ -1,0 +1,13 @@
+{
+  "displayName": "singularity.elemenix.soul_wisp",
+  "ingredient": {
+    "item": "elemenix:soul_wisp"
+  },
+  "name": "elemenix:soul_wisp",
+  "overlayColor": 8304865,
+  "underlayColor": 3756901,
+  "count": 1000,
+  "timeCost": 240,
+  "enabled": true,
+  "recipeEnabled": true
+}

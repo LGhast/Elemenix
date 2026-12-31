@@ -1,0 +1,7 @@
+{
+  "type": "elemenix:soultracting",
+  "input": { "item": "crabbersdelight:wormy_dirt" },
+  "input_count": 8,
+  "exuvia": { "id": "minecraft:dirt", "count": 8 },
+  "soul": 1
+}

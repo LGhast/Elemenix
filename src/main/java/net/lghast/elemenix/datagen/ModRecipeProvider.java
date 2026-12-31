@@ -545,5 +545,17 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('I', Items.IRON_INGOT)
                 .unlockedBy("has_scanner", has(ModItems.ELEMENIC_SCANNER))
                 .save(recipeOutput);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.SOUL_RESHAPER.get(), 1)
+                .pattern("GWG")
+                .pattern("SSS")
+                .pattern("INI")
+                .define('G', Items.GOLD_INGOT)
+                .define('I', Items.IRON_INGOT)
+                .define('N', Items.NETHERITE_INGOT)
+                .define('W', ModItems.WITCHCRAFT_TROVE)
+                .define('S', ModItems.SOUL_WISP)
+                .unlockedBy("has_soul_wisp", has(ModItems.SOUL_WISP))
+                .save(recipeOutput);
     }
 }

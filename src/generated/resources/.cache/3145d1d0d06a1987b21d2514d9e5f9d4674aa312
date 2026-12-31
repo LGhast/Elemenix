@@ -1,8 +1,9 @@
-// 1.21.1	2026-11-17T20:45:25.5295439	Tags for minecraft:block mod id elemenix
+// 1.21.1	2026-12-30T23:37:49.1734872	Tags for minecraft:block mod id elemenix
 45072811a2531b7dcfe7e021506711e8287f8ef0 data/elemenix/tags/block/elemenic_outlets.json
 fcb8476625195d2351238f217849450d2e531edf data/elemenix/tags/block/elemenic_transformers.json
 dbfe7a674d7f8ef50956532da259f74401d43875 data/elemenix/tags/block/elemenix_inputs.json
 a831d85b1c9849e6813b58ef3b0b182c48fc3b13 data/elemenix/tags/block/elemenix_outputs.json
 2bafa7051bba0a920c27ba214b75cd0d5cc74120 data/elemenix/tags/block/printers.json
-e77d8d6ed85f8d0123c0ffd1eb18884c08f41bf8 data/minecraft/tags/block/mineable/pickaxe.json
-0b0cb72e03a4b25a59a634633d84d1034b33b4a3 data/minecraft/tags/block/needs_iron_tool.json
+0e1b33c4e3edcb63b95515d9b299dbe1a44d4577 data/elemenix/tags/block/semiphasm_ignorable.json
+2c5b0da6021becf4dafe08b6590af5b8e2ff94ca data/minecraft/tags/block/mineable/pickaxe.json
+2ba949fb8bf0fee5b32239088bb90d89e84fdcb0 data/minecraft/tags/block/needs_iron_tool.json

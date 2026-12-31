@@ -26,6 +26,10 @@ public abstract class TransformerSpecialPage {
         return null;
     }
 
+    public boolean isAlwaysActive() {
+        return false;
+    }
+
     @Nullable
     public int[] getSpecialOutputSlots() {
         return null;

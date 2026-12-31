@@ -3,6 +3,7 @@ package net.lghast.elemenix.register.system;
 import com.mojang.serialization.Codec;
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.system.attachment.RegistrarCollection;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -27,6 +28,13 @@ public class ModAttachments {
             () -> AttachmentType.builder(() -> false)
                     .serialize(Codec.BOOL)
                     .copyOnDeath()
+                    .build()
+    );
+
+    public static final Supplier<AttachmentType<Boolean>> SEMIPHASM = ATTACHMENTS.register(
+            "semiphasm",
+            () -> AttachmentType.builder(() -> false)
+                    .sync(ByteBufCodecs.BOOL)
                     .build()
     );
 

@@ -1,0 +1,6 @@
+{
+  "type": "elemenix:soultracting",
+  "input": { "item": "minecraft:dried_ghast" },
+  "input_count": 1,
+  "soul": 9
+}

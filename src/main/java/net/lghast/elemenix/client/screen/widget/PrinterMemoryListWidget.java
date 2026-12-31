@@ -22,7 +22,7 @@ public class PrinterMemoryListWidget extends MemoryListWidget {
     private final List<String> keys = new ArrayList<>();
 
     public PrinterMemoryListWidget(int x, int y, int width, int height) {
-        super(x, y, width, height);
+        super(x, y, width, height, true);
     }
 
     @Override

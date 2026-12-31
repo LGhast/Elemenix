@@ -4,6 +4,7 @@
     "#elemenix:elemenix_inputs",
     "#elemenix:elemenic_outlets",
     "elemenix:elemenic_channel",
-    "elemenix:memory_registrar"
+    "elemenix:memory_registrar",
+    "elemenix:soul_reshaper"
   ]
 }

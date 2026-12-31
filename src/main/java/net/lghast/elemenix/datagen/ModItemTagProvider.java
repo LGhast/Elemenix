@@ -115,6 +115,10 @@ public class ModItemTagProvider extends ItemTagsProvider {
                 .addTag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("elemenix", "infested_stones")))
         ;
 
+        tag(ModTags.UNRECONSTRUCTABLE)
+                .add(ModItems.SOUL_WISP.asItem())
+        ;
+
         tag(ModTags.ELEMENIX_OUTPUTS)
                 .add(ModBlocks.ELEMENIC_DECONSTRUCTOR.get().asItem())
                 .add(ModBlocks.ELEMENIC_TANK.get().asItem())

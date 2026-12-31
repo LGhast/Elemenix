@@ -23,6 +23,7 @@ import net.lghast.elemenix.common.content.item.ScannerItem;
 import net.lghast.elemenix.common.content.item.ScanningStorageItem;
 import net.lghast.elemenix.common.system.datacomponent.ElemenicStorage;
 import net.lghast.elemenix.common.system.datacomponent.Style;
+import net.lghast.elemenix.common.system.transformer.SoultractingPage;
 import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.register.system.ModTags;
@@ -291,6 +292,12 @@ public class AnalyticalWrenchClientEvents {
             String workContent = getTransformerWorkContent(transformer);
             lines.add(Component.translatable("status.elemenix.work_content",
                     Component.literal(workContent).withColor(Palette.WHITE)).withColor(TITLE_COLOR));
+
+            if (transformer.getSoul() > 0) {
+                lines.add(Component.translatable("status.elemenix.soul",
+                        Component.literal(ModUtils.formatNumber(transformer.getSoul())).withColor(Palette.SOUL))
+                        .withColor(TITLE_COLOR));
+            }
         }
 
         if (be instanceof InfuserBlockEntity infuser) {
@@ -381,13 +388,18 @@ public class AnalyticalWrenchClientEvents {
     private static String getTransformerWorkContent(TransformerBlockEntity transformer) {
         List<String> works = new ArrayList<>();
         works.add(Component.translatable("status.elemenix.work.deconstruct").getString());
-        if (transformer.isEnrichEnabled()) {
-            works.add(Component.translatable("status.elemenix.work.enrich").getString());
-        }
         if (transformer.isTransformEnabled()) {
             works.add(Component.translatable("status.elemenix.work.transform").getString());
         }
-        if (transformer.getMode() == TransformerBlockEntity.MODE_SPECIAL) {
+        if (transformer.isEnrichEnabled()) {
+            works.add(Component.translatable("status.elemenix.work.enrich").getString());
+        }
+        if (transformer.getSpecialPage() instanceof SoultractingPage) {
+            works.add(Component.translatable("status.elemenix.work.soultract").getString());
+            if (transformer.isSoulAssemblyEnabled()) {
+                works.add(Component.translatable("status.elemenix.work.soul_assembly").getString());
+            }
+        } else if (transformer.getMode() == TransformerBlockEntity.MODE_SPECIAL) {
             TransformerSpecialPage page = transformer.getSpecialPage();
             if (page != null && page.getWorkName() != null) {
                 works.add(page.getWorkName().getString());

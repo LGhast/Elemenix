@@ -14,6 +14,7 @@ public final class Palette {
     public static final int AMBER = 0xFFFFAA00;
     public static final int MINT = 0xFFA1FBE8;
     public static final int MAGENTA = 0xFFF64CF6;
+    public static final int SOUL = 0x7EB8E1;
 
     public static final int SUCCESS = 0xFF55FF55;
     public static final int SUCCESS_BASE = 0x4000FF00;

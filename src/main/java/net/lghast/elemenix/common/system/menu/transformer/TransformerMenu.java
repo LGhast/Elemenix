@@ -66,6 +66,9 @@ public class TransformerMenu extends AbstractContainerMenu {
                     case 4 -> specialPageMenu != null ? specialPageMenu.getProgress() : 0;
                     case 5 -> blockEntity.isTransformEnabled() ? 1 : 0;
                     case 6 -> blockEntity.isEnrichEnabled() ? 1 : 0;
+                    case 7 -> blockEntity.getSoul();
+                    case 8 -> blockEntity.isSoulAssemblyEnabled() ? 1 : 0;
+                    case 9 -> blockEntity.isPrioritizeExuvia() ? 1 : 0;
                     default -> 0;
                 };
             }
@@ -81,14 +84,17 @@ public class TransformerMenu extends AbstractContainerMenu {
                     }
                     case 5 -> blockEntity.setTransformEnabled(value != 0);
                     case 6 -> blockEntity.setEnrichEnabled(value != 0);
+                    case 7 -> blockEntity.setSoul(value);
+                    case 8 -> blockEntity.setSoulAssemblyEnabled(value != 0);
+                    case 9 -> blockEntity.setPrioritizeExuvia(value != 0);
                 }
             }
             @Override
             public int getCount() {
-                return 7;
+                return 10;
             }
         };
-        checkContainerDataCount(data, 7);
+        checkContainerDataCount(data, 10);
 
         checkContainerDataCount(data, 5);
         addSlots(playerInventory);
@@ -126,6 +132,10 @@ public class TransformerMenu extends AbstractContainerMenu {
 
     public long getOutputC() {
         return blockEntity.getOutputC();
+    }
+
+    public int getSoul() {
+        return blockEntity.getSoul();
     }
 
     public ContainerData getData() {
@@ -166,6 +176,22 @@ public class TransformerMenu extends AbstractContainerMenu {
 
     public void toggleEnrich() {
         blockEntity.toggleEnrich();
+    }
+
+    public boolean isSoulAssemblyEnabled() {
+        return blockEntity.isSoulAssemblyEnabled();
+    }
+
+    public boolean isPrioritizeExuvia() {
+        return blockEntity.isPrioritizeExuvia();
+    }
+
+    public void toggleSoulAssembly() {
+        blockEntity.toggleSoulAssembly();
+    }
+
+    public void togglePrioritizeExuvia() {
+        blockEntity.togglePrioritizeExuvia();
     }
 
     public void switchPage(int page) {

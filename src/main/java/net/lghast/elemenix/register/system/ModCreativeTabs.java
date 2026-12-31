@@ -4,10 +4,13 @@ import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.item.PredecessorsBequestItem;
 import net.lghast.elemenix.register.content.ModBlocks;
 import net.lghast.elemenix.register.content.ModItems;
+import net.lghast.elemenix.register.content.ModPotions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -44,6 +47,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ANALYZING_CHIP);
                         output.accept(ModItems.TRANSFORMING_CHIP);
                         output.accept(ModItems.WITCHCRAFT_TROVE);
+                        output.accept(ModItems.SOUL_WISP);
                         output.accept(ModItems.ORGANIX_ESSENCE);
                         output.accept(ModItems.TERRIX_ESSENCE);
                         output.accept(ModItems.FLUMIX_ESSENCE);
@@ -78,6 +82,15 @@ public class ModCreativeTabs {
                         output.accept(ModBlocks.SUBSTANCE_PRINTER);
                         output.accept(ModBlocks.WITCHCRAFT_PRINTER);
                         output.accept(ModBlocks.MEMORIZER_REPLICATOR);
+                        output.accept(ModBlocks.SOUL_RESHAPER);
+                        output.accept(PotionContents.createItemStack(Items.POTION, ModPotions.PHASMA));
+                        output.accept(PotionContents.createItemStack(Items.POTION, ModPotions.PHASMA_LONG));
+                        output.accept(PotionContents.createItemStack(Items.SPLASH_POTION, ModPotions.PHASMA));
+                        output.accept(PotionContents.createItemStack(Items.SPLASH_POTION, ModPotions.PHASMA_LONG));
+                        output.accept(PotionContents.createItemStack(Items.LINGERING_POTION, ModPotions.PHASMA));
+                        output.accept(PotionContents.createItemStack(Items.LINGERING_POTION, ModPotions.PHASMA_LONG));
+                        output.accept(PotionContents.createItemStack(Items.TIPPED_ARROW, ModPotions.PHASMA));
+                        output.accept(PotionContents.createItemStack(Items.TIPPED_ARROW, ModPotions.PHASMA_LONG));
                     }).build());
 
     public static void register(IEventBus eventBus){

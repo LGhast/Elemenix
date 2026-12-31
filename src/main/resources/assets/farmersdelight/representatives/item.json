@@ -15,5 +15,6 @@
   "farmersdelight:straw_harvesters": "farmersdelight:flint_knife",
   "farmersdelight:sweets": "farmersdelight:cake_slice",
   "farmersdelight:tools/knives": "farmersdelight:iron_knife",
-  "farmersdelight:wild_crops": "farmersdelight:wild_onions"
+  "farmersdelight:wild_crops": "farmersdelight:wild_onions",
+  "farmersdelight:fish_slices": "rusticdelight:calamari_slice"
 }

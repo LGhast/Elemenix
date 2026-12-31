@@ -1,0 +1,6 @@
+{
+  "parent": "elemenix:block/soul_reshaper/soul_reshaper",
+  "textures": {
+    "0": "elemenix:block/soul_reshaper/soul_reshaper_disabled"
+  }
+}

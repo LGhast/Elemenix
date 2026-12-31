@@ -71,6 +71,11 @@ public final class RegistrarTagSupport {
             ItemStack icon = getEntityTagRepresentatives().get(info.tag());
             return icon != null ? RegistrarTagIcon.ofItem(icon) : RegistrarTagIcon.MISSING;
         }
+        if (info.tag().equals(ModTags.UNDECONSTRUCTABLE.location())
+                || info.tag().equals(ModTags.UNRECONSTRUCTABLE.location())
+                || info.tag().equals(ModTags.UNMEMORIZABLE.location())) {
+            return RegistrarTagIcon.ofBannedIcon();
+        }
         Item item = getItemTagRepresentatives().get(info.tag());
         if (item != null) {
             return RegistrarTagIcon.ofItem(new ItemStack(item));

@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "net.lghast.elemenix.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockStateBaseMixin",
+    "LivingEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

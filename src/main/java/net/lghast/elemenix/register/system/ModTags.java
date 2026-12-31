@@ -72,6 +72,11 @@ public class ModTags {
             ResourceLocation.parse("elemenix:printers")
     );
 
+    public static final TagKey<Block> SEMIPHASM_IGNORABLE = TagKey.create(
+            Registries.BLOCK,
+            ResourceLocation.parse("elemenix:semiphasm_ignorable")
+    );
+
     public static final TagKey<Item> ELEMENIC_RECEPTACLES = TagKey.create(
             Registries.ITEM,
             ResourceLocation.parse("elemenix:elemenic_receptacles")

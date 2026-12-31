@@ -2,6 +2,8 @@ package net.lghast.elemenix.common.content.block;
 
 import com.mojang.serialization.MapCodec;
 import net.lghast.elemenix.common.content.blockentity.TransformerBlockEntity;
+import net.lghast.elemenix.common.system.transformer.SoultractingPage;
+import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
 import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.register.content.ModItems;
 import net.lghast.elemenix.core.Elemenix;
@@ -21,6 +23,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 public class TranspiringIncineratorBlock extends AbstractTransformerBlock {
     public static final MapCodec<TranspiringIncineratorBlock> CODEC = simpleCodec(TranspiringIncineratorBlock::new);
+    private static final SoultractingPage SOULTRACTING_PAGE = new SoultractingPage();
 
     public TranspiringIncineratorBlock(Properties properties) {
         super(properties);
@@ -95,5 +98,10 @@ public class TranspiringIncineratorBlock extends AbstractTransformerBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TransformerBlockEntity(pos, state);
+    }
+
+    @Override
+    public TransformerSpecialPage getSpecialPage() {
+        return SOULTRACTING_PAGE;
     }
 }

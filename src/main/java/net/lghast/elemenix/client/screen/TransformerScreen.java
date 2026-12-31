@@ -8,6 +8,7 @@ import net.lghast.elemenix.common.content.block.AbstractTransformerBlock;
 import net.lghast.elemenix.common.content.blockentity.TransformerBlockEntity;
 import net.lghast.elemenix.common.system.menu.transformer.TransformerMenu;
 import net.lghast.elemenix.common.system.menu.HintSlot;
+import net.lghast.elemenix.common.system.transformer.SoultractingPage;
 import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.network.transformer.TransformerSwitchPagePayload;
@@ -26,6 +27,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.List;
+import java.util.Optional;
 
 @OnlyIn(Dist.CLIENT)
 @ParametersAreNonnullByDefault
@@ -39,6 +42,9 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
     private static final int TOGGLE_X = 156;
     private static final int TOGGLE_TRANSFORM_Y = 62;
     private static final int TOGGLE_ENRICH_Y = 74;
+    private static final int SOUL_TOGGLE_X = 140;
+    private static final int SOUL_TOGGLE_Y = 62;
+    private static final int PRIORITIZE_EXUVIA_TOGGLE_X = 156;
 
     private static final ResourceLocation DEFAULT_SECOND_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("elemenix", "textures/gui/geological_simulator_mineralizing.png");
@@ -48,6 +54,8 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
     private ModeSwitchButton modeButton;
     private SmallCheckbox transformCheckbox;
     private SmallCheckbox enrichCheckbox;
+    private SmallCheckbox soulAssemblyCheckbox;
+    private SmallCheckbox prioritizeExuviaCheckbox;
 
     public TransformerScreen(TransformerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -81,6 +89,20 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
                 (checkbox, selected) -> PacketDistributor.sendToServer(
                         new TransformerTogglePayload(TransformerTogglePayload.OPTION_ENRICH)));
         this.addRenderableWidget(enrichCheckbox);
+
+        if (menu.getSpecialPage() instanceof SoultractingPage) {
+            soulAssemblyCheckbox = new SmallCheckbox(leftPos + SOUL_TOGGLE_X, topPos + SOUL_TOGGLE_Y,
+                    Component.empty(), this.font, menu.isSoulAssemblyEnabled(),
+                    (checkbox, selected) -> PacketDistributor.sendToServer(
+                            new TransformerTogglePayload(TransformerTogglePayload.OPTION_SOUL_ASSEMBLY)));
+            this.addRenderableWidget(soulAssemblyCheckbox);
+
+            prioritizeExuviaCheckbox = new SmallCheckbox(leftPos + PRIORITIZE_EXUVIA_TOGGLE_X, topPos + SOUL_TOGGLE_Y,
+                    Component.empty(), this.font, menu.isPrioritizeExuvia(),
+                    (checkbox, selected) -> PacketDistributor.sendToServer(
+                            new TransformerTogglePayload(TransformerTogglePayload.OPTION_PRIORITIZE_EXUVIA)));
+            this.addRenderableWidget(prioritizeExuviaCheckbox);
+        }
         updateCheckboxVisibility();
     }
 
@@ -89,6 +111,8 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
         super.containerTick();
         if (transformCheckbox != null) transformCheckbox.setSelected(menu.isTransformEnabled());
         if (enrichCheckbox != null) enrichCheckbox.setSelected(menu.isEnrichEnabled());
+        if (soulAssemblyCheckbox != null) soulAssemblyCheckbox.setSelected(menu.isSoulAssemblyEnabled());
+        if (prioritizeExuviaCheckbox != null) prioritizeExuviaCheckbox.setSelected(menu.isPrioritizeExuvia());
         updateCheckboxVisibility();
     }
 
@@ -127,6 +151,15 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
         }
         if (enrichCheckbox != null && enrichCheckbox.visible && enrichCheckbox.isHovered()) {
             graphics.renderTooltip(this.font, Component.translatable("gui.elemenix.transformer.toggle_enrich"), mouseX, mouseY);
+        }
+        if (soulAssemblyCheckbox != null && soulAssemblyCheckbox.visible && soulAssemblyCheckbox.isHovered()) {
+            graphics.renderTooltip(this.font, Component.translatable("gui.elemenix.transformer.toggle_soul_assembly"), mouseX, mouseY);
+        }
+        if (prioritizeExuviaCheckbox != null && prioritizeExuviaCheckbox.visible && prioritizeExuviaCheckbox.isHovered()) {
+            graphics.renderTooltip(this.font, List.of(
+                    Component.translatable("gui.elemenix.transformer.toggle_prioritize_exuvia"),
+                    Component.translatable("gui.elemenix.transformer.toggle_prioritize_exuvia_hint").withColor(Palette.GRAY_LIGHT)
+            ), Optional.empty(), mouseX, mouseY);
         }
         renderEmptySlotHints(graphics, mouseX, mouseY);
         this.renderTooltip(graphics, mouseX, mouseY);
@@ -191,6 +224,10 @@ public class TransformerScreen extends AbstractContainerScreen<TransformerMenu> 
         boolean showToggles = menu.getMode() == TransformerBlockEntity.MODE_TRANSFORMING;
         if (transformCheckbox != null) transformCheckbox.visible = showToggles;
         if (enrichCheckbox != null) enrichCheckbox.visible = showToggles;
+        boolean showSoulToggles = menu.getMode() == TransformerBlockEntity.MODE_SPECIAL
+                && menu.getSpecialPage() instanceof SoultractingPage;
+        if (soulAssemblyCheckbox != null) soulAssemblyCheckbox.visible = showSoulToggles;
+        if (prioritizeExuviaCheckbox != null) prioritizeExuviaCheckbox.visible = showSoulToggles;
     }
 
     private static class ModeSwitchButton extends Button {

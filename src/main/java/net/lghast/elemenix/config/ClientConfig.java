@@ -37,6 +37,7 @@ public class ClientConfig {
     public static ModConfigSpec.DoubleValue REPLICATOR_ITEM_ROTATION_SPEED;
 
     public static ModConfigSpec.DoubleValue SHRUNK_IN_UI_ICON_SCALE;
+    public static ModConfigSpec.BooleanValue SEMIPHASM_TRANSLUCENCY;
 
     static {
         BUILDER.push("分析扳手 Analytical Wrench");
@@ -55,7 +56,7 @@ public class ClientConfig {
 
         ANALYTICAL_WRENCH_TEXT_SCALE = BUILDER
                 .comment("分析扳手文本显示大小（相对于标准名称标签大小 0.025 的比例）",
-                        "Text display scale of the Analytical Wrench (relative to the standard nametag scale of 0.025)")
+                        "Text display scale of the Analytical Wrench (relative to the standard name tag scale of 0.025)")
                 .translation(CONFIG_PREFIX + "analytical_wrench_text_scale")
                 .defineInRange("analytical_wrench_text_scale", 0.02, 0.005, 0.05);
 
@@ -196,6 +197,12 @@ public class ClientConfig {
                         "Icon scale of items shrunk in the UI (#elemenix:shrunk_in_ui tag)")
                 .translation(CONFIG_PREFIX + "shrunk_in_ui_icon_scale")
                 .defineInRange("shrunk_in_ui_icon_scale", 0.8, 0.1, 1.0);
+
+        SEMIPHASM_TRANSLUCENCY = BUILDER
+                .comment("半灵体化是否渲染为半透明",
+                        "Whether Semiphasm renders living entities translucently")
+                .translation(CONFIG_PREFIX + "semiphasm_translucency")
+                .define("semiphasm_translucency", true);
 
         BUILDER.pop();
 

@@ -1,0 +1,7 @@
+{
+  "type": "elemenix:soultracting",
+  "input": { "item": "minecraft:tadpole_bucket" },
+  "input_count": 1,
+  "exuvia": { "id": "minecraft:water_bucket", "count": 1 },
+  "soul": 3
+}

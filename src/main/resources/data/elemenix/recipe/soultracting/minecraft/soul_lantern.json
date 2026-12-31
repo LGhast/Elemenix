@@ -1,0 +1,7 @@
+{
+  "type": "elemenix:soultracting",
+  "input": { "item": "minecraft:soul_lantern" },
+  "input_count": 4,
+  "exuvia": { "id": "minecraft:lantern", "count": 4 },
+  "soul": 1
+}

@@ -689,9 +689,19 @@ public class AnalysisTerminalScreen extends AbstractContainerScreen<AnalysisTerm
             return;
         }
 
+        List<Component> tooltip = new ArrayList<>(this.getTooltipFromContainerItem(stack));
+        if (!BaseResolver.isWarmingUp() && BaseResolver.isUnreconstructable(stack)) {
+            Component warning = Component.translatable("tooltip.elemenix.unreconstructable")
+                    .withColor(Palette.WARN);
+            String warningText = warning.getString();
+            tooltip.removeIf(line -> line.getString().equals(warningText)
+                    && line.getStyle().getColor() != null
+                    && line.getStyle().getColor().getValue() == (Palette.GRAY_DARK & 0xFFFFFF));
+            tooltip.add(warning);
+        }
         graphics.renderTooltip(
                 this.font,
-                this.getTooltipFromContainerItem(stack),
+                tooltip,
                 stack.getTooltipImage(),
                 stack,
                 mouseX,

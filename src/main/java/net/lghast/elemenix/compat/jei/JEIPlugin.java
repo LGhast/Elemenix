@@ -4,10 +4,13 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import net.lghast.elemenix.common.system.recipe.GerminatingRecipe;
 import net.lghast.elemenix.common.system.recipe.MineralizingRecipe;
+import net.lghast.elemenix.common.system.recipe.SoultractingRecipe;
 import net.lghast.elemenix.compat.jei.category.*;
 import net.lghast.elemenix.compat.jei.recipe.*;
+import net.lghast.elemenix.config.CommonConfig;
 import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.register.content.ModBlocks;
 import net.lghast.elemenix.register.content.ModItems;
@@ -40,6 +43,8 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipeCategories(new TransformingRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new MineralizingRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new GerminatingRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new SoultractingRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new SoulAssemblyRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -48,6 +53,8 @@ public class JEIPlugin implements IModPlugin {
         registration.addRecipes(TransformingRecipeCategory.TYPE, getTransformingRecipes());
         registration.addRecipes(MineralizingRecipeCategory.TYPE, getMineralizingRecipes());
         registration.addRecipes(GerminatingRecipeCategory.TYPE, getGerminatingRecipes());
+        registration.addRecipes(SoultractingRecipeCategory.TYPE, getSoultractingRecipes());
+        registration.addRecipes(SoulAssemblyRecipeCategory.TYPE, getSoulAssemblyRecipes());
 
         registration.addItemStackInfo(new ItemStack(ModBlocks.ELEMENIC_CHANNEL.get()),
                 Component.translatable("description.elemenix.elemenic_channel"));
@@ -165,6 +172,14 @@ public class JEIPlugin implements IModPlugin {
                 Component.translatable("description.elemenix.elemenic_chaos"));
         registration.addItemStackInfo(new ItemStack(ModItems.NULLVOID.get()),
                 Component.translatable("description.elemenix.nullvoid"));
+        registration.addItemStackInfo(new ItemStack(ModItems.SOUL_WISP.get()),
+                Component.translatable("description.elemenix.soul_wisp"));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.TRANSPIRING_INCINERATOR.get()),
+                SoultractingRecipeCategory.TYPE, SoulAssemblyRecipeCategory.TYPE);
     }
 
     private List<MineralizingRecipe> getMineralizingRecipes() {
@@ -189,6 +204,22 @@ public class JEIPlugin implements IModPlugin {
             }
         }
         return recipes;
+    }
+
+    private List<SoultractingRecipe> getSoultractingRecipes() {
+        List<SoultractingRecipe> recipes = new ArrayList<>();
+        Level level = Minecraft.getInstance().level;
+        if (level != null) {
+            for (RecipeHolder<SoultractingRecipe> holder :
+                    level.getRecipeManager().getAllRecipesFor(ModRecipes.SOULTRACTING.get())) {
+                recipes.add(holder.value());
+            }
+        }
+        return recipes;
+    }
+
+    private List<SoulAssemblyRecipe> getSoulAssemblyRecipes() {
+        return List.of(new SoulAssemblyRecipe(CommonConfig.TI_SOUL_ASSEMBLY_COST.get()));
     }
 
     private List<TransformingRecipe> getTransformingRecipes() {

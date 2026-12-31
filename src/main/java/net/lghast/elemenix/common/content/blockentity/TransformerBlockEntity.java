@@ -3,6 +3,8 @@ package net.lghast.elemenix.common.content.blockentity;
 import net.lghast.elemenix.Elemenics;
 import net.lghast.elemenix.common.content.block.AbstractTransformerBlock;
 import net.lghast.elemenix.common.system.menu.transformer.TransformerMenu;
+import net.lghast.elemenix.common.system.recipe.SoultractingRecipe;
+import net.lghast.elemenix.common.system.transformer.SoultractingPage;
 import net.lghast.elemenix.common.system.transformer.TransformerSpecialPage;
 import net.lghast.elemenix.common.system.transformer.TransformerSpecialPageState;
 import net.lghast.elemenix.core.resolver.BaseResolver;
@@ -48,6 +50,7 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     private long inputA = 0;
     private long inputB = 0;
     private long outputC = 0;
+    private int soul = 0;
     private int dcTimer = 0;
     private int rcTimer = 0;
     private int mode = MODE_TRANSFORMING;
@@ -55,6 +58,8 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
 
     private boolean transformEnabled = false;
     private boolean enrichEnabled = false;
+    private boolean soulAssemblyEnabled = true;
+    private boolean prioritizeExuvia = false;
     private TransformerSpecialPageState pageState;
 
     private NonNullList<ItemStack> items = NonNullList.withSize(10, ItemStack.EMPTY);
@@ -121,12 +126,46 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         setChanged();
     }
 
+    public boolean isSoulAssemblyEnabled() {
+        return soulAssemblyEnabled;
+    }
+
+    public boolean isPrioritizeExuvia() {
+        return prioritizeExuvia;
+    }
+
+    public void setSoulAssemblyEnabled(boolean soulAssemblyEnabled) {
+        if (this.soulAssemblyEnabled == soulAssemblyEnabled) {
+            return;
+        }
+        this.soulAssemblyEnabled = soulAssemblyEnabled;
+        setChanged();
+    }
+
+    public void setPrioritizeExuvia(boolean prioritizeExuvia) {
+        if (this.prioritizeExuvia == prioritizeExuvia) {
+            return;
+        }
+        this.prioritizeExuvia = prioritizeExuvia;
+        setChanged();
+    }
+
+    public void toggleSoulAssembly() {
+        setSoulAssemblyEnabled(!soulAssemblyEnabled);
+    }
+
+    public void togglePrioritizeExuvia() {
+        setPrioritizeExuvia(!prioritizeExuvia);
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, TransformerBlockEntity blockEntity) {
         if (level.isClientSide) return;
         if (!Elemenics.started) return;
         AbstractTransformerBlock block = (AbstractTransformerBlock) state.getBlock();
         TransformerSpecialPageState pageState = blockEntity.getPageState();
-        if (blockEntity.mode != MODE_TRANSFORMING && block.getPageCount() > 1) {
+        TransformerSpecialPage page = block.getSpecialPage();
+        boolean alwaysActive = page != null && page.isAlwaysActive();
+        if (alwaysActive || (blockEntity.mode != MODE_TRANSFORMING && block.getPageCount() > 1)) {
             pageState.tick(level, pos, state, blockEntity);
         } else {
             pageState.onInactive(blockEntity);
@@ -220,6 +259,12 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
     public long getInputB() { return inputB; }
 
     public long getOutputC() { return outputC; }
+
+    public int getSoul() { return soul; }
+
+    public void setSoul(int soul) {
+        this.soul = Math.max(0, soul);
+    }
 
     public static TransformerBlockEntity getBlockEntity(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof TransformerBlockEntity blockEntity) {
@@ -355,12 +400,15 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         tag.putLong("InputA", inputA);
         tag.putLong("InputB", inputB);
         tag.putLong("OutputC", outputC);
+        tag.putInt("Soul", soul);
         tag.putInt("InputTimer", dcTimer);
         tag.putInt("OutputTimer", rcTimer);
         tag.putInt("Mode", mode);
         getPageState().writeUpdateTag(tag);
         tag.putBoolean("TransformEnabled", transformEnabled);
         tag.putBoolean("EnrichEnabled", enrichEnabled);
+        tag.putBoolean("SoulAssemblyEnabled", soulAssemblyEnabled);
+        tag.putBoolean("PrioritizeExuvia", prioritizeExuvia);
         return tag;
     }
 
@@ -370,12 +418,15 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         tag.putLong("InputA", inputA);
         tag.putLong("InputB", inputB);
         tag.putLong("OutputC", outputC);
+        tag.putInt("Soul", soul);
         tag.putInt("InputTimer", dcTimer);
         tag.putInt("OutputTimer", rcTimer);
         tag.putInt("Mode", mode);
         getPageState().save(tag);
         tag.putBoolean("TransformEnabled", transformEnabled);
         tag.putBoolean("EnrichEnabled", enrichEnabled);
+        tag.putBoolean("SoulAssemblyEnabled", soulAssemblyEnabled);
+        tag.putBoolean("PrioritizeExuvia", prioritizeExuvia);
         ContainerHelper.saveAllItems(tag, items, provider);
     }
 
@@ -385,12 +436,15 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         inputA = tag.getLong("InputA");
         inputB = tag.getLong("InputB");
         outputC = tag.getLong("OutputC");
+        setSoul(tag.getInt("Soul"));
         dcTimer = tag.getInt("InputTimer");
         rcTimer = tag.getInt("OutputTimer");
         mode = tag.getInt("Mode");
         getPageState().load(tag);
         transformEnabled = tag.getBoolean("TransformEnabled");
         enrichEnabled = tag.getBoolean("EnrichEnabled");
+        soulAssemblyEnabled = !tag.contains("SoulAssemblyEnabled") || tag.getBoolean("SoulAssemblyEnabled");
+        prioritizeExuvia = tag.getBoolean("PrioritizeExuvia");
         ContainerHelper.loadAllItems(tag, items, provider);
     }
 
@@ -404,6 +458,9 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
             Constituents constituents = BaseResolver.getConstituents(stack);
             return constituents.isPure(requiredType);
         }
+        if (getSpecialPage() instanceof SoultractingPage) {
+            return slot == SoultractingPage.INPUT_SLOT && isSoultractingInput(stack);
+        }
         if (slot == SPECIAL_SLOT_A) {
             return !BaseResolver.isUndeconstructable(stack) && !stack.is(ModTags.IGNORED_BY_DECONSTRUCTOR_INPUT);
         }
@@ -412,6 +469,9 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
 
     @Override
     public boolean canTakeItem(@NotNull Container target, int slot, @NotNull ItemStack stack) {
+        if (hasSoultractingPage()) {
+            return canTakeSoultractingOutput(slot);
+        }
         if (slot == TRANSFORM_OUT) return true;
         TransformerSpecialPage page = getSpecialPage();
         return page != null && page.canTakeFromSpecialSlot(slot);
@@ -424,10 +484,30 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
 
     private static final int[] OUTPUT_SLOTS = new int[]{TRANSFORM_OUT};
     private static final int[] INPUT_SLOTS = new int[]{TRANSFORM_IN_A, TRANSFORM_IN_B};
+    private static final int[] SOULTRACTING_INPUT_SLOTS = new int[]{
+            SoultractingPage.INPUT_SLOT, TRANSFORM_IN_A, TRANSFORM_IN_B
+    };
+    private static final int[] SOULTRACTING_OUTPUT_SLOTS = new int[]{
+            TRANSFORM_OUT,
+            SoultractingPage.OUTPUT_SLOT,
+            SoultractingPage.EXUVIA_SLOT_FIRST,
+            SoultractingPage.EXUVIA_SLOT_FIRST + 1,
+            SoultractingPage.EXUVIA_SLOT_FIRST + 2
+    };
+    private static final int[] SOULTRACTING_PRIORITIZED_OUTPUT_SLOTS = new int[]{
+            SoultractingPage.EXUVIA_SLOT_FIRST,
+            SoultractingPage.EXUVIA_SLOT_FIRST + 1,
+            SoultractingPage.EXUVIA_SLOT_FIRST + 2,
+            TRANSFORM_OUT,
+            SoultractingPage.OUTPUT_SLOT
+    };
 
     @Override
     public int @NotNull [] getSlotsForFace(@NotNull Direction side) {
         if (side == Direction.DOWN) {
+            if (hasSoultractingPage()) {
+                return prioritizeExuvia ? SOULTRACTING_PRIORITIZED_OUTPUT_SLOTS : SOULTRACTING_OUTPUT_SLOTS;
+            }
             if (getMode() != MODE_TRANSFORMING) {
                 TransformerSpecialPage page = getSpecialPage();
                 int[] specialSlots = page != null ? page.getSpecialOutputSlots() : null;
@@ -437,19 +517,55 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
             }
             return OUTPUT_SLOTS;
         }
+        if (hasSoultractingPage()) {
+            return SOULTRACTING_INPUT_SLOTS;
+        }
         return INPUT_SLOTS;
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int index, @NotNull ItemStack stack, Direction direction) {
         if (direction == null || direction == Direction.DOWN) return false;
+        if (hasSoultractingPage()) {
+            if (index == SoultractingPage.INPUT_SLOT) {
+                return canPlaceItem(index, stack);
+            }
+            if ((index == TRANSFORM_IN_A || index == TRANSFORM_IN_B) && canInsertIntoSoultractingInput(stack)) {
+                return false;
+            }
+        }
         if (index != TRANSFORM_IN_A && index != TRANSFORM_IN_B) return false;
         return canPlaceItem(index, stack);
+    }
+
+    private boolean hasSoultractingPage() {
+        return getSpecialPage() instanceof SoultractingPage;
+    }
+
+    private boolean isSoultractingInput(ItemStack stack) {
+        Level level = getLevel();
+        return level != null && SoultractingRecipe.isInput(level, stack);
+    }
+
+    private boolean canInsertIntoSoultractingInput(ItemStack stack) {
+        int slot = SoultractingPage.INPUT_SLOT;
+        if (!canPlaceItem(slot, stack)) {
+            return false;
+        }
+        ItemStack existing = getItem(slot);
+        if (existing.isEmpty()) {
+            return true;
+        }
+        return ItemStack.isSameItemSameComponents(existing, stack)
+                && existing.getCount() < existing.getMaxStackSize();
     }
 
     @Override
     public boolean canTakeItemThroughFace(int index, @NotNull ItemStack stack, @NotNull Direction direction) {
         if (direction != Direction.DOWN) return false;
+        if (hasSoultractingPage()) {
+            return canTakeSoultractingOutput(index);
+        }
 
         if (getMode() != MODE_TRANSFORMING) {
             TransformerSpecialPage page = getSpecialPage();
@@ -459,6 +575,24 @@ public class TransformerBlockEntity extends BaseContainerBlockEntity implements 
         }
 
         return index == TRANSFORM_OUT;
+    }
+
+    private boolean canTakeSoultractingOutput(int slot) {
+        if (!isSoultractingOutputSlot(slot)) return false;
+        return !prioritizeExuvia || !hasExuviaOutput() || SoultractingPage.isExuviaSlot(slot);
+    }
+
+    private boolean isSoultractingOutputSlot(int slot) {
+        return slot == TRANSFORM_OUT || SoultractingPage.isOutputSlot(slot);
+    }
+
+    private boolean hasExuviaOutput() {
+        for (int i = 0; i < SoultractingPage.EXUVIA_SLOT_COUNT; i++) {
+            if (!getItem(SoultractingPage.EXUVIA_SLOT_FIRST + i).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -46,6 +46,9 @@ public class CommonConfig {
     public static ModConfigSpec.IntValue TI_PRODUCTION;
     public static ModConfigSpec.IntValue TI_DC_INTERVAL;
     public static ModConfigSpec.IntValue TI_RC_INTERVAL;
+    public static ModConfigSpec.IntValue TI_SOULTRACT_INTERVAL;
+    public static ModConfigSpec.IntValue TI_SOUL_ASSEMBLY_INTERVAL;
+    public static ModConfigSpec.IntValue TI_SOUL_ASSEMBLY_COST;
 
     public static ModConfigSpec.IntValue OC_CONSUMPTION;
     public static ModConfigSpec.IntValue OC_PRODUCTION;
@@ -73,6 +76,8 @@ public class CommonConfig {
     public static ModConfigSpec.IntValue OUTLET_OUTPUT_INTERVAL;
 
     public static ModConfigSpec.BooleanValue SHOW_SCANNING_PARTICLES;
+    public static ModConfigSpec.BooleanValue SEMIPHASM_SLOW_FALLING;
+    public static ModConfigSpec.BooleanValue SEMIPHASM_SUFFOCATION_IMMUNITY;
 
     public static ModConfigSpec.ConfigValue<List<? extends String>> DEVELOPER_NAMES;
     public static ModConfigSpec.BooleanValue ALLOW_REGISTRAR_DEVELOPER_MODE;
@@ -213,6 +218,22 @@ public class CommonConfig {
 
         BUILDER.pop();
 
+        BUILDER.push("状态效果 Status Effect");
+
+        SEMIPHASM_SLOW_FALLING = BUILDER
+                .comment("半灵体化是否提供缓降效果",
+                        "Whether Semiphasm grants slow falling")
+                .translation(CONFIG_PREFIX + "semiphasm_slow_falling")
+                .define("semiphasm_slow_falling", true);
+
+        SEMIPHASM_SUFFOCATION_IMMUNITY = BUILDER
+                .comment("半灵体化是否免疫窒息",
+                        "Whether Semiphasm grants suffocation immunity")
+                .translation(CONFIG_PREFIX + "semiphasm_suffocation_immunity")
+                .define("semiphasm_suffocation_immunity", true);
+
+        BUILDER.pop();
+
         BUILDER.push("元质转化仪 Elemenic Transformers");
 
         GS_CONSUMPTION = BUILDER
@@ -328,6 +349,24 @@ public class CommonConfig {
                         "Time interval (in ticks) for the Transpiring Incinerator to reconstruct output items")
                 .translation(CONFIG_PREFIX + "transpiring_incinerator_rc_interval")
                 .defineInRange("transpiring_incinerator_rc_interval", 15, 1, Integer.MAX_VALUE);
+
+        TI_SOULTRACT_INTERVAL = BUILDER
+                .comment("蒸腾焚化仪萃魂的时间间隔（刻）",
+                        "Time interval (in ticks) for the Transpiring Incinerator to soultract")
+                .translation(CONFIG_PREFIX + "transpiring_incinerator_soultract_interval")
+                .defineInRange("transpiring_incinerator_soultract_interval", 8, 1, Integer.MAX_VALUE);
+
+        TI_SOUL_ASSEMBLY_INTERVAL = BUILDER
+                .comment("蒸腾焚化仪聚魂的时间间隔（刻）",
+                        "Time interval (in ticks) for the Transpiring Incinerator to perform Soul Assembly")
+                .translation(CONFIG_PREFIX + "transpiring_incinerator_soul_assembly_interval")
+                .defineInRange("transpiring_incinerator_soul_assembly_interval", 8, 1, Integer.MAX_VALUE);
+
+        TI_SOUL_ASSEMBLY_COST = BUILDER
+                .comment("蒸腾焚化仪每次聚魂消耗的灵魂值（不影响残魂的萃魂配方和元质成分）",
+                        "Soul amount consumed per Soul Assembly by the Transpiring Incinerator (does not affect the Soul Wisp's soultracting recipe or elemenix constituents)")
+                .translation(CONFIG_PREFIX + "transpiring_incinerator_soul_assembly_cost")
+                .defineInRange("transpiring_incinerator_soul_assembly_cost", 120, 1, Integer.MAX_VALUE);
 
         OC_CONSUMPTION = BUILDER
                 .comment("光能捕获仪每次消耗输入元质的量",

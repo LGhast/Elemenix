@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.20.0 *
+
+- Added the Soul Wisp, used to brew the Potion of Phasma and craft the Soul Reshaper.
+- The Transpiring Incinerator now has a Soultracting mode: it extracts Soul from certain items, and accumulated Soul can be assembled into Soul Wisps. Soultracting recipes can be viewed in JEI.
+- Added the Soul Reshaper; its functionality is not implemented yet.
+- Added the Semiphasm effect: affected entities fall slowly, are immune to suffocation, and can pass directly through blocks such as doors and fences, while appearing as translucent spectral figures. These behaviors can be adjusted in the config.
+- Added the Potion of Phasma, brewed from an Awkward Potion and a Soul Wisp. Drinking it grants the Semiphasm effect.
+- Adjusted the default Elemenix constituents of Soul Sand and Soul Soil.
+- The memory lists of the Elemenic Analyzer and the Printers, as well as the Elemenic Analysis Terminal, now clearly indicate when an item is unreconstructable.
+- The Memory Registrar's item tag list now shows dedicated icons for undeconstructable, unreconstructable, and unmemorizable tags.
+
 ## 1.19.2
 
 - Binding a Remote Elemenic Storage now plays a sound effect as feedback.

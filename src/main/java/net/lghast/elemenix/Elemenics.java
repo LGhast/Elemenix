@@ -9,9 +9,7 @@ import net.lghast.elemenix.core.resolver.BaseResolver;
 import net.lghast.elemenix.datagen.ModDataGenerators;
 import net.lghast.elemenix.common.system.misc.RegistrationStageNotifier;
 import net.lghast.elemenix.network.sync.SyncModStartedPayload;
-import net.lghast.elemenix.register.content.ModBlockEntities;
-import net.lghast.elemenix.register.content.ModBlocks;
-import net.lghast.elemenix.register.content.ModItems;
+import net.lghast.elemenix.register.content.*;
 import net.lghast.elemenix.register.system.*;
 import net.lghast.elemenix.common.util.ModUtils;
 import net.lghast.elemenix.core.recipe.RecipeHelper;
@@ -64,6 +62,8 @@ public class Elemenics {
         ModStats.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModSounds.register(modEventBus);
+        ModEffects.register(modEventBus);
+        ModPotions.register(modEventBus);
 
         if (FTB_QUESTS_LOADED) {
             ModTaskTypes.init();

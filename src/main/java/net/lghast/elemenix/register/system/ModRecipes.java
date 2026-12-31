@@ -32,6 +32,9 @@ public class ModRecipes {
     public static final Supplier<RecipeType<GerminatingRecipe>> GERMINATING =
             RECIPE_TYPES.register("germinating", () -> new RecipeType<>() {});
 
+    public static final Supplier<RecipeType<SoultractingRecipe>> SOULTRACTING =
+            RECIPE_TYPES.register("soultracting", () -> new RecipeType<>() {});
+
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MemorizerStylingRecipe>> MEMORIZER_STYLING_SERIALIZER =
             RECIPE_SERIALIZERS.register("crafting_special_memorizer_styling",
                     () -> new SimpleCraftingRecipeSerializer<>(MemorizerStylingRecipe::new));
@@ -45,6 +48,9 @@ public class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GerminatingRecipe>> GERMINATING_SERIALIZER =
             RECIPE_SERIALIZERS.register("germinating", GerminatingRecipeSerializer::new);
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SoultractingRecipe>> SOULTRACTING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("soultracting", SoultractingRecipeSerializer::new);
 
     public static void register(IEventBus eventBus) {
         RECIPE_TYPES.register(eventBus);
